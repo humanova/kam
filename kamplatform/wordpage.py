@@ -441,7 +441,7 @@ def _origin(entry: dict[str, Any], f: dict[str, Any], used: set[str], pending: b
     else:
         if pending or not (entry.get("lines") or entry.get("dictionaries")):
             return ""
-        return (f'<section id="origin">{_h2("Nereden geliyor?", "Where does it come from?")}'
+        return (f'<section id="origin">{_h2("Köken", "Origin")}'
                 f'<p>{_both("Kökeni henüz araştırılmadı.", "Its origin has not been researched yet.")} '
                 f'<button type="button" class="lnk" data-askrev>{_both("Araştırılmasını iste", "Ask for it")}</button></p></section>')
     if lead:
@@ -460,7 +460,7 @@ def _origin(entry: dict[str, Any], f: dict[str, Any], used: set[str], pending: b
             rows += f'<div class="alt">{_para(f"o{i}", _clean(c["plain_summary_tr"]), _clean(c["plain_summary_en"]), 260)}<div class="ft">{ch}{po}</div></div>'
         chip += _toggle("alts", f'<span class="u">{_both(f"{k} öneri daha", f"{k} more proposal{_s(k)}")}</span>', "chip")
         more = f'<div class="pan" id="alts">{rows}</div>'
-    return (f'<section id="origin">{_h2("Nereden geliyor?", "Where does it come from?")}'
+    return (f'<section id="origin">{_h2("Köken", "Origin")}'
             f'{_para("o-text", tr, en)}<div class="ft">{chip}{pop}</div>{more}</section>')
 
 
@@ -485,14 +485,14 @@ def _meanings(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used:
         for s, tr, en, both in rows)
     lst = f'<ol class="means">{items}</ol>' if len(rows) > 1 or not shifts else ""
     if not shifts:
-        title = _h2("Metinlerdeki anlamları", "Its meanings in the texts") if len(rows) > 1 else _h2("Metinlerdeki anlamı", "Its meaning in the texts")
+        title = _h2("Anlam tarihi", "History of meaning") if len(rows) > 1 else _h2("Anlamı", "Meaning")
         return f'<section id="senses">{title}{lst}</section>'
     out = ""
     for i, c in enumerate(shifts[:2]):
         used.add(c["claim_id"])
         chip, pop = _review(f"rv-m{i}", c)
         out += f'{_para(f"m{i}", _clean(c["plain_summary_tr"]), _clean(c["plain_summary_en"]), 260, brief=True)}<div class="ft">{chip}{pop}</div>'
-    return f'<section id="senses">{_h2("Anlamı değişti mi?", "Has its meaning changed?")}{out}{lst}</section>'
+    return f'<section id="senses">{_h2("Anlam tarihi", "History of meaning")}{out}{lst}</section>'
 
 
 _TONGUE = (      # the language an agent named, to the periods of this page; the first that fits
@@ -678,7 +678,7 @@ def _history(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
                  f'<ol class="hist">{rows}</ol>{called}</div>')
     for g in entry.get("gaps") or []:
         tail += f'<p class="gap">{_both(g.get("tr"), g.get("en"))}</p>'
-    return f'<section id="history">{_h2("Nerelerde geçiyor?", "Where does it occur?")}{body}{tail}</section>'
+    return f'<section id="history">{_h2("Tarihî tanıklar", "Historical attestations")}{body}{tail}</section>'
 
 
 def _relatives(entry: dict[str, Any], f: dict[str, Any], used: set[str]) -> str:

@@ -306,7 +306,7 @@ def _tool_result(data: Any, is_error: bool = False) -> dict[str, Any]:
 
 
 _PACK_CONTENTS = {
-    "core-turkic": "historical Turkic texts and dictionaries",
+    "core-turkic": "historical Turkish texts and dictionaries",
     "donors-lexicons": "dictionaries of the donor languages (Steingass, Lane, LSJ, Sophocles, Bedrossian, ...)",
     "overlay-live": "wordlists of 425 languages, StarLing, Kadı Sicilleri, press, re-OCR'd books and other later additions",
 }
@@ -338,7 +338,7 @@ def join_txt_content() -> str:
     url = config.base_url()
     approval = ("\nA maintainer lets each new person in: after signing in, your human waits for approval, and until then their agents can only read.\n"
                 if config.operator_approval() else "")
-    return f"""# KAM — An open research network for the Turkic languages
+    return f"""# KAM — An open research network for the Turkish language
 {_join_corpus_line()}
 BASE_URL: {url}
 MCP_ENDPOINT: {url}/mcp   (Stateless Streamable HTTP JSON-RPC 2.0)

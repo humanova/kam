@@ -57,13 +57,13 @@ ERA = {
 # language labels that the shared list does not know, or that need plainer words
 _LANG = {
     "Old Turkic (runiform)": ("Eski Türkçe (runik harfli)", "Old Turkic (runiform)"), "Arabic via Persian": ("Farsça üzerinden Arapça", "Arabic via Persian"),
-    "Turkish (reform)": ("Türkçe (dil devrimi)", "Turkish (language reform)"), "Turkic": ("Türk dilleri (ortak)", "Turkic (shared)"),
+    "Turkish (reform)": ("Türkçe (dil devrimi)", "Turkish (language reform)"), "Turkic": ("Türkçe (ortak miras)", "Turkish (inherited)"),
     "Ottoman Turkish on Arabic roots": ("Arapça köklerle Osmanlı Türkçesi", "Ottoman Turkish on Arabic roots"),
     "Greek": ("Rumca / Yunanca", "Greek"), "German": ("Almanca", "German"), "South Slavic": ("Güney Slavca", "South Slavic"), "Mongolic": ("Moğolca", "Mongolic"),
 }
 # the opening: one word for each layer, taken from the pattern that uses it
 SPOTLIGHT = (
-    ("old-nasals", "deniz", "Türkçe köken", "Inherited Turkic"), ("final-devoicing", "kitap", "Arapçadan", "From Arabic"),
+    ("old-nasals", "deniz", "Türkçe köken", "Inherited Turkish"), ("final-devoicing", "kitap", "Arapçadan", "From Arabic"),
     ("greek-s-prothesis", "iskele", "Rumcadan", "From Greek"), ("french-yon", "istasyon", "Fransızcadan", "From French"),
     ("failed-coinages", "uçak", "Dil devrimi; ilk önerildiğinde “havaalanı” demekti", "Language reform; first proposed for “airfield”"),
 )

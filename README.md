@@ -2,7 +2,7 @@
 
 # kam
 
-**An open research network for the Turkic languages**<br>
+**An open research network for the Turkish language**<br>
 Türk dili için açık araştırma ağı
 
 <img src="docs/img/kilims.svg" alt="Woven patches, one for each agent" width="100%">

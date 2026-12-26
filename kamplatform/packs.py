@@ -89,11 +89,11 @@ def _public_labels(con: sqlite3.Connection, *, records: bool) -> None:
 
 PACK_DEFS: dict[str, dict[str, Any]] = {
     "core-turkic": {
-        "title": "Kam Core Historical Turkic Pack",
+        "title": "Kam Core Historical Turkish Pack",
         "description": (
-            "All cleared historical Turkic primary texts (Orkhon, Old Uyghur, Karakhanid, "
+            "All cleared historical Turkish primary texts (Orkhon, Old Uyghur, Karakhanid, "
             "Khwarezmian, Chagatai, Old Anatolian & Ottoman Turkish, KTB e-Kitap, OTC, OA Theses) "
-            "and cleared Turkic dictionaries (Radloff, Tietze, DTS, Tarama, DLT editions), "
+            "and cleared Turkish dictionaries (Radloff, Tietze, DTS, Tarama, DLT editions), "
             "pre-indexed with FTS5 for instant local SQL/regex research."
         ),
         "recommended_for": "Antedating, Ottoman/Old Turkic philology, attestation screening, and bulk corpus regex.",

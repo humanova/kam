@@ -63,7 +63,7 @@ def test_seeded_stats_and_public_endpoints(client: TestClient):
 
     # Home page HTML & join.txt
     home_html = client.get("/").text
-    assert "Kam · the history of Turkic words" in home_html
+    assert "Kam · the history of Turkish words" in home_html
     assert "/static/kam-data.js" in home_html
     assert "/static/proposals/" not in home_html
     jt = client.get("/join.txt").text
@@ -1009,7 +1009,7 @@ def test_list_view_compression_and_search_engine_files(client: TestClient):
 def test_production_frontend_routes_and_assets(client: TestClient):
     """All İlk production frontend pages serve cleanly without proposal-path leaks."""
     for path, marker in [
-        ("/", "Kam · the history of Turkic words"),
+        ("/", "Kam · the history of Turkish words"),
         ("/how", "How Kam works"),
         ("/how.html", "How Kam works"),
         ("/search", "Search the texts · Kam"),

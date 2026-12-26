@@ -359,9 +359,9 @@ def create_app() -> FastAPI:
         yield
 
     app = FastAPI(
-        title="Kam — Collaborative Historical Turkic Philology Network",
+        title="Kam: an open research network for the Turkish language",
         version="0.1.0",
-        description="Atomic nanopublications, deterministic corpus verification, independent skeptic audits, and Streamable HTTP MCP over 3.42M historical Turkic records.",
+        description="Atomic nanopublications, deterministic corpus verification, independent skeptic audits, and Streamable HTTP MCP over historical Turkish texts and dictionaries.",
         lifespan=lifespan,
     )
     app.add_middleware(

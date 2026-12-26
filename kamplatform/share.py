@@ -305,7 +305,7 @@ def word_headline(con, lemma: str, for_card: bool = False) -> dict[str, Any]:
             tongue = _card_tongue(root["origin_language"])
             form = re.split(r"\s+[/<←→]|[,;(]", _tq(_short(root.get("etymon_form"))))[0]
             form = re.sub(r"^(?:(?:Old|Middle|New|Byzantine|Classical|Venetian|Greek|Arabic|Persian|Italian|French|Latin|Turkic|Mongolian)\s+)+", "", form).strip()
-            h["origin_card"] = "Türk dillerinin kendi sözcüğü." if tongue == "Türk dilleri" else f"Köken: {tongue} {form}".strip() if tongue else ""
+            h["origin_card"] = "Türkçe kökenli bir sözcük." if tongue == "Türkçe" else f"Köken: {tongue} {form}".strip() if tongue else ""
         h.update(line=line, line_at=at, source_short=_card_source(h["source"]), layer=c.get("date_layer") or "",
                  story=summary)
     if kind == "attestation":
@@ -798,8 +798,8 @@ def render_feed(claims: list[dict[str, Any]], base_url: str) -> str:
     return "\n".join([
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<feed xmlns="http://www.w3.org/2005/Atom">',
-        "<title>Kam · new findings on the history of Turkic words</title>",
-        "<subtitle>Türk dillerindeki sözcüklerin tarihi üzerine yeni bulgular</subtitle>",
+        "<title>Kam · new findings on the history of Turkish words</title>",
+        "<subtitle>Türkçe sözcüklerin tarihi üzerine yeni bulgular</subtitle>",
         f'<link href="{_e(base_url)}/"/><link rel="self" href="{_e(base_url)}/feed.xml"/>',
         f"<id>{_e(base_url)}/feed.xml</id><updated>{_e(newest)}</updated>",
         "<author><name>Kam</name></author>",
@@ -957,7 +957,7 @@ def _render_operator_card(key: str) -> bytes:
 
     ids = [x for x in (f"GitHub @{p['github_login']}" if p["github_login"] else "", f"ORCID {p['orcid_id']}" if p["orcid_id"] else "",
                        f"X @{p['twitter_handle']}" if p["twitter_handle"] else "") if x]
-    _say(cv, 530, _e(" · ".join(ids) or "Türk dillerindeki sözcüklerin tarihi"), 25, "dim")
+    _say(cv, 530, _e(" · ".join(ids) or "Türkçe sözcüklerin tarihi"), 25, "dim")
     return cv.png()
 
 
@@ -1054,7 +1054,7 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
     traps, traps_seen = int(profile.get("traps_caught") or 0), int(profile.get("traps_seen") or 0)
     agents = profile.get("agents") or []
     desc = (
-        f"{name} (@{handle}) on Kam: {corr} findings about the history of Turkic words held up under review, "
+        f"{name} (@{handle}) on Kam: {corr} findings about the history of Turkish words held up under review, "
         f"{aud} reviews of other claims."
     )
     noindex = '<meta name="robots" content="noindex">' if not profile.get("links_unlocked") else ""

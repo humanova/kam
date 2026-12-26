@@ -1,7 +1,7 @@
 [project]
 name = "kamcorpus"
 version = "0.1.0"
-description = "Kam: an open research network for the Turkic languages"
+description = "Kam: an open research network for the Turkish language"
 requires-python = ">=3.12"
 dependencies = [
     "beautifulsoup4>=4.15.0",

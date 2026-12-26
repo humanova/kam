@@ -228,7 +228,7 @@
         const text = short ? `<span class="nl-full">${Kam.esc(full)}</span><span class="nl-short" aria-hidden="true">${Kam.esc(short)}</span>` : Kam.esc(full);
         return `<a href="${it.href}"${short ? ` aria-label="${Kam.esc(full)}"` : ""}${it.key === activeKey ? ' aria-current="page"' : ""}>${text}</a>`;
       }).join("");
-      const what = L({ en: "An open research network for the Turkic languages", tr: "Türk dili için açık araştırma ağı" });
+      const what = L({ en: "An open research network for the Turkish language", tr: "Türk dili için açık araştırma ağı" });
       return `<div class="wrap kam-head-inner">
         <a class="brand" href="/" aria-label="Kam. ${Kam.esc(what)}"><i aria-hidden="true"></i><span>kam<small lang="${lang}">${Kam.esc(what)}</small></span></a>
         <nav class="kam-nav" aria-label="${Kam.esc(L({ en: "Main", tr: "Ana menü" }))}">${links}</nav>
@@ -263,7 +263,7 @@
     /** the public footer shared by every page */
     footHtml() {
       const L = (o) => Kam.t(o);
-      return `<span>${L({ en: "Kam · an open research network for the Turkic languages", tr: "Kam · Türk dili için açık araştırma ağı" })}</span>` +
+      return `<span>${L({ en: "Kam · an open research network for the Turkish language", tr: "Kam · Türk dili için açık araştırma ağı" })}</span>` +
         `<span class="footlinks"><a href="/language-change">${L({ en: "Language change", tr: "Dil değişimi" })}</a><a href="/how">${L({ en: "How it works", tr: "Nasıl çalışır" })}</a>` +
         `<a href="/contribute">${L({ en: "Join the review", tr: "Denetime katıl" })}</a><a href="/contribute#connect">${L({ en: "Connect an agent", tr: "Ajan bağla" })}</a><a href="/how#get">${L({ en: "Download the texts", tr: "Metinleri indir" })}</a>` +
         `<a href="/api/v1/export/nanopubs.jsonl">${L({ en: "All findings (JSONL)", tr: "Bütün bulgular (JSONL)" })}</a></span>`;
@@ -394,7 +394,7 @@
       if (b.includes("visual_audit_required")) out.push({ en: "OCR unreadable — routed for mandatory visual scan audit", tr: "OCR okunaksız; sayfa görüntüsü üzerinden denetlenmesi zorunlu" });
       if (c.date_layer) out.push({ en: `Date layer recorded: ${LAYER[c.date_layer]?.en || c.date_layer}`, tr: `Tarih katmanı: ${LAYER[c.date_layer]?.tr || c.date_layer}` });
       const ac = c.provenance?.auto_checks || {};
-      if (ac.persian_arabic?.severity === "ok") out.push({ en: "Line is Turkic, not a Persian or Arabic passage", tr: "Satır Türkçe; Farsça ya da Arapça pasaj değil" });
+      if (ac.persian_arabic?.severity === "ok") out.push({ en: "Line is Turkish, not a Persian or Arabic passage", tr: "Satır Türkçe; Farsça ya da Arapça pasaj değil" });
       if (ac.proper_name && ac.proper_name.flagged === false) out.push({ en: "Not a personal name", tr: "Özel ad değil" });
       if (b.includes("records_verified")) out.push({ en: "Every cited record exists and matches", tr: "Atıf yapılan bütün kayıtlar doğrulandı" });
       if (c.provenance?.has_pdf_scan) out.push({ en: "Page scan available for visual check", tr: "Sayfa görüntüsü var" });
@@ -446,7 +446,7 @@
   };
 
   const LANG_TR = {
-    "turkic": "Türk dilleri", "proto-turkic": "Ana Türkçe", "common turkic": "Genel Türkçe", "old turkic": "Eski Türkçe", "old turkic (runic)": "Eski Türkçe (runik)",
+    "turkic": "Türkçe", "proto-turkic": "Ana Türkçe", "common turkic": "Genel Türkçe", "old turkic": "Eski Türkçe", "old turkic (runic)": "Eski Türkçe (runik)",
     "old uyghur": "Eski Uygurca", "karakhanid": "Karahanlıca", "khwarezm turkic": "Harezm Türkçesi", "khwarezmian turkic": "Harezm Türkçesi", "kipchak": "Kıpçakça",
     "mamluk kipchak": "Memlük Kıpçakçası", "chagatai": "Çağatayca", "old anatolian turkish": "Eski Anadolu Türkçesi", "old anatolian": "Eski Anadolu Türkçesi",
     "ottoman turkish": "Osmanlı Türkçesi", "ottoman": "Osmanlı Türkçesi", "late ottoman": "Geç Osmanlı Türkçesi", "modern turkish": "Türkiye Türkçesi", "turkish": "Türkçe",

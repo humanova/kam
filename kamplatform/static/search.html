@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1116'/%3E%3Cpath d='M12 16h13' stroke='%23aab2bf' stroke-width='2'/%3E%3Cpath d='M26 10v12' stroke='%239db4d3' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='16' r='4.5' fill='%23f3b33d'/%3E%3C/svg%3E">
 <title>Search the texts · Kam</title>
-<meta name="description" content="Search every line of Kam’s historical Turkic texts and dictionaries: by word, with loose spelling, by period, or across languages. Every hit opens in its place in the text, with the page scan where one exists.">
+<meta name="description" content="Search every line of Kam’s historical Turkish texts and dictionaries: by word, with loose spelling, by period, or across languages. Every hit opens in its place in the text, with the page scan where one exists.">
 <link rel="alternate" type="application/atom+xml" title="Kam · new findings" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -372,7 +372,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
       if (st.fmode === "regex") return T("Finds a letter pattern in the lines of one source, for example b[aı]l[ıi]k. Choose the source under Filters.", "Tek bir kaynağın satırlarında bir harf kalıbını arar; örneğin b[aı]l[ıi]k. Kaynağı Filtreler’den seçin.");
       return T("Finds dictionary headwords despite scanning errors and old spellings. The closest spellings come first.", "Tarama yanlışlarına ve eski yazımlara karşın sözlüklerdeki madde başlarını bulur; yazımı en yakın olanlar başta gelir.");
     }
-    if (st.mode === "timeline") return T("Counts the lines with the word in each period of Turkic writing and shows the earliest dated lines of each.", "Sözcüğün geçtiği satırları Türk yazı dillerinin her dönemi için sayar, her dönemin en eski tarihli satırlarını gösterir.");
+    if (st.mode === "timeline") return T("Counts the lines with the word in each period of written Turkish and shows the earliest dated lines of each.", "Sözcüğün geçtiği satırları yazılı Türkçenin her dönemi için sayar, her dönemin en eski tarihli satırlarını gösterir.");
     if (st.cmode === "concept") return T("Type a meaning in English, such as water or fire, to see the word for it in each language.", "İngilizce bir anlam yazın (örneğin water ya da fire); o anlamın her dildeki karşılığını görün.");
     if (st.cmode === "pattern") return T("Finds every wordlist entry that contains these letters.", "Bu harfleri içeren bütün sözcük listesi girdilerini bulur.");
     return langs
@@ -382,7 +382,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   function renderChrome() {
     Kam.mountHeader($("#topheader"), "search");
     $("#hero-title").textContent = T("Search the texts", "Metinlerde ara");
-    $("#hero-sub").textContent = T("The largest open corpus of historical Turkic. Every result opens in its place in the text, with the page scan where there is one.", "Tarihî Türk dili metinlerinin en büyük açık derlemi. Her sonuç metindeki yerinde açılır; varsa sayfa görüntüsüyle.");
+    $("#hero-sub").textContent = T("The largest open corpus of historical Turkish. Every result opens in its place in the text, with the page scan where there is one.", "Tarihî Türkçe metinlerin en büyük açık derlemi. Her sonuç metindeki yerinde açılır; varsa sayfa görüntüsüyle.");
     $("#mode-legend").textContent = T("How to search", "Arama biçimi");
     document.querySelectorAll("[data-mode]").forEach((el) => (el.textContent = L(MODE[el.dataset.mode])));
     $("#q-label").textContent = T("Word or phrase to search for", "Aranacak sözcük ya da ifade");
@@ -742,7 +742,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
         seen.add(key);
         const fams = Array.isArray(g.neighbor_families) ? g.neighbor_families.length : Number(g.neighbor_families || 0), tot = Number(g.total_neighbor_forms || nb.length);
         g._nb = `<section class="cog"><div class="cog-head"><h3>${T(`“${esc(m)}” in neighbouring languages`, `Komşu dillerde “${esc(m)}”`)}${ENTAG()}</h3>
-          <p>${T(`A sample of ${n(nb.length)} from the ${n(tot)} words on record${fams ? `, across ${n(fams)} language families` : ""}. These are words for the same meaning, not relatives of the Turkic word.`, `Kayıtlı ${n(tot)} sözcükten seçilen ${n(nb.length)} örnek${fams ? `; ${n(fams)} dil ailesinden` : ""}. Bunlar aynı anlamı karşılayan sözcüklerdir, Türkçe sözcüğün kökteşleri değil.`)}</p></div>${cogTable(nb.map((f) => ({ ...f, is_turkic: false })), false, m)}</section>`;
+          <p>${T(`A sample of ${n(nb.length)} from the ${n(tot)} words on record${fams ? `, across ${n(fams)} language families` : ""}. These are words for the same meaning, not relatives of the Turkish word.`, `Kayıtlı ${n(tot)} sözcükten seçilen ${n(nb.length)} örnek${fams ? `; ${n(fams)} dil ailesinden` : ""}. Bunlar aynı anlamı karşılayan sözcüklerdir, Türkçe sözcüğün kökteşleri değil.`)}</p></div>${cogTable(nb.map((f) => ({ ...f, is_turkic: false })), false, m)}</section>`;
       }
       return h;
     }).join("") + groups.map((g) => g._nb || "").join("");

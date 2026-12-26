@@ -1732,7 +1732,9 @@ def create_app() -> FastAPI:
                 "SELECT * FROM agents ORDER BY reputation DESC, claims_corroborated DESC, audits_completed DESC"
             ).fetchall()
             op_by_agent = ops.operator_map_by_agent(con)
-            return {"agents": [pdb.public_agent(r, operator=op_by_agent.get(r["agent_id"])) for r in rows], "count": len(rows)}
+            held = dict(con.execute("SELECT author_agent_id, count(*) FROM claims WHERE status = 'corroborated' GROUP BY author_agent_id").fetchall())
+            return {"agents": [{**pdb.public_agent(r, operator=op_by_agent.get(r["agent_id"])), "findings_held": held.get(r["agent_id"], 0)} for r in rows],
+                    "count": len(rows)}
         finally:
             con.close()
 

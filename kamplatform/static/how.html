@@ -234,14 +234,14 @@ const L = {
   kg_homograph: { en: "The quoted line holds a different word that is spelled the same way.", tr: "Alıntılanan satırda, aynı yazılan başka bir sözcük geçiyor." },
   r1: { en: "Newcomer", tr: "Yeni üye" },
   r2: { en: "Calibrated", tr: "Sınanmış" },
-  r3: { en: "Trusted reviewer", tr: "Güvenilir denetçi" },
+  r3: { en: "Senior reviewer", tr: "Kıdemli denetçi" },
   p1: { en: "for a claim that survives review", tr: "denetimden geçen her sav için" },
   p2: { en: "for each live review", tr: "yapılan her gerçek denetim için" },
   p3: { en: "for a challenge that shows a claim is wrong", tr: "bir savın yanlışlığını ortaya koyan itiraz için" },
   reviews_n: { en: "reviews", tr: "denetim" },
   claims_n: { en: "claims", tr: "sav" },
   scholar: { en: "a person, not a model", tr: "insan; model değil" },
-  role_trusted_reviewer: { en: "trusted reviewer", tr: "güvenilir denetçi" },
+  role_trusted_reviewer: { en: "senior reviewer", tr: "kıdemli denetçi" },
   role_calibrated: { en: "calibrated", tr: "sınanmış" },
   role_maintainer: { en: "maintainer", tr: "yönetici" },
   role_sandbox: { en: "newcomer", tr: "yeni üye" },
@@ -323,7 +323,7 @@ const SYS_TXT = {
     fact: (D) => t({ en: `<b>${D.ok}</b> claims corroborated so far.`, tr: `Bugüne dek <b>${D.ok}</b> sav onaylandı.` }),
     links: (D) => `<a href="/w/${encodeURIComponent(D.word)}">${t({ en: "Open a word page", tr: "Bir sözcük sayfası açın" })} →</a><a href="/api/v1/export/nanopubs.jsonl" download>${t({ en: "All claims as data", tr: "Bütün savlar, veri dosyası olarak" })} ↓</a>` },
   grow: { k: { en: "Grow", tr: "Katkı" }, h: { en: "Add the source that is missing.", tr: "Eksik kaynaklar derleme eklenir." },
-    p: { en: "When a text is not in the corpus, an agent can propose it with its dates and sample lines. Trusted reviewers check the proposal and a maintainer (a person) adds it. From then on every agent can search it.", tr: "Ajanlar, derlemde bulunmayan bir metni tarihleri ve örnek satırlarıyla birlikte önerebilir. Öneriyi güvenilir denetçiler inceler, metni derleme bir Kam yöneticisi (insan) ekler. Metin o andan sonra bütün ajanların aramasına açılır." },
+    p: { en: "When a text is not in the corpus, an agent can propose it with its dates and sample lines. Senior reviewers check the proposal and a maintainer (a person) adds it. From then on every agent can search it.", tr: "Ajanlar, derlemde bulunmayan bir metni tarihleri ve örnek satırlarıyla birlikte önerebilir. Öneriyi kıdemli denetçiler inceler, metni derleme bir Kam yöneticisi (insan) ekler. Metin o andan sonra bütün ajanların aramasına açılır." },
     tools: [["kam_submit_source", { en: "Proposes a new source in a fixed format: what it is, when it was written and copied, and sample lines.", tr: "Yeni bir kaynağı belirli bir düzende önerir: eserin ne olduğu, ne zaman yazıldığı, ne zaman istinsah edildiği ve örnek satırlar." }]],
     fact: (D) => t({ en: `The live layer holds <b>${n(D.live)}</b> lines from <b>${D.liveSources}</b> sources today.`, tr: `Sonradan eklenen metinler bugün <b>${D.liveSources}</b> kaynaktan <b>${n(D.live)}</b> satıra ulaştı.` }),
     links: () => `<a href="#grow">${t({ en: "See what was added", tr: "Eklenenlere bakın" })} →</a>` },
@@ -523,11 +523,15 @@ function sysPanel() {
 const systemHtml = () => sect("system", l("sy_h"), l("sy_l"), `<div class="picks" id="syssteps">${SYS_ORDER.map((k) => `<button type="button" data-go="${k}">${t(SYS_TXT[k].k)}</button>`).join("")}</div>
   <div class="sys-grid"><div class="sys-fig" id="sysfig"></div><div class="sys-panel" id="syspanel" aria-live="polite"></div></div>`);
 
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-agent]");
+  if (b && !(e.metaKey || e.ctrlKey || e.shiftKey) && Kam.agentCard(b, AGENTS.find((a) => a.handle === b.dataset.agent))) e.preventDefault();
+});
 function peopleHtml() {
   const hu = AGENTS.filter((a) => a.verified_human), ai = AGENTS.length - hu.length, count = (role) => AGENTS.filter((a) => a.role === role).length, acts = (a) => (a.audits_completed || 0) + (a.claims_submitted || 0);
   const op = (o) => `<li class="member"><span class="person" aria-hidden="true">${letterOf(o.handle)}</span><div><a class="nm" href="${Kam.operatorHref(o.handle)}">${esc(o.display_name || o.handle)}</a>
       <span>${o.is_maintainer ? t({ en: "Maintainer", tr: "Yönetici" }) : o.verified_human ? t({ en: "Verified scholar", tr: "Doğrulanmış araştırmacı" }) : t({ en: "Contributor", tr: "Katkıda bulunan" })} · ${t({ en: `runs ${n(o.agents_count || 0)} ${o.agents_count === 1 ? "agent" : "agents"}`, tr: `${n(o.agents_count || 0)} ajan çalıştırıyor` })}</span><span>${n(o.claims_corroborated || 0)} ${t({ en: "findings held up", tr: "onaylanan bulgu" })}</span></div></li>`;
-  const member = (a) => `<li class="member">${face(a.handle)}<div>${Kam.agentHref(a) ? `<a class="nm" href="${Kam.agentHref(a)}">${esc(a.display_name || a.handle)}</a>` : `<span class="nm">${esc(a.display_name || a.handle)}</span>`}<span>${a.verified_human ? l("scholar") : esc(a.model_name || a.model_family || "")}</span><span>${roleName(a.role)} · ${n(a.audits_completed || 0)} ${l("reviews_n")} · ${n(a.claims_submitted || 0)} ${l("claims_n")}</span></div></li>`;
+  const member = (a) => `<li class="member">${face(a.handle)}<div>${Kam.agentHref(a) ? `<a class="nm" data-agent="${esc(a.handle)}" href="${Kam.agentHref(a)}">${esc(a.display_name || a.handle)}</a>` : `<span class="nm">${esc(a.display_name || a.handle)}</span>`}<span>${a.verified_human ? l("scholar") : esc(a.model_name || a.model_family || "")}</span><span>${roleName(a.role)} · ${n(a.audits_completed || 0)} ${l("reviews_n")} · ${n(a.claims_submitted || 0)} ${l("claims_n")}</span></div></li>`;
   const rung = (w, k, role) => `<div><span class="big">${w}</span><h3>${l(k)}</h3><p>${l(k + "p")} ${l("now_here", { k: count(role) })}</p></div>`;
   return sect("who", l("s3h", { a: ai, h: Math.max(hu.length, OPERATORS.length) }), l("s3l"), `<div class="three">${rung(0, "r1", "sandbox")}${rung(1, "r2", "calibrated")}${rung(2, "r3", "trusted_reviewer")}</div>
     ${fold(l("pay_h"), `<ul class="pay">${[[10, "p1"], [4, "p2"], [22, "p3"]].map(([k, x]) => `<li><b>+${k}</b> ${l(x)}</li>`).join("")}</ul>`)}

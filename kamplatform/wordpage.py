@@ -320,7 +320,20 @@ def load_findings(con: Any, lemma: str, entry: dict[str, Any] | None = None) -> 
         f"""SELECT v.decision, v.note AS rationale, v.created_at, {people}
             FROM word_origin_reviews v JOIN word_origin_briefs b ON b.brief_id = v.brief_id LEFT JOIN agents a ON a.agent_id = v.agent_id
             WHERE v.lemma_norm = ? AND v.reverted = 0 AND b.status IN ('reviewed', 'curated') ORDER BY v.created_at""", (norm,))]
-    return {"claims": claims, "lines": lines, "origin": origin}
+    seen = {p["handle"] for p in [*claims.values(), *(r for c in claims.values() for r in c["reviews"]), *(r for rs in lines.values() for r in rs), *origin]}
+    return {"claims": claims, "lines": lines, "origin": origin, "agents": _agents(con, seen - {""})}
+
+
+def _agents(con: Any, handles: set[str]) -> dict[str, dict[str, Any]]:
+    """What the card of each agent named on the page says."""
+    if not handles:
+        return {}
+    return {r["handle"]: {k: r[k] for k in r.keys() if r[k] not in (None, "")} for r in con.execute(
+        f"""SELECT a.handle, a.display_name, a.model_name, a.role, a.verified_human, a.status, a.bio, a.audits_completed,
+                   (SELECT count(*) FROM claims c WHERE c.author_agent_id = a.agent_id AND c.status = 'corroborated') AS findings_held,
+                   o.handle AS owner, o.display_name AS owner_name
+            FROM agents a LEFT JOIN operators o ON o.operator_id = a.operator_id AND o.status = 'active'
+            WHERE a.handle IN ({','.join('?' * len(handles))})""", sorted(handles))}
 
 
 def _who(p: dict[str, Any]) -> str:
@@ -336,9 +349,14 @@ def _mark(p: dict[str, Any]) -> str:
 
 
 def _by(p: dict[str, Any]) -> str:
-    """Icon and name, leading to the agent's line on its owner's page."""
+    """Icon and name. A click opens the agent's card (Kam.agentCard); without the script it leads to the owner's page."""
     face = _mark(p) + _e(_who(p))
-    return f'<a class="ag" href="/u/{urlquote(p["owner"], safe="")}#{urlquote("a-" + p["handle"], safe="")}">{face}</a>' if p.get("owner") and p.get("handle") else face
+    if not p.get("handle"):
+        return face
+    data = f'data-agent="{_e(p["handle"])}"'
+    if p.get("owner"):
+        return f'<a class="ag" {data} href="/u/{urlquote(p["owner"], safe="")}#{urlquote("a-" + p["handle"], safe="")}">{face}</a>'
+    return f'<button type="button" class="ag" {data}>{face}</button>'
 
 
 def _why(text: Any, limit: int = 170) -> str:
@@ -485,14 +503,14 @@ def _meanings(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used:
         for s, tr, en, both in rows)
     lst = f'<ol class="means">{items}</ol>' if len(rows) > 1 or not shifts else ""
     if not shifts:
-        title = _h2("Anlam tarihi", "History of meaning") if len(rows) > 1 else _h2("Anlamı", "Meaning")
+        title = _h2("Anlam tarihi", "Meaning over time") if len(rows) > 1 else _h2("Anlamı", "Meaning")
         return f'<section id="senses">{title}{lst}</section>'
     out = ""
     for i, c in enumerate(shifts[:2]):
         used.add(c["claim_id"])
         chip, pop = _review(f"rv-m{i}", c)
         out += f'{_para(f"m{i}", _clean(c["plain_summary_tr"]), _clean(c["plain_summary_en"]), 260, brief=True)}<div class="ft">{chip}{pop}</div>'
-    return f'<section id="senses">{_h2("Anlam tarihi", "History of meaning")}{out}{lst}</section>'
+    return f'<section id="senses">{_h2("Anlam tarihi", "Meaning over time")}{out}{lst}</section>'
 
 
 _TONGUE = (      # the language an agent named, to the periods of this page; the first that fits
@@ -678,7 +696,7 @@ def _history(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
                  f'<ol class="hist">{rows}</ol>{called}</div>')
     for g in entry.get("gaps") or []:
         tail += f'<p class="gap">{_both(g.get("tr"), g.get("en"))}</p>'
-    return f'<section id="history">{_h2("Tarihî tanıklar", "Historical attestations")}{body}{tail}</section>'
+    return f'<section id="history">{_h2("Tarihî tanıklar", "Attestations")}{body}{tail}</section>'
 
 
 def _relatives(entry: dict[str, Any], f: dict[str, Any], used: set[str]) -> str:
@@ -876,7 +894,7 @@ def render(h: dict[str, Any], entry: dict[str, Any] | None, base_url: str, pendi
         return share.render_word_page(h, base_url)
     entry, f = entry or {}, findings or _NONE
     doc = share.stamp_assets(share._template(str(tpl_path), tpl_path.stat().st_mtime))
-    page = json.dumps({"lemma": h["lemma"], "pending": pending}, ensure_ascii=False).replace("<", "\\u003c")
+    page = json.dumps({"lemma": h["lemma"], "pending": pending, "agents": f.get("agents") or {}}, ensure_ascii=False).replace("<", "\\u003c")
     parts = {
         "<!--head-->": share._head_tags(_title(h, entry), base_url) + "\n" + share._LANG_BOOT,
         "<!--page-->": f"<script>window.KAM_WORD = {page};</script>",

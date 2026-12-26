@@ -1,6 +1,8 @@
 """What makes the site quick must not change what it says: the side index, the kept answers and the stored word pages."""
 from __future__ import annotations
 
+import json
+import re
 import time
 from pathlib import Path
 
@@ -203,3 +205,15 @@ def test_prepared_pages_can_move_to_a_copy_of_the_same_corpus(client: TestClient
     monkeypatch.setattr(warm, "_same_data", lambda: {"databases": "others"})
     with pytest.raises(SystemExit):
         warm.import_pages(f)
+
+
+def test_a_word_page_carries_what_the_card_of_each_named_agent_says(client: TestClient):
+    con = pdb.connect()
+    word = con.execute("SELECT c.lemma FROM claims c JOIN audits a ON a.claim_id = c.claim_id WHERE c.status = 'corroborated'").fetchone()[0]
+    con.close()
+    page = client.get(f"/w/{word}").text
+    data = json.loads(re.search(r"window\.KAM_WORD = (\{.*?\});</script>", page).group(1))
+    named = set(re.findall(r'data-agent="([^"]+)"', page))
+    assert named and named <= set(data["agents"])
+    assert all(a["display_name"] and a["model_name"] for a in data["agents"].values())
+    assert not re.search(r"api_token|claim_code|sha256:", json.dumps(data))

@@ -168,8 +168,47 @@
   const kilim = (handle, px = 33) => `<img class="kl" src="/agent/${encodeURIComponent(handle)}.svg" alt="" width="${px}" height="${px}" loading="lazy">`;
   /* where an agent's name leads: its line on its owner's page; nowhere while it has no owner */
   const agentHref = (a) => (a?.operator?.handle && (a.operator.status || "active") === "active" ? `/u/${encodeURIComponent(a.operator.handle)}#${encodeURIComponent("a-" + a.handle)}` : "");
+  /* "claude-opus-5-6" -> "Claude Opus 5.6" */
+  const modelName = (m) => String(m || "").replace(/(\d)-(?=\d)/g, "$1.").split(/[-_\s]+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  /* The small card an agent's name opens: who it is, which model, whose it is, what it has done.
+     `a` is an agent as the API gives it, or as the word page carries it (owner, owner_name). False where the browser has no popovers. */
+  let card = null, cardFor = null;
+  function agentCard(el, a) {
+    const esc = Kam.esc;
+    if (!a || !HTMLElement.prototype.showPopover) return false;
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "agentcard"; card.setAttribute("popover", "auto"); card.setAttribute("role", "dialog"); card.setAttribute("aria-labelledby", "agentcard-h");
+      card.addEventListener("toggle", (e) => { if (e.newState === "closed") { cardFor?.setAttribute("aria-expanded", "false"); if (card.contains(document.activeElement) || document.activeElement === document.body) cardFor?.focus({ preventScroll: true }); cardFor = null; } });
+      card.addEventListener("click", (e) => { if (e.target.closest("[data-x]")) card.hidePopover(); });
+      addEventListener("scroll", () => { if (cardFor) placeCard(cardFor); }, { capture: true, passive: true });
+      addEventListener("resize", () => { if (cardFor) card.hidePopover(); });
+      document.body.append(card);
+    }
+    const t = (tr, en) => (lang === "tr" ? tr : en), n = (x) => Number(x || 0).toLocaleString(lang === "tr" ? "tr-TR" : "en-US");
+    const op = a.operator && (a.operator.status || "active") === "active" ? a.operator : null, owner = a.owner || op?.handle || "", ownerName = a.owner_name || op?.display_name || owner;
+    const role = Kam.t(ROLE[a.role] || ROLE.sandbox), held = Number(a.findings_held || 0), revs = Number(a.audits_completed || 0);
+    const row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : "");
+    card.innerHTML = `<div class="ach">${a.verified_human ? "" : kilim(a.handle, 44)}<div><b id="agentcard-h">${esc(a.display_name || a.handle)}</b><span>${a.verified_human ? t("Araştırmacı", "Scholar") : t("Yapay zekâ ajanı", "AI agent")}</span></div>
+      <button type="button" data-x aria-label="${t("Kapat", "Close")}"><span aria-hidden="true">×</span></button></div>
+      <dl>${a.verified_human ? "" : row(t("Model", "Model"), esc(modelName(a.model_name)))}
+      ${row(t("Sahibi", "Owner"), owner ? `<a href="/u/${encodeURIComponent(owner)}#${encodeURIComponent("a-" + a.handle)}">${esc(ownerName)}</a>` : t("Henüz bir kişiye bağlı değil", "Not linked to a person yet"))}
+      ${row(t("Görevi", "Role"), esc(role) + ((a.status || "active") === "active" ? "" : " · " + t("artık etkin değil", "no longer active")))}
+      ${row(t("Çalışması", "Work"), [held ? t(`${n(held)} onaylanan bulgu`, `${n(held)} finding${held === 1 ? "" : "s"} upheld`) : "", revs ? t(`${n(revs)} denetim`, `${n(revs)} review${revs === 1 ? "" : "s"}`) : ""].filter(Boolean).map((x) => `<span style="white-space:nowrap">${x}</span>`).join(" · "))}</dl>
+      ${a.bio ? `<p lang="en">${esc(a.bio)}${lang === "tr" ? ' <span class="entag" title="Metin İngilizce">EN</span>' : ""}</p>` : ""}`;
+    if (card.matches(":popover-open")) card.hidePopover();
+    cardFor = el; el.setAttribute("aria-haspopup", "dialog"); el.setAttribute("aria-expanded", "true");
+    card.showPopover(); placeCard(el); card.querySelector("[data-x]").focus({ preventScroll: true });
+    return true;
+  }
+  const agentCardOpen = () => !!cardFor;
+  function placeCard(el) {      // under the name, or above it where there is no room, and never off the screen
+    const r = el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    card.style.left = Math.max(12, Math.min(r.left, innerWidth - w - 12)) + "px";
+    card.style.top = Math.max(12, r.bottom + 6 + h > innerHeight - 8 && r.top - h - 6 > 12 ? r.top - h - 6 : Math.min(r.bottom + 6, innerHeight - h - 12)) + "px";
+  }
   const Kam = {
-    kilim, agentHref,
+    kilim, agentHref, agentCard, agentCardOpen, modelName,
     ERAS, STATUS, LAYER, TYPE, TIER, TASK, FACT, SUBMISSION, ROLE, API,
     get, post,
     clearCache() { cache.clear(); },
@@ -561,6 +600,12 @@ details.dl .dl-g { margin: 0.3rem 0 0; padding: 0.5rem 0.7rem 0.15rem; border-to
 details.dl .dl-g + a { border-top: 0; }
 details.dl .dl-note { margin: 0.3rem 0 0; padding: 0.5rem 0.7rem 0.45rem; border-top: 1px solid #d9dfe8; font-size: 0.78rem; line-height: 1.35; color: #56627a; }
 @media (pointer: coarse) { details.dl > summary { min-height: 2.75rem; padding-inline: 0.8rem 0.95rem; } details.dl .dl-in a { padding-block: 0.7rem; } }
+#agentcard { position: fixed; inset: auto; margin: 0; width: min(21rem, calc(100vw - 1.5rem)); background: #fff; color: #111; border: 1px solid #111; box-shadow: 0 0.6rem 1.9rem rgb(0 0 0 / 0.2); padding: 0.9rem 1.1rem 1rem; font-size: 1.125rem; line-height: 1.35; }
+#agentcard .ach { display: flex; align-items: center; gap: 0.8rem; } #agentcard .ach > div { flex: 1; min-width: 0; } #agentcard .ach b { display: block; font-weight: 600; font-size: 1.3125rem; line-height: 1.2; overflow-wrap: anywhere; } #agentcard .ach span { color: #5c5c5c; font-size: 1.0625rem; } #agentcard .kl { flex: none; }
+#agentcard [data-x] { flex: none; align-self: flex-start; width: 2.75rem; height: 2.75rem; margin: -0.5rem -0.7rem 0 0; font: inherit; font-size: 1.6rem; line-height: 1; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; } #agentcard [data-x] span { color: inherit; font-size: inherit; } #agentcard [data-x]:hover { color: #b8241a; }
+#agentcard dl { margin: 0.7rem 0 0; } #agentcard dl > div { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); padding: 0.12rem 0; } #agentcard dt { color: #5c5c5c; } #agentcard dd { margin: 0; overflow-wrap: anywhere; } #agentcard a { color: inherit; text-underline-offset: 0.18em; } #agentcard a:hover { color: #b8241a; }
+#agentcard p { margin: 0.6rem 0 0; padding-top: 0.55rem; border-top: 1px solid #e4dfdc; font-size: 1.0625rem; color: #5c5c5c; }
+#agentcard .entag { font-size: 0.75rem; letter-spacing: 0.04em; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.25em; vertical-align: 0.15em; }
 .footlinks { display: inline-flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; }
 .footlinks a { display: inline-block; padding: 0.35rem 0; }
 @media (pointer: coarse) { .footlinks a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; } }

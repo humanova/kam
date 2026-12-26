@@ -140,14 +140,22 @@ def create_backup(
     if p_db.exists():
         files_meta["platform_sqlite"] = _hot_backup_sqlite(p_db, snap_dir / "platform.sqlite")
         files_meta["portable_jsonl"] = _export_portable_jsonl(snap_dir / "platform.sqlite", snap_dir / "portable_dump.jsonl")
+    # The overlay is gigabytes of texts that can be loaded again from their sources. A copy with every nightly backup and
+    # every ban would fill the disk, so only a small one goes in; the manifest says when it was left out.
+    skipped = None
     if o_db.exists():
-        files_meta["overlay_sqlite"] = _hot_backup_sqlite(o_db, snap_dir / "overlay.sqlite")
+        size = o_db.stat().st_size
+        if size <= config.backup_overlay_max_bytes():
+            files_meta["overlay_sqlite"] = _hot_backup_sqlite(o_db, snap_dir / "overlay.sqlite")
+        else:
+            skipped = {"file": o_db.name, "bytes": size, "reason": "larger than KAM_BACKUP_OVERLAY_MAX_MB"}
 
     manifest = {
         "schema": "kam-backup/1",
         "snapshot_id": snap_id,
         "label": safe_label,
         "keep_forever": bool(keep_forever),
+        **({"overlay_left_out": skipped} if skipped else {}),
         "created_at": ts.replace(microsecond=0).isoformat(),
         "prev_manifest_sha256": prev_hash,
         "files": files_meta,

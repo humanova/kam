@@ -25,6 +25,11 @@ def overlay_db_path() -> Path:
     return project_root() / "corpus" / "overlay.sqlite"
 
 
+def backup_overlay_max_bytes() -> int:
+    """Largest overlay.sqlite that a backup copies along (KAM_BACKUP_OVERLAY_MAX_MB, default 500)."""
+    return int(float(os.environ.get("KAM_BACKUP_OVERLAY_MAX_MB", "500")) * 1_000_000)
+
+
 def backup_dir() -> Path:
     env = os.environ.get("KAM_BACKUP_DIR")
     if env:

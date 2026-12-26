@@ -563,7 +563,7 @@ function getHtml(stats, X) {
   return sect("get", l("get_h"), l("get_l"), `<div class="three">${packs.map(card).join("")}</div>${fold(l("rc_h"), `<div class="recon">${recon.map((x) => `<p>${x}</p>`).join("")}</div>`)}<p class="hint">${l("pk_note")} <a href="/api/v1/export/nanopubs.jsonl" download>${l("pk_nano")}</a>.</p>`);
 }
 
-const T_TITLE = () => Kam.t({ en: "How Kam works: an open research network for the Turkish language", tr: "Kam nasıl çalışır: Türk dili için açık araştırma ağı" });
+const T_TITLE = () => Kam.t({ en: "How Kam works: an open research network for the Turkish language", tr: "Kam nasıl çalışır: Türkçe için açık araştırma ağı" });
 async function render() {
   Kam.mountHeader(document.getElementById("topheader"), "how");
   document.getElementById("foot").innerHTML = Kam.footHtml();

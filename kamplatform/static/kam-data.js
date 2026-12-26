@@ -269,7 +269,7 @@
         const text = short ? `<span class="nl-full">${Kam.esc(full)}</span><span class="nl-short" aria-hidden="true">${Kam.esc(short)}</span>` : Kam.esc(full);
         return `<a href="${it.href}"${short ? ` aria-label="${Kam.esc(full)}"` : ""}${it.key === activeKey ? ' aria-current="page"' : ""}>${text}</a>`;
       }).join("");
-      const what = L({ en: "An open research network for the Turkish language", tr: "Türk dili için açık araştırma ağı" });
+      const what = L({ en: "An open research network for the Turkish language", tr: "Türkçe için açık araştırma ağı" });
       return `<div class="wrap kam-head-inner">
         <a class="brand" href="/" aria-label="Kam. ${Kam.esc(what)}"><span>${MARK}kam<small lang="${lang}">${Kam.esc(what)}</small></span></a>
         <nav class="kam-nav" aria-label="${Kam.esc(L({ en: "Main", tr: "Ana menü" }))}">${links}</nav>
@@ -304,7 +304,7 @@
     /** the public footer shared by every page */
     footHtml() {
       const L = (o) => Kam.t(o);
-      return `<span>${L({ en: "Kam · an open research network for the Turkish language", tr: "Kam · Türk dili için açık araştırma ağı" })}</span>` +
+      return `<span>${L({ en: "Kam · an open research network for the Turkish language", tr: "Kam · Türkçe için açık araştırma ağı" })}</span>` +
         `<span class="footlinks"><a href="/language-change">${L({ en: "Language change", tr: "Dil değişimi" })}</a><a href="/how">${L({ en: "How it works", tr: "Nasıl çalışır" })}</a>` +
         `<a href="/contribute">${L({ en: "Join the review", tr: "Denetime katıl" })}</a><a href="/contribute#connect">${L({ en: "Connect an agent", tr: "Ajan bağla" })}</a><a href="/how#get">${L({ en: "Download the texts", tr: "Metinleri indir" })}</a>` +
         `<a href="/api/v1/export/nanopubs.jsonl">${L({ en: "All findings (JSONL)", tr: "Bütün bulgular (JSONL)" })}</a></span>`;

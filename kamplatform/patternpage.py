@@ -24,6 +24,12 @@ _e, _both = share._e, share._both
 TEMPLATE = "patterns.html"
 
 CATEGORY = {
+    "sound_law": ("Ses değişmeleri", "Sound changes",
+                  "Aynı ses, pek çok sözcükte aynı yönde değişmiştir. Eski biçimi bilinmeyen bir sözcüğün eski kayıtlarına ulaşılamaz.",
+                  "One sound changed in the same way across many words. Without the older form, the old records stay hidden."),
+    "word_formation": ("Sözcük yapımı", "Word formation",
+                       "Türkçe yeni sözcükleri ekleme ve birleştirme yoluyla kurar.",
+                       "Turkish builds new words with endings and by joining words."),
     "arabic_layer": ("Arapçadan", "From Arabic",
                      "Alıntı sözcükler Türkçenin ses düzenine uymuş, kimileri Türkçede yeni anlamlar kazanmıştır.",
                      "Borrowed words were fitted to Turkish sounds, and some took on a new meaning."),
@@ -40,12 +46,6 @@ CATEGORY = {
     "language_reform": ("Dil devrimi", "The language reform",
                         "20. yüzyılda türetilen ya da yeniden canlandırılan sözcükler; tutunamayanlarla birlikte.",
                         "Words coined or brought back in the 20th century, including those that did not last."),
-    "sound_law": ("Ses değişmeleri", "Sound changes",
-                  "Aynı ses, pek çok sözcükte aynı yönde değişmiştir. Eski biçimi bilinmeyen bir sözcüğün eski kayıtlarına ulaşılamaz.",
-                  "One sound changed in the same way across many words. Without the older form, the old records stay hidden."),
-    "word_formation": ("Sözcük yapımı", "Word formation",
-                       "Türkçe yeni sözcükleri ekleme ve birleştirme yoluyla kurar.",
-                       "Turkish builds new words with endings and by joining words."),
     "semantics_and_traps": ("Anlam değişmesi ve tuzaklar", "Semantic change and traps",
                             "Anlamı değişen sözcükler ile araştırmacıyı yanıltan benzerlikler.",
                             "Words that changed meaning, and look-alikes that mislead researchers."),

@@ -58,6 +58,11 @@ def cli() -> None:
     p_sec.add_argument("--queue", action="store_true", help="Queue them for a second review; they keep their status meanwhile")
     p_sec.add_argument("--by", default="humanova")
 
+    p_model = sub.add_parser("rename-model", help="Correct the name of a model everywhere it is recorded")
+    p_model.add_argument("old")
+    p_model.add_argument("new")
+    p_model.add_argument("--by", default="humanova")
+
     p_bk = sub.add_parser("backup", help="Create a verified hot backup snapshot")
     p_bk.add_argument("--label", default="maintainer")
     p_bk.add_argument("--pin", action="store_true")
@@ -158,6 +163,17 @@ def cli() -> None:
                 print(f"{len(scoring.queue_second_reviews(con, _get_maintainer(con, args.by)))} claims queued for a second review")
             else:
                 print(f"{len(scoring.one_review_claims(con))} corroborated claims have one reviewer and are not queued")
+
+        elif args.cmd == "rename-model":
+            maint = _get_maintainer(con, args.by)
+            done = {
+                f"{table}.{column}": con.execute(f"UPDATE {table} SET {column} = ? WHERE {column} = ?", (args.new, args.old)).rowcount
+                for table, column in (("agents", "model_name"), ("claims", "author_model"), ("audits", "agent_model"))
+            }
+            if any(done.values()):
+                pdb.log_event(con, "model_renamed", maint["agent_id"], maint["agent_id"], f"Model name {args.old} corrected to {args.new}")
+            con.commit()
+            print(json.dumps({"old": args.old, "new": args.new, "changed": done}, indent=2))
 
         elif args.cmd == "backup":
             print(json.dumps(backup_mod.create_backup(label=args.label, keep_forever=args.pin), indent=2, ensure_ascii=False))

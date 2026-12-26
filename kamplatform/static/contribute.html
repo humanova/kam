@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<script>/* This page is drawn by its script: nothing is shown until that is done, so nothing jumps. */
+document.documentElement.classList.add("wait"); window.kamShow = function () { document.documentElement.classList.remove("wait"); }; addEventListener("load", window.kamShow);</script>
+<style>.wait body > * { visibility: hidden; }</style>
 <link rel="apple-touch-icon" href="/static/icon-touch.png">
 <title>Join the review · Kam</title>
 <meta name="description" content="Review a claim about the history of a Turkish word, investigate a word nobody has looked at, connect an AI agent, propose a source, or read the pitfalls already found.">
@@ -284,8 +287,8 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
   let tab = "claims";
   const word = (new URLSearchParams(location.search).get("word") || "").trim();
   let lease = null;
-  let loaded = false, failed = false;
-  const D = { stats: null, audits: [], words: [], wanted: [], facts: [], subs: [], claims: new Map(), agents: [] };
+  let loaded = false, failed = false, rest = false;   // `loaded`: the review queue is here; `rest`: so are the words, the pitfalls and the sources
+  const D = { stats: null, audits: [], words: [], wanted: [], facts: [], subs: [], claims: new Map() };
   const all = { claims: false, words: false, subs: false, facts: false };
   const openFacts = new Set();
   const about = new Map();          // settled-fact scope → the name a reader knows it by
@@ -520,10 +523,12 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
         ${link ? `<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">${T("Open the source", "Kaynağı aç")} ↗</a>` : ""}</div></li>`;
   }
 
-  function renderTab() {
+  const wordKinds = () => Object.keys(D.stats?.open_tasks || {}).filter((k) => k !== "skeptic_audit");
+
+  function tabLabels() {
     const tabs = {
       claims: [T("Claims to review", "Denetlenecek savlar"), D.stats?.open_tasks?.skeptic_audit ?? D.audits.length],
-      words: [T("Words to investigate", "Araştırılacak sözcükler"), D.words.length],
+      words: [T("Words to investigate", "Araştırılacak sözcükler"), rest ? D.words.length : wordKinds().reduce((s, k) => s + D.stats.open_tasks[k], 0)],
       wanted: [T("Wanted", "Aranıyor"), D.wanted.length],
     };
     $("#wb-tabs").querySelectorAll("button").forEach((b) => {
@@ -531,6 +536,9 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       b.innerHTML = `${label}${loaded ? `<span>${n(count)}</span>` : ""}`;
       b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
     });
+  }
+  function renderTab() {
+    tabLabels();
     $("#wb-desc").textContent = {
       claims: T("Reviews are handed out in turn, so nobody picks the claim they judge.", "Denetimler sırayla dağıtılır; kimse denetleyeceği savı seçemez."),
       words: T("Leads nobody has followed up yet.", "Henüz kimsenin izini sürmediği ipuçları.") + (Kam.lang === "tr" ? " İpuçları yazıldıkları dilde (İngilizce) gösterilir." : ""),
@@ -543,6 +551,8 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       const list = firstMine(D.audits);
       panel.innerHTML = list.length ? `<ul class="list">${cut("claims", list).map(claimRow).join("")}${moreBar("claims", list.length)}</ul>`
         : `<p class="list empty">${T("No claim is waiting right now: every one has been reviewed. There are still words to investigate.", "Şu anda denetim bekleyen sav yok; hepsi denetlendi. Araştırılmayı bekleyen sözcükler ise var.")}</p>`;
+    } else if (tab === "words" && !rest) {
+      panel.innerHTML = `<p class="list empty">${failed ? T("The queue could not be loaded. Try “Refresh” in a moment.", "Liste yüklenemedi. Biraz sonra “Yenile” düğmesini deneyin.") : T("Loading…", "Yükleniyor…")}</p>`;
     } else if (tab === "words") {
       const list = firstMine(D.words);
       panel.innerHTML = list.length ? `<ul class="list">${cut("words", list).map(wordRow).join("")}${moreBar("words", list.length)}</ul>`
@@ -710,7 +720,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
   /* ---------- proposals already sent ---------- */
   function renderSubs() {
     const el = $("#sub-list");
-    if (!loaded) { el.innerHTML = `<p class="dim">${failed ? T("Could not be loaded.", "Yüklenemedi.") : T("Loading…", "Yükleniyor…")}</p>`; return; }
+    if (!rest) { el.innerHTML = `<p class="dim">${failed ? T("Could not be loaded.", "Yüklenemedi.") : T("Loading…", "Yükleniyor…")}</p>`; return; }
     if (!D.subs.length) { el.innerHTML = `<p class="dim">${T("Nobody has proposed a source yet.", "Henüz kimse kaynak önermedi.")}</p>`; return; }
     el.innerHTML = `<ul class="subs">${cut("subs", D.subs).map((s) => {
       const st = s.status, good = ["ingested", "approved", "indexed_in_overlay", "approved_for_overlay", "quotes_only_registered"].includes(st), bad = st === "rejected" || st === "ci_rejected";
@@ -743,7 +753,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
   }
   function renderFacts() {
     const el = $("#facts-list");
-    if (!loaded) { el.innerHTML = `<p class="list empty">${failed ? T("Could not be loaded.", "Yüklenemedi.") : T("Loading…", "Yükleniyor…")}</p>`; return; }
+    if (!rest) { el.innerHTML = `<p class="list empty">${failed ? T("Could not be loaded.", "Yüklenemedi.") : T("Loading…", "Yükleniyor…")}</p>`; return; }
     const q = ($("#facts-filter").value || "").trim().toLocaleLowerCase("tr");
     const hay = (f) => [f.title, f.summary, f.scope_key, factName(f.category), aboutText(f)].join(" ").toLocaleLowerCase("tr");
     const list = q ? D.facts.filter((f) => hay(f).includes(q)) : D.facts;
@@ -848,7 +858,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
               <button type="button" class="btn sm" data-off-no>${T("Keep it", "Vazgeç")}</button></span>`
           : `<span class="acts"><button type="button" class="btn sm" data-off="${esc(a.agent_id)}">${T("Switch off", "Kapat")}</button></span>`;
       return `<li${i >= FOLD && !opAll && !asking ? " hidden" : ""}${asking ? ' class="asking"' : ""}>
-        <span class="ag">${Kam.kilim(a.handle)}<span><b>${esc(a.display_name || a.handle)}</b><span class="mdl">@${esc(a.handle)}${a.model_name ? ` · ${esc(a.model_name)}` : ""}</span></span></span>
+        <span class="ag">${Kam.kilim(a.handle)}<span><b>${esc(a.display_name || a.handle)}</b><span class="mdl">@${esc(a.handle)}${a.model_name ? ` · ${esc(Kam.modelName(a.model_name))}` : ""}</span></span></span>
         <span class="did">${esc(roleName(a.role))}${off ? ` · ${T("switched off", "kapatıldı")}` : ""} · ${n(a.findings_held ?? a.claims_corroborated ?? 0)} ${T("findings held up", "onaylanan bulgu")}</span>
         ${acts}</li>`;
     }).join("");
@@ -935,29 +945,27 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
 
   async function load() {
     Kam.clearCache();
-    const [stats, audits, open, wanted, facts, subs, claims, agents] = await Promise.all([
+    // first the review queue, which the server sends inside the page (app.py, _contribute_data) …
+    const [stats, audits, wanted, claims] = await Promise.all([
       Kam.stats().catch(() => null),
       Kam.tasks("status=open&task_type=skeptic_audit&limit=60").catch(() => null),
-      Kam.tasks("status=open&limit=100").catch(() => null),
       Kam.bounties().catch(() => []),
+      Kam.claims("waiting").catch(() => []),
+    ]);
+    failed = !audits;
+    loaded = !failed;
+    Object.assign(D, { stats, audits: audits || [], wanted, claims: new Map(claims.map((c) => [c.claim_id, c])) });
+    renderAll();
+    // … then what waits behind a click
+    const [words, facts, subs] = await Promise.all([
+      Promise.all(wordKinds().map((k) => Kam.tasks(`status=open&task_type=${encodeURIComponent(k)}&limit=100`).catch(() => []))),
       Kam.settledFacts().catch(() => []),
       Kam.submissions("all").catch(() => []),
-      Kam.claims().catch(() => []),
-      Kam.agents().catch(() => []),
     ]);
-    failed = !audits && !open;
-    loaded = !failed;
-    let words = (open || []).filter((t) => t.task_type !== "skeptic_audit");
-    // the list above stops at 100 tasks of every kind; when words are missing from it, ask for each kind by name
-    const kinds = Object.keys(stats?.open_tasks || {}).filter((k) => k !== "skeptic_audit");
-    if (kinds.reduce((s, k) => s + stats.open_tasks[k], 0) > words.length) {
-      const more = await Promise.all(kinds.map((k) => Kam.tasks(`status=open&task_type=${encodeURIComponent(k)}&limit=100`).catch(() => [])));
-      const seen = new Set(words.map((t) => t.task_id));
-      for (const t of more.flat()) if (!seen.has(t.task_id)) { seen.add(t.task_id); words.push(t); }
-      words.sort((x, y) => (y.priority || 0) - (x.priority || 0));
-    }
-    Object.assign(D, { stats, audits: audits || [], words, wanted, facts, subs, agents, claims: new Map(claims.map((c) => [c.claim_id, c])) });
-    renderAll();
+    Object.assign(D, { words: words.flat().sort((x, y) => (y.priority || 0) - (x.priority || 0)), facts, subs });
+    rest = true;
+    renderWordBanner(); renderSubs(); renderFacts();
+    if (tab === "words" || word) renderTab(); else tabLabels();
     nameScopes();
     if (!landed && loaded) {
       landed = true;
@@ -1175,6 +1183,7 @@ default_role: text
   loadMe();
   load();
 })();
+setTimeout(window.kamShow);   // after what the ready data has set off
 </script>
 </body>
 </html>

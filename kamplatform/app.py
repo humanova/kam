@@ -5,6 +5,7 @@ import argparse
 import functools
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -120,6 +121,16 @@ _CLAIM_ORDER = {
     "delta": "CASE WHEN c.status='corroborated' THEN 0 WHEN c.status='machine_verified' THEN 1 WHEN c.status='contested' THEN 2 WHEN c.status='weakened' THEN 3 ELSE 4 END, coalesce(c.delta_years, -9999) DESC, c.claim_id ASC",
     "date": "coalesce(c.date_from, 9999) ASC, coalesce(c.delta_years, 0) DESC",
     "recent": "c.updated_at DESC, c.claim_id DESC",
+}
+
+
+# What /how shows; the page looks for the same ones (static/how.html).
+_HOW_CLAIMS, _HOW_WORD = ("kam:sem:0006", "kam:att:0082"), "evren"
+_HOW_EXAMPLES = {("attestation", "testi", "corroborated"), ("etymology", "pusula", "corroborated"), ("cognate_set", "yıldız", "corroborated"),
+                 ("semantic_shift", "hatun", "corroborated"), ("attestation", "salı", "refuted")}
+_HOW_STAND_INS = {
+    "attestation": lambda c: c.get("date_from") and c.get("baseline_year"), "etymology": lambda c: c["assertion"].get("origin_language"),
+    "cognate_set": lambda c: c["assertion"].get("proto_form"), "semantic_shift": lambda c: c["assertion"].get("earlier_sense"),
 }
 
 
@@ -575,10 +586,40 @@ def create_app() -> FastAPI:
     _platform_state = lambda: overlay._db_state(config.platform_db_path())  # noqa: E731
     _claims_kept = webcache.Kept(_claims_index, _platform_state, rest=10, oldest=300)
 
+    def _claims_part(only: str) -> dict[str, Any]:
+        """The few claims one page needs, out of the whole index."""
+        rows = json.loads(_claims_kept.get().raw)["claims"]
+        brief = lambda c: {k: c[k] for k in ("claim_id", "lemma", "status", "claim_type")}  # noqa: E731
+        if only == "words":
+            out = [{k: c[k] for k in ("lemma", "status", "claim_type")} for c in rows if c["status"] in ("corroborated", "refuted")]
+        elif only == "how":
+            # the examples the page names, a stand-in for each should one of them fall, and enough words for its moving picture
+            full = {c["claim_id"]: c for c in rows if (c["claim_type"], c["lemma"], c["status"]) in _HOW_EXAMPLES or c["claim_id"] == _HOW_CLAIMS[0]}
+            for kind, has in _HOW_STAND_INS.items():
+                full.update({c["claim_id"]: c for c in [c for c in rows if c["claim_type"] == kind and c["status"] == "corroborated" and has(c)][:1]})
+            full.update({c["claim_id"]: c for c in [c for c in rows if c["status"] == "refuted" and c["assertion"].get("kill_reason")][:1]})
+            short = {c["lemma"]: c for c in rows if c["claim_id"] not in full and len(c["lemma"]) < 11 and not re.search(r"[\s-]", c["lemma"])}.values()
+            some = lambda status, n: (lambda got: got[:: max(1, len(got) // n)][:n])([c for c in short if c["status"] == status])  # noqa: E731
+            out = [*full.values(), *map(brief, some("corroborated", 520)), *map(brief, some("refuted", 24))]
+        else:       # "waiting": the claims in the review queue, and one claim for each word a known pitfall is about
+            con = pdb.connect()
+            try:
+                queue = {x[0] for x in con.execute("SELECT claim_id FROM tasks WHERE status = 'open' AND task_type = 'skeptic_audit'")}
+                words = {x[0] for x in con.execute("SELECT scope_key FROM settled_facts WHERE status = 'active' AND scope_type = 'lemma'")}
+            finally:
+                con.close()
+            named = {c["lemma"]: c for c in rows if c["lemma"] in words and c["claim_id"] not in queue}
+            out = [*(c for c in rows if c["claim_id"] in queue), *map(brief, named.values())]
+        return {"claims": out, "total": len(rows)}
+
+    _claims_part_kept = webcache.Kept(lambda only: webcache.Body(json.dumps(_claims_part(only), ensure_ascii=False, separators=(",", ":")).encode(), "application/json"),
+                                      _platform_state, rest=10, oldest=300)
+
     @app.get("/api/v1/claims/index")
-    def api_claims_index(request: Request):
-        """Every claim that stands or was refuted, with only what a list shows. `/claims/{id}` has the rest."""
-        return webcache.respond(request, _claims_kept.get(), "public, max-age=30, stale-while-revalidate=600")
+    def api_claims_index(request: Request, only: str | None = Query(default=None, pattern="^(words|how|waiting)$")):
+        """Every claim that stands or was refuted, with only what a list shows. `/claims/{id}` has the rest.
+        `only` asks for the part one page needs: `words`, `how` or `waiting` (the review queue)."""
+        return webcache.respond(request, _claims_part_kept.get(only) if only else _claims_kept.get(), "public, max-age=30, stale-while-revalidate=600")
 
     @app.get("/api/v1/claims")
     def api_list_claims(
@@ -2561,6 +2602,56 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=404, detail=f"Page not found: {filename}")
         return webcache.respond(request, _page_body(p, p.stat().st_mtime_ns, share.asset_stamp()), "no-cache")
 
+    def _how_data(base: str) -> dict[str, Any]:
+        entry = api_word_page(_HOW_WORD, entry_only=True)["entry"] or {}
+        data = {
+            "/stats": api_stats(), "/agents": api_list_agents(), "/operators": api_list_operators(), "/claims/index?only=how": _claims_part("how"),
+            "/corpus/shape": bridge.corpus_shape(), "/packs": packs_mod.load_manifest(base_url=base), "/bounties": api_list_bounties("open"),
+            "/sources/submissions": api_list_source_submissions(None),
+            "scan_sources": sum(1 for x in bridge.list_sources(limit=200)["sources"] if x.get("scan_crops_allowed")),
+            f"/words/{_HOW_WORD}": {"entry": {k: entry.get(k) for k in ("chart", "lines", "older_spellings", "origin")}},
+        }
+        for claim_id in _HOW_CLAIMS:
+            try:
+                data[f"/claims/{quote(claim_id, safe='')}"] = api_get_claim(claim_id)
+            except HTTPException:
+                pass            # the page then picks another
+        return data
+
+    def _contribute_data(base: str) -> dict[str, Any]:
+        return {
+            "/stats": api_stats(), "/tasks?status=open&task_type=skeptic_audit&limit=60": api_list_tasks("open", "skeptic_audit", 60),
+            "/claims/index?only=waiting": _claims_part("waiting"), "/bounties": api_list_bounties("open"),
+        }
+
+    def _filled_page(filename: str, _changed: int, _assets: str, base: str) -> webcache.Body:
+        """A page with the answers it would otherwise ask for one by one (kam-data.js reads them from KAM_READY)."""
+        data = {"how.html": _how_data, "contribute.html": _contribute_data}[filename](base)
+        text = json.dumps(jsonable_encoder(data), ensure_ascii=False, separators=(",", ":"))
+        text = text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        doc = share.stamp_assets((static_path / filename).read_text(encoding="utf-8"))
+        first = '<script src="/static/kam-data.js'
+        return webcache.Body(doc.replace(first, f"<script>window.KAM_READY={text}</script>\n{first}", 1).encode(), "text/html; charset=utf-8")
+
+    _filled_kept = webcache.Kept(_filled_page, lambda: (word_entry.corpus_epoch(), _platform_state()), rest=15, oldest=300, size=8)
+
+    def prepare_pages(base: str) -> None:
+        """Builds the filled pages before the first visitor asks for them."""
+        base = os.environ.get("KAM_BASE_URL", "").strip().rstrip("/") or base
+        for filename in ("how.html", "contribute.html"):
+            _filled_kept.get(filename, (static_path / filename).stat().st_mtime_ns, share.asset_stamp(), base)
+
+    app.state.prepare_pages = prepare_pages
+
+    def _serve_filled(request: Request, filename: str) -> Response:
+        p = static_path / filename
+        try:
+            body = _filled_kept.get(filename, p.stat().st_mtime_ns, share.asset_stamp(), _public_base(request))
+        except Exception as exc:    # the page can still ask for its data itself
+            print(f"{filename} sent without its data: {type(exc).__name__}: {exc}", flush=True)
+            return _serve_page(request, filename)
+        return webcache.respond(request, body, "no-cache")
+
     @app.get("/")
     def index(request: Request):
         idx = static_path / "index.html"
@@ -2571,7 +2662,7 @@ def create_app() -> FastAPI:
     @app.get("/how")
     @app.get("/how.html")
     def how_page(request: Request):
-        return _serve_page(request, "how.html")
+        return _serve_filled(request, "how.html")
 
     # these pages were first published under /patterns
     @app.get("/patterns", include_in_schema=False)
@@ -2604,7 +2695,7 @@ def create_app() -> FastAPI:
 
     @app.get("/contribute")
     def contribute_page(request: Request):
-        return _serve_page(request, "contribute.html")
+        return _serve_filled(request, "contribute.html")
 
     @app.get("/admin")
     def admin_page(request: Request):
@@ -2631,8 +2722,8 @@ def run_cli():
 
     from kamplatform import warm
 
-    # What the first visitor would otherwise wait for: the source manifests and the list of headwords.
-    threading.Thread(target=lambda: (word_entry.corpus_epoch(), word_entry._base_headword_vocab()), daemon=True).start()
+    # What the first visitor would otherwise wait for: the source manifests, the list of headwords and the pages sent with their data.
+    threading.Thread(target=lambda: (word_entry.corpus_epoch(), app.state.prepare_pages(f"http://{args.host}:{args.port}"), word_entry._base_headword_vocab()), daemon=True).start()
     warmer = warm.start()
     try:
         uvicorn.run("kamplatform.app:app", host=args.host, port=args.port, reload=False)

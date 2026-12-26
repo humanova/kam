@@ -1011,7 +1011,7 @@ def seed_all(db_path: Path | None = None, reset: bool = True) -> dict[str, Any]:
 
                 audit_verdict = "uphold" if final_status == "corroborated" else ("weaken" if final_status == "weakened" else "refute")
                 is_opus_seed = batch in ("loans_2026-12", "selcukname_2026-12", "iskendername_2026-12")
-                seed_model = "claude-opus-5.5" if is_opus_seed else "gemini-neon"
+                seed_model = "claude-opus-5.5" if is_opus_seed else "gemini-4-neon"
                 seed_fam = "anthropic" if is_opus_seed else "google"
                 badges = scoring.compute_badges(
                     final_status,
@@ -1127,10 +1127,10 @@ def seed_all(db_path: Path | None = None, reset: bool = True) -> dict[str, Any]:
                 )
                 linguistics_seeded += 1
         con.execute(
-            "UPDATE claims SET author_model = 'gemini-neon', author_model_family = 'google' WHERE source_batch = 'linguistics_core'"
+            "UPDATE claims SET author_model = 'gemini-4-neon', author_model_family = 'google' WHERE source_batch = 'linguistics_core'"
         )
         con.execute(
-            """UPDATE audits SET agent_model = 'gemini-neon', agent_model_family = 'google'
+            """UPDATE audits SET agent_model = 'gemini-4-neon', agent_model_family = 'google'
                WHERE claim_id IN (SELECT claim_id FROM claims WHERE source_batch = 'linguistics_core')"""
         )
 

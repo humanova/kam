@@ -125,6 +125,7 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
 
   const $ = (s) => document.querySelector(s), T = (tr, en) => (Kam.lang === "tr" ? tr : en), esc = Kam.esc, href = (w) => "/w/" + encodeURIComponent(w);
   const tq = (s) => String(s ?? "").replace(/(^|[\s(\[—–\/:=>«“‘])"(?=\S)/g, "$1“").replace(/"/g, "”").replace(/(^|[\s(\[—–\/:=>«“‘])'(?=\S)/g, "$1‘").replace(/'/g, "’");
+  let brief; const words = () => (brief ||= Kam.claims("words").catch((e) => { brief = null; throw e; }));   // word, status and kind only: a twentieth of the full list
   let index; const claims = () => (index ||= Kam.claims().catch((e) => { index = null; throw e; }));
 
   /* ---------- look up ---------- */
@@ -143,7 +144,7 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
   };
   document.addEventListener("click", (e) => { if (!e.target.closest("#look")) box.innerHTML = ""; });
   $("#rnd").onclick = async () => {   // a word whose origin or change of meaning held up, so there is something to read
-    try { const pool = [...new Set((await claims()).filter((c) => c.status === "corroborated" && (c.claim_type === "etymology" || c.claim_type === "semantic_shift")).map((c) => c.lemma))];
+    try { const pool = [...new Set((await words()).filter((c) => c.status === "corroborated" && (c.claim_type === "etymology" || c.claim_type === "semantic_shift")).map((c) => c.lemma))];
       location.href = href(pool[Math.floor(Math.random() * pool.length)]); } catch { location.href = "/w/hatun"; }
   };
 
@@ -158,7 +159,7 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
   async function film() {
     const host = $("#film"), canvas = host.querySelector("canvas"), say = host.querySelector("p"), btn = host.querySelector("button");
     if (!window.KamStory) await new Promise((ok, no) => { const el = document.createElement("script"); el.src = "/static/kam-story.js"; el.onload = ok; el.onerror = no; document.head.append(el); });
-    const [D, all] = await Promise.all([KamStory.load(FILM), claims()]); if (!D) { host.hidden = true; return; }
+    const [D, all] = await Promise.all([KamStory.load(FILM), words()]); if (!D) { host.hidden = true; return; }
     const dur = [6000, 11000, 9000], pic = KamStory.picture(canvas, D, { scenes: ["search", ["meaning", { from: "field" }], ["network", { dots: 11 }]], dur, words: KamStory.pool(all), height: (W, wide) => (wide ? Math.round(Math.min(420, Math.max(380, W * 0.38))) : 400) });
     let shown; const draw = (i, p) => { if (shown !== i + Kam.lang) { shown = i + Kam.lang; say.innerHTML = SAY[i][Kam.lang === "tr" ? "tr" : "en"](); canvas.setAttribute("aria-label", say.textContent); } pic.paint(i, p); };
     btn.hidden = false; const me = Kam.player({ el: canvas, count: 3, dur, draw, onState: (s) => { btn.textContent = s.playing ? T("Duraklat", "Pause") : s.ended ? T("Yeniden oynat", "Play again") : T("Oynat", "Play"); } });

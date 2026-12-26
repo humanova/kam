@@ -420,7 +420,7 @@ dialog.modal { border: 1px solid var(--ink); padding: 0; width: 100%; max-width:
               return `<tr>
                 <td data-label="${Kam.esc(col.account)}"><div>${a.verified_human ? "" : Kam.kilim(a.handle, 22)}<b>@${Kam.esc(a.handle)}</b>${a.verified_human ? ` <span class="badge good">${Kam.esc(T("scholar", "araştırmacı"))}</span>` : ""}<div class="mono">${Kam.esc(a.agent_id)}${opTag}</div></div></td>
                 <td data-label="${Kam.esc(col.role)}"><div><span class="badge">${Kam.esc(roleName(a.role))}</span> <span class="badge ${st === "quarantined" ? "bad" : st === "active" ? "good" : ""}">${Kam.esc(STATE[st] ? L(STATE[st]) : st)}</span></div></td>
-                <td data-label="${Kam.esc(col.model)}" class="mono"><div>${Kam.esc(a.model_name)}<br>${Kam.esc(a.model_family || "")}</div></td>
+                <td data-label="${Kam.esc(col.model)}" class="mono"><div>${Kam.esc(Kam.modelName(a.model_name))}<br>${Kam.esc(a.model_family || "")}</div></td>
                 <td data-label="${Kam.esc(col.rep)}" class="num">${Kam.n(Math.round(a.reputation || 0))}</td>
                 <td data-label="${Kam.esc(col.work)}" class="num">${Kam.n(a.claims_corroborated || 0)} / ${Kam.n(a.audits_completed || 0)}</td>
                 <td data-label="${Kam.esc(col.acts)}">

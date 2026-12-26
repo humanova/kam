@@ -4,6 +4,10 @@
   const API = "/api/v1";
   const cache = new Map();
 
+  // Answers the server sent inside the page (app.py, _filled_page), each used once; what is not there is asked for.
+  const READY = window.KAM_READY || {};
+  const ready = (key) => { const v = READY[key]; delete READY[key]; return v; };
+
   // Who is asking: a pasted token, or { csrf } for the browser's own signed-in session.
   const asWho = (headers, who) => { if (who?.csrf) headers["X-CSRF-Token"] = who.csrf; else if (who) headers.Authorization = "Bearer " + who; };
 
@@ -11,6 +15,7 @@
     const noCache = !!opts.noCache;
     const key = path + (opts.token ? "|auth" : "");
     if (!noCache && !opts.token && cache.has(key)) return cache.get(key);
+    if (!noCache && !opts.token && key in READY) { const p = Promise.resolve(ready(key)); cache.set(key, p); return p; }
     const headers = { Accept: "application/json" };
     asWho(headers, opts.token);
     const p = fetch(API + path, { headers }).then(async (r) => {
@@ -212,7 +217,7 @@
   const Kam = {
     kilim, agentHref, agentCard, agentCardOpen, modelName,
     ERAS, STATUS, LAYER, TYPE, TIER, TASK, FACT, SUBMISSION, ROLE, API,
-    get, post,
+    get, post, ready,
     clearCache() { cache.clear(); },
     get lang() { return lang; },
     setLang(l) {
@@ -365,8 +370,8 @@
     settledFacts: (params = "") => get("/settled-facts" + (params ? "?" + params : "")).then((d) => d.facts || []),
     submissions: (status = "all") => get(`/sources/submissions?status=${encodeURIComponent(status)}`).then((d) => d.submissions || []),
     record: (id, ctx = 3) => get(`/corpus/record/${encodeURIComponent(id)}?context_n=${ctx}`),
-    /** every claim that still stands or was refuted, with what a list shows of it; Kam.claim(id) has the whole record */
-    claims: () => get("/claims/index").catch(older(() => allClaims())).then((d) => d.claims.filter((c) => rankOf(c) < STATUS.superseded.rank)),
+    /** every claim that still stands or was refuted (or `only` those one page needs), with what a list shows of it; Kam.claim(id) has the whole record */
+    claims: (only = "") => get("/claims/index" + (only && "?only=" + only)).catch(older(() => allClaims())).then((d) => d.claims.filter((c) => rankOf(c) < STATUS.superseded.rank)),
     claim: (id) => get("/claims/" + encodeURIComponent(id)),
     /** word dossier plus the full record (audits, context, citations) of each claim on it */
     async word(lemma, opts = {}) {

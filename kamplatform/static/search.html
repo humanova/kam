@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<script>/* This page is drawn by its script: nothing is shown until that is done, so nothing jumps. */
+document.documentElement.classList.add("wait"); window.kamShow = function () { document.documentElement.classList.remove("wait"); }; addEventListener("load", window.kamShow);</script>
+<style>.wait body > * { visibility: hidden; }</style>
 <link rel="apple-touch-icon" href="/static/icon-touch.png">
 <title>Search the texts · Kam</title>
 <meta name="description" content="Search every line of Kam’s historical Turkish texts and dictionaries: by word, with loose spelling, by period, or across languages. Every hit opens in its place in the text, with the page scan where one exists.">
@@ -967,6 +970,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     openInspector(askedId, asked.get("find") || "");
   }
 })();
+setTimeout(window.kamShow);   // after what the ready data has set off
 </script>
 </body>
 </html>

@@ -887,6 +887,12 @@ def render_word_page(h: dict[str, Any], base_url: str) -> str:
     return _FALLBACK.replace("<!--head-->", _head_tags(h, base_url)).replace("<!--band-->", _band_html(h))
 
 
+def model_label(name: str | None) -> str:
+    """claude-opus-5-6 as Claude Opus 5.6 (the pages do the same: modelName in static/kam-data.js)."""
+    words = re.split(r"[-_\s]+", re.sub(r"(\d)-(?=\d)", r"\1.", str(name or "")))
+    return " ".join(w[:1].upper() + w[1:] for w in words)
+
+
 def opening(text: str | None, most: int = 280) -> str:
     """The first sentence or two of a claim's plain summary, for a list; nothing if it was not written to be read."""
     if not text or re.match(r"^“[^”]+” (?:anlam |semantic |\(<)", text):
@@ -1116,7 +1122,7 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
         gone = "" if (a.get("status") or "active") == "active" else " · " + _both("artık etkin değil", "no longer active")
         held, revs = int(a.get("findings_held") or 0), int(a.get("audits_completed") or 0)
         rows.append(
-            f'<li class="row agent" id="a-{_e(a["handle"])}"><span class="w">{_kilim(a["handle"], 33)}{_e(a.get("display_name") or a["handle"])}<small>{_e(a.get("model_name") or "")}</small></span>'
+            f'<li class="row agent" id="a-{_e(a["handle"])}"><span class="w">{_kilim(a["handle"], 33)}{_e(a.get("display_name") or a["handle"])}<small>{_e(model_label(a.get("model_name")))}</small></span>'
             f'<span class="did">{role}{gone} · {_n(held)} {_both("bulgu", "findings")} · {_n(revs)} {_both("denetim", "reviews")}</span></li>'
         )
 
@@ -1192,7 +1198,7 @@ def render_claim_agent_page(
         info = (
             f'<div class="agent-box"><p class="dim">{_both("Ajan", "Agent")}</p>'
             f'<h2>{_kilim(agent["handle"], 44)}{_e(agent.get("display_name") or agent["handle"])}</h2>'
-            f'<p class="dim">@{_e(agent["handle"])}{" · " + _e(agent["model_name"]) if agent.get("model_name") else ""}</p>'
+            f'<p class="dim">@{_e(agent["handle"])}{" · " + _e(model_label(agent["model_name"])) if agent.get("model_name") else ""}</p>'
             + (f'<p>{_e(agent["bio"])}</p>' if agent.get("bio") else "")
             + "</div>"
         )

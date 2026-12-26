@@ -4,6 +4,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import threading
@@ -1979,27 +1980,43 @@ def _compute_corpus_shape() -> list[dict[str, Any]]:
     return [{"bucket": b, "records": records[b], "works": len(works[b])} for b in order if b in records]
 
 
-@functools.lru_cache(maxsize=1)
+_shape_lock = threading.Lock()
+
+
+def _shape_key(key: Any) -> tuple[str, ...]:
+    """A saved key with its time in whole seconds: a copy of the corpus on another machine may have lost the rest."""
+    name, _, ns = str(key or "").rpartition(":")
+    return (name, ns[:-9]) if name and ns.isdigit() else ()
+
+
 def corpus_shape() -> dict[str, Any]:
     """How many base-corpus records and works fall in each timeline period (by source, work and language).
 
-    Counting is a full scan of the records table (about 15 s), so the result is kept on disk next to the
-    other derived files and recomputed only when corpus.sqlite itself changes."""
+    Counting is a full scan of the records table (15 s, or minutes on a busy server), so the result is kept on disk next to
+    the other derived files and counted again only when corpus.sqlite itself changes; one count at a time, however many ask."""
+    with _shape_lock:
+        return _corpus_shape()
+
+
+@functools.lru_cache(maxsize=1)
+def _corpus_shape() -> dict[str, Any]:
     db_file = Path(kdb._db_path())
     st = db_file.stat()
     key = f"{db_file.name}:{st.st_size}:{st.st_mtime_ns}"
     cache = db_file.parent / "derived" / "corpus_shape.json"
     try:
         saved = json.loads(cache.read_text(encoding="utf-8"))
-        if saved.get("key") == key:
+        if _shape_key(saved.get("key")) == _shape_key(key):
             return saved["shape"]
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, AttributeError):
         pass
     buckets = _compute_corpus_shape()
     shape = {"records": sum(b["records"] for b in buckets), "buckets": buckets}
+    fresh = cache.with_name(f".{cache.name}.{os.getpid()}")
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps({"key": key, "shape": shape}, ensure_ascii=False), encoding="utf-8")
+        fresh.write_text(json.dumps({"key": key, "shape": shape}, ensure_ascii=False), encoding="utf-8")
+        fresh.replace(cache)        # the old file may belong to whoever copied the corpus here
     except OSError:
         pass  # a read-only deployment still serves the count, it just recounts after a restart
     return shape

@@ -8,12 +8,17 @@ from __future__ import annotations
 
 import contextlib
 import fcntl
+import gzip
+import hashlib
+import json
 import os
 import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
+from kamcorpus import config as corpus_config
 from kamplatform import config
 from kamplatform import db as pdb
 from kamplatform import hit_index, word_entry
@@ -75,6 +80,50 @@ def run(parent: int | None = None) -> None:
     stop.set()
 
 
+def _same_data() -> dict:
+    """What two copies of the corpus have in common whatever happened to the files' times on the way."""
+    h = hashlib.sha256()
+    for d in corpus_config.manifest_dirs():
+        for p in sorted(d.glob("*.yaml")):
+            h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
+    dbs = (config.overlay_db_path(), corpus_config.corpus_db())
+    return {"entry_version": word_entry.ENTRY_VERSION, "manifests": h.hexdigest(),
+            "databases": [[p.stat().st_size, int(p.stat().st_mtime)] if p.exists() else None for p in dbs]}
+
+
+def export_pages(path: Path) -> int:
+    """Write the prepared pages to a file, for a server that has a copy of the same corpus."""
+    with contextlib.closing(pdb.connect()) as con:
+        rows = con.execute("SELECT lemma_norm, lemma, entry_json, built_at FROM word_snapshots WHERE corpus_epoch = ?",
+                           (word_entry.corpus_epoch(),)).fetchall()
+        pages = [[*r, word_entry._snapshot_generation(con, r[0])] for r in rows]
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        json.dump({"data": _same_data(), "pages": pages}, f, ensure_ascii=False)
+    return len(pages)
+
+
+def import_pages(path: Path) -> tuple[int, int]:
+    """Take over pages prepared elsewhere. Returns (taken, left out because the word has changed since)."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        got = json.load(f)
+    if got["data"] != _same_data():
+        raise SystemExit("These pages were prepared from other texts than the ones here; nothing was changed.")
+    epoch, taken = word_entry.corpus_epoch(), 0
+    with contextlib.closing(pdb.connect()) as con:
+        for i in range(0, len(got["pages"]), 100):       # short writes, so a running server is not held up
+            with pdb.write_tx(con):
+                for norm, lemma, entry, built_at, generation in got["pages"][i:i + 100]:
+                    if word_entry._snapshot_generation(con, norm) != generation:
+                        continue
+                    con.execute("""INSERT INTO word_snapshots (lemma_norm, lemma, entry_json, corpus_epoch, built_at)
+                                   VALUES (?, ?, ?, ?, ?)
+                                   ON CONFLICT(lemma_norm) DO UPDATE SET lemma = excluded.lemma, entry_json = excluded.entry_json,
+                                     corpus_epoch = excluded.corpus_epoch, built_at = excluded.built_at""",
+                                (norm, lemma, entry, epoch, built_at))
+                    taken += 1
+    return taken, len(got["pages"]) - taken
+
+
 def start() -> subprocess.Popen | None:
     if os.environ.get("KAM_WARM", "1") == "0":
         return None
@@ -82,6 +131,12 @@ def start() -> subprocess.Popen | None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "export":
+        print(f"{export_pages(Path(sys.argv[2]))} pages written")
+        raise SystemExit
+    if len(sys.argv) == 3 and sys.argv[1] == "import":
+        print("{} pages taken over, {} left out".format(*import_pages(Path(sys.argv[2]))))
+        raise SystemExit
     os.nice(15)
     with contextlib.suppress(KeyboardInterrupt):
         run(int(sys.argv[1]) if len(sys.argv) > 1 else None)

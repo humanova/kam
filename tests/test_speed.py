@@ -183,3 +183,23 @@ def test_warmer_lists_words_with_claims_that_have_no_current_page(client: TestCl
     word_entry.get_word_entry(con, todo[0])
     assert warm.missing(con) == todo[1:]
     con.close()
+
+
+def test_prepared_pages_can_move_to_a_copy_of_the_same_corpus(client: TestClient, tmp_path, monkeypatch):
+    con = pdb.connect()
+    first, second = warm.missing(con)[:2]
+    word_entry.get_word_entry(con, first), word_entry.get_word_entry(con, second)
+    f = tmp_path / "pages.json.gz"
+    n = warm.export_pages(f)
+    assert n >= 2
+    # the copy's files have other times, so its pages all count as out of date; and one word has changed since
+    monkeypatch.setattr(word_entry, "corpus_epoch", lambda: "the copy")
+    with pdb.write_tx(con):
+        con.execute("INSERT INTO word_snapshot_generations (lemma_norm, generation) VALUES (?, 99) "
+                    "ON CONFLICT(lemma_norm) DO UPDATE SET generation = 99", (second,))
+    assert first in warm.missing(con)
+    assert warm.import_pages(f) == (n - 1, 1)
+    assert first not in warm.missing(con) and second in warm.missing(con)
+    monkeypatch.setattr(warm, "_same_data", lambda: {"databases": "others"})
+    with pytest.raises(SystemExit):
+        warm.import_pages(f)

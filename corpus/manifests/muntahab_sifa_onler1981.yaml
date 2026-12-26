@@ -41,7 +41,7 @@ edition:
 copy:
   url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
   text: {kind: own_ocr}
-  rights: {licence: "© the thesis author; public on YÖK Ulusal Tez Merkezi by the author's permission; private research use only", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "© the thesis author; public on YÖK Ulusal Tez Merkezi by the author's permission; cleared for Kam", redistribute: false, max_quote_chars: 300}
 default_role: transcription
 notes: >-
   Only the text pages (PDF pp. 32–426) are records; the introduction and indices are kept as OCR in

@@ -38,7 +38,7 @@ edition:
 copy:
   url: https://archive.org/details/atebetul-hakayik-edib-ahmed-b.-mahmud-yukneki
   text: {kind: third_party_ocr}
-  rights: {licence: "in copyright (TDK); cleared for private research (corpus/curation/RIGHTS.md)", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "in copyright (TDK); cleared for Kam", redistribute: false, max_quote_chars: 300}
 zones:
   # Verse records (ia_cleared:arat_atabet:N) are the text. Lines 485-512 are the 'ilâve parçalar' (part B: pieces
   # about Edib Ahmed by an unknown author, by Emir Arslan Hoca Tarhan and others), added in the re-editing of the

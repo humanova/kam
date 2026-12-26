@@ -1,8 +1,4 @@
-"""Byzantine red-team & disaster-recovery test suite for Kam platform.
-
-Simulates every real adversarial attack vector plus hot backups, tamper detection,
-atomic restore, surgical Sybil-ring quarantine & rollback, and fast-track honest onboarding.
-"""
+"""Attacks and accidents: vote rings, spam, forged roles, tampered backups, and rolling all of it back."""
 from __future__ import annotations
 
 import sqlite3
@@ -18,7 +14,7 @@ from kamplatform import overlay
 from kamplatform import security
 from kamplatform import seed
 
-MAINT_TOKEN = "kam_lead_maintainer_redteam_token_123456"
+MAINT_TOKEN = "kam_lead_maintainer_test_token_123456"
 MAINT_HDR = {"Authorization": f"Bearer {MAINT_TOKEN}"}
 
 
@@ -415,7 +411,7 @@ def test_rate_limiting_and_body_size_guard(env):
 
 
 def test_ideological_cartel_hardening_blocks_rubber_stamping_reciprocity_and_dogpiling(env):
-    """Replay the exact 3-agent pro-Greek cartel attack from our red-team simulation and prove every vector is blocked."""
+    """Replay the exact 3-agent pro-Greek cartel attack of three agents and prove every vector is blocked."""
     c = env["client"]
     cal_code = _mint_invite(c, role="calibrated", max_uses=8)
     tr_code = _mint_invite(c, role="trusted_reviewer", max_uses=3)

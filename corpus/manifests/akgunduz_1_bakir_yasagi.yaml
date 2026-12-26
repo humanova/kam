@@ -37,7 +37,7 @@ edition:
 copy:
   url: https://archive.org/details/ahmet-akgunduz-osmanli-kanunnameleri-01-osmanli-hukukuna-giris-ve-fatih-devri
   text: {kind: third_party_ocr}
-  rights: {licence: "in copyright; cleared for private research (corpus/curation/RIGHTS.md)", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "in copyright; cleared for Kam", redistribute: false, max_quote_chars: 300}
 zones:
   - pages: "1-333"
     role: editor_prose   # "Osmanlı Hukukuna Giriş" & Fatih intro commentary (primary kanunnâmes start at p. 334)

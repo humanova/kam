@@ -36,7 +36,7 @@ edition:
 copy:
   url: https://archive.org/details/ahmet-akgunduz-osmanli-kanunnameleri-06-kanuni-devri-2.-kisim-eyalet-2
   text: {kind: third_party_ocr}
-  rights: {licence: "in copyright; cleared for private research (corpus/curation/RIGHTS.md)", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "in copyright; cleared for Kam", redistribute: false, max_quote_chars: 300}
 zones:
   - pages: "1-75"
     role: editor_prose

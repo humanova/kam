@@ -79,7 +79,7 @@ WORK_BASIS = {
     "nis_cited:okyanus_1305": ("publication", "nis_cited:first-print-1230-1233AH"),
     "nis_cited:kamus_yek2013": ("publication", "nis_cited:first-print-1230-1233AH"),
     "nis_cited:selaniki_ipsirli": ("editorial_year", "nis_cited:edition-title-971-1003AH"),
-    # Türkische Turfan-Texte (kamcorpus.sources.turfan_tt): manuscripts undated; the edition's publication year
+    # Türkische Turfan-Texte: manuscripts undated; the edition's publication year
     **{f"turfan_tt:{k}": ("publication", "turfan_tt:edition-year")
        for k in [f"tt{n:02d}" for n in range(1, 11)] + ["spaw1929_tt1", "spaw1929_tt2"]},
 }

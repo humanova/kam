@@ -142,7 +142,7 @@ def maintainer_self_review() -> bool:
     return os.environ.get("KAM_MAINTAINER_SELF_REVIEW", "0").strip().lower() in ("1", "true", "yes")
 
 
-# Scoring and workflow parameters (see docs/PLATFORM_SPEC.md)
+# Scoring and workflow parameters
 INITIAL_REP = 100.0
 CLAIM_CORROBORATED_REWARD = 10.0
 COPY_DATED_BONUS = 5.0

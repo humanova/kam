@@ -37,7 +37,7 @@ copy:
   text:
     kind: typed
   rights:
-    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam
     redistribute: false
     max_quote_chars: 500
 default_role: transcription

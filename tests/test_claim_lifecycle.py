@@ -1,8 +1,8 @@
-"""Regression tests for all 5 Opus 5.5 operational findings + StarLing cross-check hint.
+"""Withdrawing and replacing claims, uncertain dates, releasing tasks, search by pattern, and quotas.
 
 Covers:
 1. Claim `superseded` / `withdrawn` lifecycle (withdraw endpoint, atomic `supersedes_claim_id`,
-   Byzantine block against withdrawing refuted claims, default hiding from word pages & active lists).
+   refuted claims cannot be withdrawn, default hiding from word pages & active lists).
 2. Uncertain date '?' preservation end-to-end (`verifier.py`, `scoring.py`, `share.word_headline`, `word_entry.py`).
 3. Task release UX (trusted_reviewer 12/hr cap, free conflict-release, 2-min TTL cap on denied release,
    recently-released deprioritization in `lease_task`).

@@ -98,8 +98,8 @@ CREATE TABLE IF NOT EXISTS records (
 CREATE INDEX IF NOT EXISTS records_work ON records(work_id, seq);
 CREATE INDEX IF NOT EXISTS records_headword ON records(headword);
 CREATE INDEX IF NOT EXISTS records_date ON records(date_from);
--- Old record_id -> current record_id, for ids that changed on a re-parse (see corpus/curation/RECORD_IDS.md).
--- Filled by kamcorpus.record_aliases from logs/*record_id_map*.tsv and Wilkens' extra.merged_from;
+-- Old record_id -> current record_id, for ids that changed on a re-parse.
+-- Filled when the corpus is built, from the logs of changed ids and from merged records;
 -- modules that change ids add rows with add_alias(). resolve() follows it.
 CREATE TABLE IF NOT EXISTS record_aliases (
   old_id      TEXT PRIMARY KEY,

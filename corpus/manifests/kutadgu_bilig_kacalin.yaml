@@ -44,7 +44,7 @@ edition:
 copy:
   url: https://ekitap.ktb.gov.tr/TR-78447/yusuf-has-hacib---kutadgu-bilig.html
   text: {kind: born_digital}
-  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; cleared for Kam", redistribute: false, max_quote_chars: 300}
 zones:
   # A = prose preface, B = verse prologue (77 couplets), C = fihrist of chapters. Arat 1947 (p. XXII): these were added
   # later, outside Kashgar ('sonradan eklenmiş olan manzûm ve mensûr mukaddimeler'); they stand in the Herat and Cairo

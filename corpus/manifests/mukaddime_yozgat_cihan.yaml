@@ -33,7 +33,7 @@ edition:
 copy:
   url: https://openaccess.hacettepe.edu.tr/handle/11655/25584
   text: {kind: born_digital}
-  rights: {licence: "open access thesis (no licence text); private research use only", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "open access thesis (no licence text); cleared for Kam", redistribute: false, max_quote_chars: 300}
 zones:
   - match: ":study:"
     role: editor_prose

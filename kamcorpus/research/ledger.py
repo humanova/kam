@@ -1,7 +1,7 @@
 """Claim ledger: the one structured argument behind a word page (corpus/ledger/<word>.json).
 
 A word page tells one argument twice: a plain story for a general reader and a scholarly argument with quotes. Both are
-rendered from this ledger, so they cannot drift apart (design: corpus/eval/consult/word_pages_2026-11-28/SYNTHESIS.md).
+rendered from this ledger, so they cannot drift apart.
 A ledger is a list of claims. Each claim has a status that says what kind of evidence carries it, and evidence items
 that point into the corpus by span: the quote is cut out of the stored record by this tool, never typed by an agent.
 

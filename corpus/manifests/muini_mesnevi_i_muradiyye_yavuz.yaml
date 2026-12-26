@@ -36,7 +36,7 @@ edition:
 copy:
   url: https://ekitap.ktb.gov.tr/TR-78437/muini---mesnevi-i-muradiyye.html
   text: {kind: born_digital}
-  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; cleared for Kam", redistribute: false, max_quote_chars: 300}
 default_role: transcription
 notes: >-
   Only metin.pdf is ingested; the introduction (giriş.pdf) is raw. The e-book prints vol. I only: the introduction says

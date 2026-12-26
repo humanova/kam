@@ -310,7 +310,7 @@ def public_label(text: str | None) -> str | None:
     """A source's name or rights note as Kam shows it and packs it.
 
     The notes were written while the corpus was private. The corpus keeps them as they are; what leaves it says instead
-    that the maintainer cleared the source for sharing (corpus/curation/RIGHTS.md, 2026-12-03). Terms of the source
+    that the maintainer cleared the source for sharing (2026-12-03). Terms of the source
     itself stay. E-mail addresses of uploaders are nobody's business and go."""
     return blocked_sources.without_names(_cleared_label(text)) if text else text
 

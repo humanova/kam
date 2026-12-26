@@ -1,6 +1,6 @@
 """Etymology-blind mode for the research tools (set KAM_BLIND=1).
 
-In the blind step of the origin experiment (corpus/eval/briefs/BLIND.md) an agent must reconstruct a word's
+In the blind step an agent must reconstruct a word's
 origin from primary evidence only: attestations, bilingual glosses, donor-language dictionaries, historical
 dictionaries and sound rules. It must not see what the etymological authorities conclude about that word.
 

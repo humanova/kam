@@ -48,7 +48,7 @@ copy:
   text:
     kind: born_digital
   rights:
-    licence: TYEKB open digital edition; cleared for Kam (RIGHTS.md)
+    licence: TYEKB open digital edition; cleared for Kam
     redistribute: false
     max_quote_chars: 300
 default_role: transcription

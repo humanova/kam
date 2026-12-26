@@ -1,7 +1,7 @@
 # Hosts whose items the holding institution digitised and catalogued (design review 2026-12-01). A copy from any
 # other host needs the owner's approval in the pilot; archive.org user uploads, self-deposit repositories and Zenodo
-# are not on this list. Base manifests for sources acquired before the list (archive.org uploads cleared in
-# corpus/curation/RIGHTS.md) warn and are kept.
+# are not on this list. Base manifests for sources acquired before the list (archive.org uploads)
+# warn and are kept.
 hosts:
   - gallica.bnf.fr
   - archivesetmanuscrits.bnf.fr

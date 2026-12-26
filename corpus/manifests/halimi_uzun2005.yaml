@@ -36,7 +36,7 @@ edition:
 copy:
   url: https://archive.org/details/lugat-i-halimi
   text: {kind: third_party_ocr}
-  rights: {licence: "in copyright (unofficial upload; the Public Domain Mark is the uploader's claim); private research only", redistribute: false, max_quote_chars: 200}
+  rights: {licence: "in copyright (unofficial upload; the Public Domain Mark is the uploader's claim); cleared for Kam", redistribute: false, max_quote_chars: 200}
 zones:
   - pages: "1-43"
     role: editor_prose

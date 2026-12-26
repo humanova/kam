@@ -38,7 +38,7 @@ copy:
   text:
     kind: born_digital
   rights:
-    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared
     redistribute: false
     max_quote_chars: 300
 default_role: transcription

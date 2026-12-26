@@ -40,7 +40,7 @@ edition:
 copy:
   url: https://archive.org/details/CompendiumOfTheTurkicDialectsPart1-MahmudAl-Kashghari
   text: {kind: third_party_ocr}
-  rights: {licence: "in copyright; unofficial archive.org upload; private research use only", redistribute: false, max_quote_chars: 200}
+  rights: {licence: "in copyright; unofficial archive.org upload; cleared for Kam", redistribute: false, max_quote_chars: 200}
 zones:
   - match: "compendium:I:leaf00(0\\d|1[0-4])$"            # title, copyright, contents, forewords, abbreviations
     role: front_matter

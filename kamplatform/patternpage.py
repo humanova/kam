@@ -4,7 +4,7 @@ Readers see each entry as a diachronic process ("artzamanlı süreç"); the stud
 
 Presentation only. What a pattern says, which works it cites and what matches a filter all come from
 kamplatform.etymology_patterns; Turkish for the text the study holds in English comes from kamplatform.pattern_text.
-Rules from docs/ETYMOLOGY_PATTERNS_STUDY.md, section 7: `quote_display` before `quote`; the year is that of the earliest
+Rules: `quote_display` before `quote`; the year is that of the earliest
 witness cited here, never a "first use"; `later_witness` is the "other witness"; date notes and notes stand beside the
 example; dictionary support is kept apart from the texts.
 """

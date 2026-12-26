@@ -36,7 +36,7 @@ edition:
 copy:
   url: https://dspace.ankara.edu.tr/
   text: {kind: born_digital}
-  rights: {licence: "open access thesis, author's non-exclusive licence; private research use only", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "open access thesis, author's non-exclusive licence; cleared for Kam", redistribute: false, max_quote_chars: 300}
 zones:
   - match: ":study:"
     role: editor_prose

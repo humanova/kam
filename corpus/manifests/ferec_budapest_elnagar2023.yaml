@@ -37,7 +37,7 @@ edition:
 copy:
   url: https://acikerisim.fsm.edu.tr/handle/11352/4755
   text: {kind: born_digital}
-  rights: {licence: "open access thesis (repository footer CC BY-NC-ND 4.0, no item licence); private research use only", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "open access thesis (repository footer CC BY-NC-ND 4.0, no item licence); cleared for Kam", redistribute: false, max_quote_chars: 300}
 zones:
   - match: ":study:p0(18[6-9]|19\\d|2[0-6]\\d|27[0-4])$"    # Dizini ve sözlüğü (thesis pp. 172–260)
     role: glossary

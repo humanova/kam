@@ -1,16 +1,15 @@
 """Handbook change index: where the corpus's handbooks and grammars *state* a sound change, so a word history can cite
 a record for each change (`changes[].source_for_rule`).
 
-Method experiments C1–C4 (METHOD_EXPERIMENTS.md) found that agents see changes in the attestations but rarely find a
-statement of the rule: about 0.6 of changes were both shown and sourced in every condition. This index finds such
-statements in advance.
+Agents see changes in the attestations but rarely find a statement of the rule. This index finds such statements in
+advance.
 
 What is indexed
   - Handbooks and grammars already in the corpus: Clauson's EDPT (introduction and entries), Doerfer's TMEN, Róna-Tas
     (An Introduction to Turkology, Language and History), Boeschoten, DTS, Tietze, Grønbech's Komanisches Wörterbuch,
     Radloff's Die alttürkischen Inschriften (grammar), Vámbéry, Turfan-Texte introductions, Arat's Atabet, TDK books,
     and the Turkic Academy grammars.
-  - The study chapters of the thesis editions (`study_page`, kamcorpus.sources.thesis_study). Their "Ses Bilgisi"
+  - The study chapters of the thesis editions (`study_page`). Their "Ses Bilgisi"
     sections state Old Anatolian changes with examples from the edited text.
 
 How a statement is found (each hit says how)

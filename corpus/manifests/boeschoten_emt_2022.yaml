@@ -45,7 +45,7 @@ copy:
   text:
     kind: born_digital
   rights:
-    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    licence: cleared for Kam
     redistribute: false
     max_quote_chars: 300
 default_role: text

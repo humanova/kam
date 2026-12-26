@@ -1,6 +1,4 @@
-"""Tests for platform bug fixes 1-3, Byzantine curation hardening (Holes 1-7),
-standalone MCP kam_curate_word, and strategic lead-maintainer authority overrides.
-"""
+"""Sorting the lines of a word page: what agents may do, what is refused, and what the maintainer may override."""
 from __future__ import annotations
 
 import concurrent.futures

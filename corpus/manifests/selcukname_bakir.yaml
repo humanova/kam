@@ -37,7 +37,7 @@ edition:
 copy:
   url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
   text: {kind: born_digital}
-  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; cleared for Kam; short quotations cleared", redistribute: false, max_quote_chars: 300}
 zones:
   - match: ":study:"
     role: editor_prose

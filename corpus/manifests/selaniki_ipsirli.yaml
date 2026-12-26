@@ -42,7 +42,7 @@ copy:
     ocr_status: degraded
     ocr_note: Base ClearScan PDF (nis_cited:selaniki_ipsirli) drops diacritics and lines; prefer clean Tesseract companion reocr_ia:selaniki_ipsirli (complete, 536 pp.) or inspect scans via kam_page_image.
   rights:
-    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    licence: cleared for Kam
     redistribute: false
     max_quote_chars: 300
 zones:

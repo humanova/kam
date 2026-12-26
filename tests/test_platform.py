@@ -653,7 +653,7 @@ def test_cldf_overlay_ingest_and_unified_word_page(client: TestClient, tmp_path:
 
 
 def test_rights_gated_scan_crop_endpoint(client: TestClient):
-    # Foreign publisher edition (Clauson OUP) MUST be blocked (403) per RIGHTS.md
+    # Foreign publisher edition (Clauson OUP) must be blocked (403)
     from kamcorpus import db as kdb
 
     con = kdb.connect_ro()

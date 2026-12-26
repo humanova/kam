@@ -47,7 +47,7 @@ copy:
     ocr_status: degraded
     ocr_note: PDF scans pdf0600–pdf0603 (printed pp. 555–558, incl. ta:ş, ti:ş) are rotated 180° in the source PDF and missing/damaged in OCR; verify p. 555–558 entries externally.
   rights:
-    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    licence: cleared for Kam
     redistribute: false
     max_quote_chars: 300
 default_role: text

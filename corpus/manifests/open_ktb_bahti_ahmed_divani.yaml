@@ -34,7 +34,7 @@ copy:
   text:
     kind: born_digital
   rights:
-    licence: KTB eKitap open access; cleared (RIGHTS.md)
+    licence: KTB eKitap open access; cleared
     redistribute: false
     max_quote_chars: 400
 zones:

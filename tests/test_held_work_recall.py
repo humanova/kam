@@ -23,7 +23,10 @@ needs_corpus = pytest.mark.skipif(not CORPUS.exists(), reason="corpus.sqlite is 
 needs_overlay = pytest.mark.skipif(not (CORPUS.exists() and OVERLAY.exists()), reason="the overlay is not on this machine")
 needs_lexicon = pytest.mark.skipif(not ota.LEXICON_DEFAULT_PATH.exists(), reason="the lexicon is not on this machine")
 
-_spec = importlib.util.spec_from_file_location("build_ottoman_arabic_lexicon", ROOT / "tools" / "build_ottoman_arabic_lexicon.py")
+_BUILDER = ROOT / "tools" / "build_ottoman_arabic_lexicon.py"
+if not _BUILDER.exists():
+    pytest.skip("the lexicon builder is not on this machine", allow_module_level=True)
+_spec = importlib.util.spec_from_file_location("build_ottoman_arabic_lexicon", _BUILDER)
 assert _spec and _spec.loader
 builder = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(builder)

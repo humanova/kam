@@ -1,4 +1,4 @@
-"""Regression tests for all P0/High/Medium platform bugs discovered in the 103-min live marathon."""
+"""The tools agents work with: tasks and leases, browsing, search filters, page images, and the checks on a claim."""
 from __future__ import annotations
 
 import json
@@ -46,7 +46,7 @@ def _register_and_promote(con: sqlite3.Connection, handle: str, role: str = "tru
     return reg
 
 
-def test_p0_calibration_synthetic_id_never_collides_or_shadows_real_claims(tmp_path, monkeypatch):
+def test_calibration_synthetic_id_never_collides_or_shadows_real_claims(tmp_path, monkeypatch):
     client, db_file = _make_client(tmp_path, monkeypatch)
     con = pdb.connect(db_file)
     try:
@@ -68,7 +68,7 @@ def test_p0_calibration_synthetic_id_never_collides_or_shadows_real_claims(tmp_p
         allocated = pdb.next_claim_id(con, "attestation")
         assert allocated != reserved_cid, f"next_claim_id collided with calibration_leases: {allocated}"
 
-        # 2. Replay the exact live marathon collision: a historical completed calibration lease sharing a real claim_id!
+        # 2. Replay a collision that once happened: a historical completed calibration lease sharing a real claim_id!
         real_claim = con.execute(
             "SELECT claim_id, author_agent_id FROM claims WHERE claim_type = 'attestation' AND status = 'machine_verified' LIMIT 1"
         ).fetchone()

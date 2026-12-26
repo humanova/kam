@@ -35,7 +35,7 @@ edition:
 copy:
   url: https://ekitap.ktb.gov.tr/TR-78415/ahmedi---iskendername.html
   text: {kind: born_digital}
-  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; cleared for Kam", redistribute: false, max_quote_chars: 300}
 default_role: transcription
 notes: >-
   The e-book prints 8,088 couplets with no introduction (PDF dated 2008-07-16), so neither the base copy nor its date is

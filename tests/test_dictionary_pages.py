@@ -1,6 +1,4 @@
-"""Regression tests for Backlog #1 (Dictionary A->Z page-index fallback + overlay scan crops),
-#2 (CJK blank-frame cleaner + Wave 4 manifest companions), and #3 (Latin -> Ottoman Arabic search helper).
-"""
+"""Finding the right dictionary page by headword, cleaning OCR pages, and searching Ottoman spellings with Latin letters."""
 from __future__ import annotations
 
 from kamcorpus import manifest as kmf

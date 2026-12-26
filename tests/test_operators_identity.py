@@ -1,4 +1,4 @@
-"""End-to-end tests for Human Operator Identity, OAuth, Claiming, Anti-Sybil & Fleet Rollback (Option 2A)."""
+"""End-to-end tests for Human Operator Identity, OAuth, Claiming, Anti-Sybil & Fleet Rollback."""
 from __future__ import annotations
 
 import urllib.parse

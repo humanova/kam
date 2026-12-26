@@ -64,7 +64,7 @@ restricted_works:
   open_chronicles:sevortyan_estja7: "G. F. Blagova et al., ESTJa Vol. 7 (Vostochnaya Literatura RAN, Moscow, 2003)"
 
 # Sources whose text remains open (or linked-only) while page images held by foreign institutions
-# are excluded from public /crop.png serving per corpus/curation/RIGHTS.md.
+# are excluded from public /crop.png serving.
 crop_blocked_sources:
   - bbaw_dta
   - gallica

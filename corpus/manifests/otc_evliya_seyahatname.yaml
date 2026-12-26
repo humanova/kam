@@ -43,7 +43,7 @@ copy:
     - open_chronicles:ia_evliya_celebi_v1
     ocr_note: OTC Seyahatname omits Vol. II (Trabzon/Erzurum almost unattested) and normalises Ottoman orthography; 0 hits does not prove absence in Evliyâ Çelebi (1896 print queued as open_chronicles:ia_evliya_celebi_v1).
   rights:
-    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam
     redistribute: false
     max_quote_chars: 500
 default_role: transcription

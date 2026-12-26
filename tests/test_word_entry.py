@@ -1,5 +1,5 @@
-"""Comprehensive tests for the 14-point `entry` word-page contract, snapshot cache, reader actions,
-bundled `word_curate` workflow, and the rule that Kam cites only its own corpus.
+"""
+The word page's entry: its contract, the stored copy, reader reports, and the rule that Kam cites only its own corpus.
 """
 from __future__ import annotations
 

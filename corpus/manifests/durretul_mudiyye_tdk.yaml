@@ -39,7 +39,7 @@ copy:
   text:
     kind: born_digital
   rights:
-    licence: TDK e-book free download; cleared (RIGHTS.md)
+    licence: TDK e-book free download; cleared
     redistribute: false
     max_quote_chars: 300
 zones:

@@ -39,7 +39,7 @@ copy:
   text:
     kind: third_party_ocr
   rights:
-    licence: in copyright; cleared for Kam research (corpus/curation/RIGHTS.md)
+    licence: in copyright; cleared for Kam
     redistribute: false
     max_quote_chars: 300
 zones:

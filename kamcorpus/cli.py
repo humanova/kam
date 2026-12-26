@@ -7,7 +7,6 @@
   kam manifest claim RECORD_ID FROM TO [--layer composed|copied|published] [--caveat later_copy]
   kam search TERM* … [--json] [--counts]      spelling-tolerant search (base + workspace)
   kam timeline TERM* … [--json]               earliest records per period, on the safe date where a manifest exists
-  kam screen WORK_ID … | --preset early       fast zero-token pre-screener against Kaikki lemmas
   kam dossier TERM* … [--variants WORD] [--json]
   kam variants WORD … [--json]  |  kam notation FORM … [--json]  |  kam changes … [--json]
   kam quote RECORD_ID 'text' | context RECORD_ID | ref RECORD_ID | new WORD | check [LEDGER …] [--json]
@@ -23,12 +22,10 @@ import sys
 MODULES = {
     "search": "kamcorpus.phase2.search",
     "timeline": "kamcorpus.phase2.timeline",
-    "screen": "kamcorpus.research.screener",
     "dossier": "kamcorpus.research.dossier",
     "variants": "kamcorpus.research.variants",
     "notation": "kamcorpus.research.notation",
     "changes": "kamcorpus.research.changes",
-    "cite-check": "kamcorpus.phase2.cite_check",
 }
 LEDGER = {"quote", "context", "ref", "new", "check"}
 

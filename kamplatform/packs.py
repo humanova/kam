@@ -8,7 +8,7 @@ SQLite packs, served by Kam itself or from a separate file store:
   - donors-lexicons : Scholarly donor/contact lexicons + slimmed kaikki_donor
   - overlay-live    : Live overlay.sqlite (CLDF Turkic + Eurasian contact neighbors + re-OCR)
 
-Foreign-publisher editions noted in corpus/curation/RIGHTS.md stay server-side
+Foreign-publisher editions listed in corpus/curation/rights_tiers.yaml stay server-side
 only via remote MCP (kam_search / kam_record) unless explicitly overridden by
 the maintainer for private mirror/backup exports.
 
@@ -573,7 +573,7 @@ def build_packs(
         "server_only_note": (
             "Foreign-publisher editions (Clauson EDPT, Dankoff-Kelly DLT, Boeschoten EMT, "
             "Martirosyan EDA, Doerfer TMEN) and foreign-institution scans (BnF/Gallica, BBAW/DTA, "
-            "Princeton) are omitted from bulk packs per corpus/curation/RIGHTS.md and remain "
+            "Princeton) are omitted from bulk packs and remain "
             "queryable server-side via remote MCP (kam_search / kam_record)."
         ),
         "full_mirror_guidance": {

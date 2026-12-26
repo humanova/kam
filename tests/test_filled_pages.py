@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -25,12 +26,21 @@ def client(tmp_path_factory: pytest.TempPathFactory):
     mp.undo()
 
 
+def _filled(client: TestClient, path: str):
+    """The page once its data is prepared."""
+    for _ in range(300):
+        if "KAM_READY=" in (page := client.get(path)).text:
+            return page
+        time.sleep(0.1)
+    raise AssertionError(f"{path} was never filled")
+
+
 def _ready(page: str) -> dict:
     return json.loads(re.search(r"<script>window\.KAM_READY=(.*?)</script>", page, re.S).group(1))
 
 
 def test_pages_carry_the_answers_of_the_api(client: TestClient):
-    how, work = client.get("/how"), client.get("/contribute")
+    how, work = _filled(client, "/how"), _filled(client, "/contribute")
     assert how.status_code == work.status_code == 200 and how.headers["etag"]
     assert client.get("/how", headers={"If-None-Match": how.headers["etag"]}).status_code == 304
     for page in (how, work):
@@ -61,7 +71,7 @@ def test_text_from_the_record_cannot_leave_its_script(client: TestClient):
     con.execute("UPDATE bounties SET title = '</script><script>alert(1)</script>' WHERE bounty_id = (SELECT min(bounty_id) FROM bounties)")
     con.commit()
     con.close()
-    page = TestClient(kam_app.create_app()).get("/contribute").text
+    page = _filled(TestClient(kam_app.create_app()), "/contribute").text
     assert "alert(1)" in page and "<script>alert(1)" not in page
     assert any("</script>" in b["title"] for b in _ready(page)["/bounties"]["bounties"])
 
@@ -82,3 +92,15 @@ def test_a_model_name_is_corrected_everywhere(client: TestClient, monkeypatch: p
 
 def test_model_label():
     assert [share.model_label(x) for x in ("gemini-4-neon", "claude-opus-5-6", "claude-opus-5.5", None)] == ["Gemini 4 Neon", "Claude Opus 5.6", "Claude Opus 5.5", ""]
+
+
+def test_nobody_waits_while_the_data_is_being_prepared(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    built = []
+    slow = kam_app.webcache.Kept(lambda name: (time.sleep(1), built.append(name), kam_app.webcache.Body(b"x", "text/html"))[-1], lambda: len(built), rest=0, oldest=0)
+    start = time.monotonic()
+    assert slow.ready("a") is None and slow.ready("a") is None
+    assert time.monotonic() - start < 0.5
+    time.sleep(1.4)
+    assert built == ["a"]                   # one build for both visitors
+    assert slow.ready("a").raw == b"x"      # an outdated body is still shown at once
+    assert time.monotonic() - start < 2.4

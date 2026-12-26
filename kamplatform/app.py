@@ -2645,18 +2645,14 @@ def create_app() -> FastAPI:
         """Builds the filled pages before the first visitor asks for them."""
         base = os.environ.get("KAM_BASE_URL", "").strip().rstrip("/") or base
         for filename in ("how.html", "contribute.html"):
-            _filled_kept.get(filename, (static_path / filename).stat().st_mtime_ns, share.asset_stamp(), base)
+            _filled_kept.ready(filename, (static_path / filename).stat().st_mtime_ns, share.asset_stamp(), base)
 
     app.state.prepare_pages = prepare_pages
 
     def _serve_filled(request: Request, filename: str) -> Response:
-        p = static_path / filename
-        try:
-            body = _filled_kept.get(filename, p.stat().st_mtime_ns, share.asset_stamp(), _public_base(request))
-        except Exception as exc:    # the page can still ask for its data itself
-            print(f"{filename} sent without its data: {type(exc).__name__}: {exc}", flush=True)
-            return _serve_page(request, filename)
-        return webcache.respond(request, body, "no-cache")
+        """The page with its data. Until that is prepared, for a while after a start, the page goes out without it and asks for it itself."""
+        body = _filled_kept.ready(filename, (static_path / filename).stat().st_mtime_ns, share.asset_stamp(), _public_base(request))
+        return webcache.respond(request, body, "no-cache") if body else _serve_page(request, filename)
 
     @app.get("/")
     def index(request: Request):

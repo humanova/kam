@@ -73,9 +73,20 @@ class Kept:
         if age >= self._rest and self._state() != state:
             if age >= self._oldest:
                 return self._fill(key, args)
-            with self._lock:
-                start = key not in self._busy
-                self._busy.add(key)
-            if start:
-                threading.Thread(target=self._refill, args=(key, args), daemon=True).start()
+            self._refill_apart(key, args)
         return body
+
+    def _refill_apart(self, key: Any, args: tuple) -> None:
+        with self._lock:
+            start = key not in self._busy
+            self._busy.add(key)
+        if start:
+            threading.Thread(target=self._refill, args=(key, args), daemon=True).start()
+
+    def ready(self, *args: Any) -> Body | None:
+        """The body if there is one, however old; never waits. A missing or outdated one is built in the background."""
+        with self._lock:
+            hit = self._items.get(args)
+        if hit is None or (time.monotonic() - hit[1] >= self._rest and self._state() != hit[0]):
+            self._refill_apart(args, args)
+        return hit[2] if hit else None

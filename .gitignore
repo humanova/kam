@@ -54,3 +54,6 @@ corpus/REPORT.md
 # Settings of this computer
 corpus/curation/blocked_sources.txt
 corpus/curation/references.local.json
+
+# Secrets saved beside the code
+.*secret*

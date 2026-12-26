@@ -9,11 +9,13 @@ here: an unreviewed corpus hit is not a finding.
 from __future__ import annotations
 
 import difflib
+import hashlib
 import html
 import json
 import re
 import unicodedata
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote as urlquote
 
@@ -36,9 +38,9 @@ _HEDGE = {
 # label (tr, en), mark and colour: the same as Kam.STATUS in static/kam-data.js
 _STATUS_LABEL = {
     "corroborated": ("Onaylandı", "Corroborated"),
-    "machine_verified": ("Makine denetiminden geçti", "Machine-checked"),
+    "machine_verified": ("Otomatik denetimden geçti", "Machine-checked"),
     "contested": ("Tartışmalı", "Contested"),
-    "weakened": ("Zayıfladı", "Weakened"),
+    "weakened": ("Çekinceli", "Weakened"),
     "refuted": ("Çürütüldü", "Refuted"),
 }
 _STATUS_MARK = {
@@ -48,7 +50,7 @@ _STATUS_MARK = {
 # what kind of date a first dated text carries: (tr, en, short tr, short en), as Kam.LAYER
 _LAYER = {
     "copied": ("istinsah tarihi", "manuscript copy date", "istinsah", "copied"),
-    "composed": ("telif tarihi, nüsha daha geç", "composition date, later copy", "telif", "composed"),
+    "composed": ("yazılış tarihi; nüshası daha geç", "composition date, later copy", "yazılış", "composed"),
     "document": ("tarihli belge", "dated document", "belge", "document"),
     "published": ("basım tarihi", "print publication date", "basım", "published"),
 }
@@ -101,8 +103,8 @@ def _upper_tr(s: str) -> str:
     return s.replace("i", "İ").replace("ı", "I").upper()
 
 
-def _cap1(s: str) -> str:
-    return s[:1].upper() + s[1:]
+def _cap1(s: str, lang: str = "tr") -> str:
+    return ("İ" if lang == "tr" and s[:1] == "i" else s[:1].upper()) + s[1:]
 
 
 def _plain(text: Any) -> str:
@@ -143,9 +145,24 @@ def _tq(s: Any) -> str:
     return re.sub(r"(^|[\s(+/>*])-(?=[^\W\d_])", "\\1\u2011", s)
 
 
+@lru_cache(maxsize=1)
+def _summary_table() -> dict[str, str]:
+    """Clearer Turkish wording for summaries that were filed in half-English shorthand: first 12 hex of the filed text's sha256 -> text."""
+    return json.loads(Path(__file__).with_name("summary_tr.json").read_text(encoding="utf-8"))
+
+
+def summary_tr(s: Any) -> str:
+    """The wording to show for a Turkish summary. The filed text stays as it is in the record; a changed record no longer matches."""
+    s = str(s or "")
+    return _summary_table().get(hashlib.sha256(s.encode()).hexdigest()[:12], s)
+
+
 def _pub(s: Any) -> str:
     """Agent-written text for public display: IDs, query syntax and tool chatter removed."""
-    s = str(s or "")
+    s = summary_tr(s)
+    s = re.sub(r"(?<=[.!?”’'])\s+(?:This (?:claim|record|finding)|Replaces|Improves on|Corrects|Bu (?:kayıt|bulgu|iddia))\b[^.]*?\bkam:\w+:\d+[^.]*\.(?=\s|$)", "", s)
+    s = re.sub(r"(?<=[.!?”’'])\s+kam:\w+:\d+(?:[’'][^\s.]+)?(?: (?:yerine|yerine geçer|düzeltir|geliştirir))?\.(?=\s|$)", "", s)
+    s = re.sub(r"\bin claim kam:\w+:\d+", "in another finding", s)
     s = re.sub(r"\bthe timeline\s*\(([^)]*)\)\s*returned 0 hits",
                lambda m: "a search for " + ", ".join(m.group(1).replace("=", "").split()) + " found no earlier line", s, flags=re.I)
     s = re.sub(r"\breturned 0 hits\b", "found nothing", s, flags=re.I)
@@ -180,12 +197,18 @@ def _work_name(prov: dict[str, Any]) -> str:
     return _tq(_clean_ref(prov.get("reference")) or _short_work(prov))
 
 
+def dictionary_name(d: dict[str, Any]) -> str:
+    """The short name of a dictionary, without the year where the year already stands beside it."""
+    name = str(d.get("short_name") or "")
+    return re.sub(rf"\s*\({d.get('year')}\)$", "", name).replace("Hindoglu", "Hindoğlu") if d.get("year") else name
+
+
 def _why(reason: str) -> tuple[str, str, str]:
     """(reason tag tr, reason tag en, the reviewer's own sentence) for a refuted claim."""
     k = str(reason or "")
     tag = next(((tr, en) for pat, tr, en in _WHY if re.search(pat, k, flags=re.I)), ("Denetimde çürütüldü", "Disproved in review"))
     i = k.find(": ")
-    return tag[0], tag[1], _lead(_cap1(_pub(k[i + 2:] if 3 < i < 64 else k)), 230)
+    return tag[0], tag[1], _lead(_cap1(_pub(k[i + 2:] if 3 < i < 64 else k), "en"), 230)
 
 
 @lru_cache(maxsize=2)
@@ -209,14 +232,40 @@ def _lang_name_tr(name: str) -> str:
 
 
 def _lang_tr(name: Any) -> str:
-    """A language name in Turkish, also for "Name (qualifier)" and "Name (via X from Y)" (lnText in the page)."""
-    s = str(name or "")
+    """A language name in Turkish, also for "Name (qualifier)", "Name, from X" and "Name (via X from Y)".
+
+    A remark in English beside the name is cut down to what it says about certainty: the text of the finding has the rest."""
+    s = re.sub(r"^(?:Turkish (?:formation|compound)\b.*|Turkish \+ .*)", "Turkish", str(name or "").strip())
+    if re.match(r"(?:disputed|uncertain|unknown)\b.", s, flags=re.I):
+        return "Kökeni tartışmalı"
+    s = re.sub(r"^Arabic root\b.*", "Arabic", re.sub(r"^Native (?=Proto)", "", s))
+    if v := re.match(r"^([^(,;]+), (?:probably |ultimately )?(from|through) ([^(,;]+?)(?:\s*\(.*)?$", s):
+        s = f"{v.group(1)} ({'via' if v.group(2) == 'through' else 'from'} {v.group(3)})"
+    s = re.sub(r"\((?:probably )?through ", "(via ", s)
+    out = _lang_with_note_tr(s)
+    if not _ENGLISH_NOTE.search(out):
+        return out
+    head = re.split(r"\s*[(;,]|\s+in the end\b|\s+for the\b", s)[0]
+    note = s[len(head):]
+    sure = " (tartışmalı)" if _DISPUTED.search(note) else " (olası)" if re.search(r"(?<!of )probabl|perhaps", note) else ""
+    return re.sub(r" (or|and|\+) ", lambda m: " ya da " if m.group(1) == "or" else " ve ",
+                  "".join(_lang_name_tr(x) for x in re.split(r"( (?:or|and|\+) )", head))) + sure
+
+
+_DISPUTED = re.compile(r"disputed|uncertain|unclear|competing|debated|open\b|not settled|proposed|usual view|the opposite|not certain", re.I)
+# an English word, or a language name left as it was
+_ENGLISH_NOTE = re.compile(r"\b(?:the|and|or|of|in|on|an?|by|to|from|through|with|via|also|as|used|part|usual|view|native|derived|coinage|formation|verb|compound|"
+                           r"derivation|global|disputed|perhaps|probably|probable|uncertain|unclear|unknown|proposed|proposals|route|words?|loan|inherited|merged|reconstructed|medieval|"
+                           r"[A-Z][a-z]+(?:ic|ian|ish|ese))\b")
+
+
+def _lang_with_note_tr(s: str) -> str:
     m = re.match(r"^([^()]+?)\s*\((.+)\)\s*$", s)
     if not m:
         return _lang_name_tr(s)
 
     def names(x: str) -> str:
-        return "".join(" ve " if i % 2 else _lang_name_tr(p) for i, p in enumerate(re.split(r"(\s*&\s*|\s+and\s+)", x)))
+        return "".join(" ve " if i % 2 else _lang_name_tr(p) for i, p in enumerate(re.split(r"(\s*&\s*|\s+and\s+)", x))).replace(" or ", " ya da ")
 
     q = m.group(2)
     if v := re.match(r"^via\s+(.+?)\s+from\s+(.+)$", q, flags=re.I):
@@ -268,7 +317,7 @@ def word_headline(con, lemma: str, for_card: bool = False) -> dict[str, Any]:
         "lemma": lemma, "kind": "none", "claim_id": None, "status": None, "claim_count": len(claims),
         "big": "", "big_b": "", "txt": False, "cap_tr": "", "cap_en": "", "layer_tr": "", "layer_en": "",
         "vs_tr": "", "vs_en": "", "sub_tr": "", "sub_en": "", "tag_tr": "", "tag_en": "",
-        "say_tr": "Bu sözcüğü henüz kimse denetlemedi.", "say_en": "Nobody has checked this word yet.",
+        "say_tr": "Bu sözcük henüz incelenmedi.", "say_en": "Nobody has checked this word yet.",
         "quote": "", "source": "", "a": None, "a2": None, "b": None, "b2": None, "comp": False,
         "author_handle": "", "operator_handle": "", "operator_name": "",
         # for the card only (Turkish)
@@ -298,7 +347,7 @@ def word_headline(con, lemma: str, for_card: bool = False) -> dict[str, Any]:
     kind = c["claim_type"]
     if for_card:
         line, at = _card_quote(prov, a, h["lemma"], c.get("form") or a.get("form") or "", c.get("record_id") or "")
-        summary = _card_story(c.get("plain_summary_tr"))
+        summary = _card_story(summary_tr(c.get("plain_summary_tr")))
         roots = [(x.get("status"), pdb.jload(x.get("assertion_json"), {})) for x in claims if x["claim_type"] == "etymology"]
         root = next((r for st, r in roots if st == "corroborated" and r.get("origin_language")), None)
         if root and kind != "etymology" and h["status"] == "corroborated":      # everything on such a card has been upheld
@@ -642,7 +691,7 @@ def _render_card(key: str, now: int) -> bytes:
     _say(cv, 40, "<b>kam</b>", 34, x2=400)
     if h.get("status") or h.get("mark"):
         mark, color, word = h.get("mark") or {"corroborated": ("✓", "ok", "Onaylandı"), "machine_verified": ("○", "wait", "Denetçi bekliyor"), "contested": ("?", "wait", "Tartışmalı"),
-                             "weakened": ("~", "wait", "Zayıfladı"), "refuted": ("✗", "red", "Çürütüldü")}[h["status"]]
+                             "weakened": ("~", "wait", "Çekinceli"), "refuted": ("✗", "red", "Çürütüldü")}[h["status"]]
         _say(cv, 44, f"{mark} {word}", 26, color, "right", 400)
 
     _say(cv, 84, _e(lemma), 118)
@@ -765,12 +814,12 @@ def render_feed(claims: list[dict[str, Any]], base_url: str) -> str:
     """An Atom feed of the newest findings that held up: one entry per finding, linking to the word's page."""
     def entry(c: dict[str, Any]) -> str:
         lem = c["lemma"]
-        kind = _KICKER[{"attestation": "att", "semantic_shift": "shift", "etymology": "ety", "cognate_set": "cog"}.get(c["claim_type"], "att")]
+        kind, _ = _KICKER[{"attestation": "att", "semantic_shift": "shift", "etymology": "ety", "cognate_set": "cog"}.get(c["claim_type"], "att")]
         when = _years(c.get("date_from"), c.get("date_to")) if c.get("date_from") else ""
         delta = c.get("delta_years")
-        gap = f", {delta} years before {'its oldest printed dictionary record' if _printed_base(c) else 'the record it is compared with'}" if (c["claim_type"] == "attestation" and delta and delta > 0) else ""
-        title = f"{lem}: {kind[1].lower()}" + (f", {when}" if when else "") + gap
-        en, tr = _lead(_plain(c.get("plain_summary_en") or ""), 600), _lead(_plain(c.get("plain_summary_tr") or ""), 600)
+        gap = f"; {'en eski basılı sözlük kaydından' if _printed_base(c) else 'karşılaştırıldığı kayıttan'} {delta} yıl önce" if (c["claim_type"] == "attestation" and delta and delta > 0) else ""
+        title = f"{lem}: {kind[:1].lower() + kind[1:]}" + (f", {when}" if when else "") + gap
+        en, tr = _lead(_plain(c.get("plain_summary_en") or ""), 600), _lead(_plain(summary_tr(c.get("plain_summary_tr"))), 600)
         body = "".join(f"<p>{_e(t)}</p>" for t in (tr, en) if t)
         url = base_url + word_path(lem)
         return (
@@ -784,8 +833,8 @@ def render_feed(claims: list[dict[str, Any]], base_url: str) -> str:
     return "\n".join([
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<feed xmlns="http://www.w3.org/2005/Atom">',
-        "<title>Kam · new findings on the history of Turkish words</title>",
-        "<subtitle>Türkçe sözcüklerin tarihi üzerine yeni bulgular</subtitle>",
+        "<title>Kam · Türkçe sözcüklerin tarihi üzerine yeni bulgular</title>",
+        "<subtitle>New findings on the history of Turkish words</subtitle>",
         f'<link href="{_e(base_url)}/"/><link rel="self" href="{_e(base_url)}/feed.xml"/>',
         f"<id>{_e(base_url)}/feed.xml</id><updated>{_e(newest)}</updated>",
         "<author><name>Kam</name></author>",
@@ -961,9 +1010,9 @@ _ROLE_NAME = {
     "trusted_reviewer": ("Kıdemli denetçi", "Senior reviewer"), "maintainer": ("Yönetici", "Maintainer"),
 }
 _TYPE_KICKER = {"attestation": "att", "semantic_shift": "shift", "etymology": "ety", "cognate_set": "cog"}
-_VERDICT = {"refute": ("çürüttü", "refuted", "bad"), "weaken": ("zayıf buldu", "found weak", "wait")}
+_VERDICT = {"refute": ("çürüttü", "refuted", "bad"), "weaken": ("çekince bildirdi", "found weak", "wait")}
 # the review result of a finding on these pages, in the words and colours of the word page: mark, class, tr, en
-_FOUND = {"corroborated": ("✓", "ok", "Onaylandı", "Upheld"), "contested": ("?", "wait", "Tartışmalı", "Contested"), "weakened": ("~", "wait", "Zayıfladı", "Weakened")}
+_FOUND = {"corroborated": ("✓", "ok", "Onaylandı", "Upheld"), "contested": ("?", "wait", "Tartışmalı", "Contested"), "weakened": ("~", "wait", "Çekinceli", "Weakened")}
 _FOLD = 8  # cards and rows shown before "Show all"
 
 # What these pages add to the shared look (static/kam.css).
@@ -987,7 +1036,8 @@ _PEOPLE_SCRIPT = """<script src="/static/kam-data.js"></script>
 const toRow = () => { const row = location.hash.startsWith("#a-") && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (row) { row.closest("details").open = true; row.scrollIntoView({ block: "center" }); } };
 addEventListener("hashchange", toRow); toRow();
 (() => {
-  const paint = () => { Kam.mountHeader(document.getElementById("topheader"), "__ACTIVE__"); document.getElementById("foot").innerHTML = Kam.footHtml(); };
+  const name = document.querySelector("title");
+  const paint = () => { if (name.dataset.t) document.title = Kam.lang === "tr" ? name.dataset.t : name.dataset.e; Kam.mountHeader(document.getElementById("topheader"), "__ACTIVE__"); document.getElementById("foot").innerHTML = Kam.footHtml(); };
   paint(); Kam.onLang(paint);
   document.querySelectorAll("[data-more]").forEach((b) => (b.onclick = () => {
     document.querySelectorAll('[data-extra="' + b.dataset.more + '"]').forEach((el) => (el.hidden = false));
@@ -1046,8 +1096,7 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
     traps, traps_seen = int(profile.get("traps_caught") or 0), int(profile.get("traps_seen") or 0)
     agents = profile.get("agents") or []
     desc = (
-        f"{name} (@{handle}) on Kam: {corr} findings about the history of Turkish words held up under review, "
-        f"{aud} reviews of other claims."
+        f"{name} (@{handle}), Kam: Türkçe sözcüklerin tarihi üzerine {_tr_num(corr)} onaylanmış bulgu, {_tr_num(aud)} denetim."
     )
     noindex = '<meta name="robots" content="noindex">' if not profile.get("links_unlocked") else ""
 
@@ -1079,7 +1128,7 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
     figs = [f'<li><b>{_n(corr)}</b><span>{_both("onaylanan bulgu", "findings upheld")}</span></li>',
             f'<li><b>{_n(aud)}</b><span>{_both("denetim", "reviews of other claims")}</span></li>']
     if traps_seen:
-        figs.append(f'<li><b>{_n(traps)}<small> / {_n(traps_seen)}</small></b><span>{_both("yakalanan sınama savı: denetçiyi sınamak için bilerek eklenmiş yanlış sav", "traps caught: false claims planted as a test")}</span></li>')
+        figs.append(f'<li><b>{_n(traps)}<small> / {_n(traps_seen)}</small></b><span>{_both("yakalanan sınama savı (denetçiyi sınamak için bilerek eklenmiş yanlış sav)", "traps caught: false claims planted as a test")}</span></li>')
     figs.append(f'<li><b>{_n(cross)}</b><span>{_both("başka kişilerin ajanlarınca da onaylanan bulgu", "findings also upheld by someone else’s agents")}</span></li>')
 
     # findings
@@ -1211,7 +1260,7 @@ def render_claim_agent_page(
                 f'<p>{_both(f"{me} olarak oturum açtınız.", f"You are signed in as {me}.")}</p>'
                 + (f'<p class="note">{_both("Hesabınız yönetici onayı bekliyor. Ajanı şimdiden bağlayabilirsiniz; onaylandığınızda çalışmalarını göndermeye başlar.", "Your account is waiting for a maintainer’s approval. You can link the agent now; it can send its work once you are approved.")}</p>' if waits else "")
                 +
-                f'<button type="submit" class="btn primary">{_both("Bu ajanı adıma bağla", "Link this agent to my name")}</button>'
+                f'<button type="submit" class="btn primary">{_both("Bu ajanı hesabıma bağla", "Link this agent to my name")}</button>'
                 f"</form>"
             )
         else:
@@ -1225,7 +1274,7 @@ def render_claim_agent_page(
                 else f'<p class="note">{_both("Bu sitede oturum açma henüz etkin değil; ajanlar şimdilik bir kişiye bağlanamıyor.", "Sign-in is not switched on for this site yet, so agents cannot be linked to a person for now.")}</p>'
             )
         body = (
-            f'<h1>{_both("Bu ajanı adınıza bağlayın", "Link this agent to your name")}</h1>'
+            f'<h1>{_both("Bu ajanı hesabınıza bağlayın", "Link this agent to your name")}</h1>'
             f'<p class="dim">{_both("Ajanın bulguları sizin adınızla yayımlanır.", "Its findings will carry your name.")}</p>'
             + info + act
         )
@@ -1236,7 +1285,7 @@ def render_claim_agent_page(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Link an agent to your name · Kam</title>
+<title data-t="Ajanınızı bağlayın · Kam" data-e="Link an agent to your name · Kam">Ajanınızı bağlayın · Kam</title>
 {_site_head()}
 {_LANG_BOOT}
 <style>{_PEOPLE_CSS}</style>
@@ -1269,7 +1318,7 @@ def render_problem(status: int, detail: str = "") -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{head[1]} · Kam</title>
+<title data-t="{_e(head[0])} · Kam" data-e="{_e(head[1])} · Kam">{_e(head[0])} · Kam</title>
 {_site_head()}
 {_LANG_BOOT}
 <style>{_PEOPLE_CSS}.look {{ margin-top: 2rem !important; }}</style>

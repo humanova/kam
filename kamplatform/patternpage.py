@@ -59,7 +59,7 @@ _LANG = {
     "Old Turkic (runiform)": ("Eski Türkçe (runik harfli)", "Old Turkic (runiform)"), "Arabic via Persian": ("Farsça üzerinden Arapça", "Arabic via Persian"),
     "Turkish (reform)": ("Türkçe (dil devrimi)", "Turkish (language reform)"), "Turkic": ("Türkçe (ortak miras)", "Turkish (inherited)"),
     "Ottoman Turkish on Arabic roots": ("Arapça köklerle Osmanlı Türkçesi", "Ottoman Turkish on Arabic roots"),
-    "Greek": ("Rumca / Yunanca", "Greek"), "German": ("Almanca", "German"), "South Slavic": ("Güney Slavca", "South Slavic"), "Mongolic": ("Moğolca", "Mongolic"),
+    "Greek": ("Rumca / Yunanca", "Greek"), "German": ("Almanca", "German"), "South Slavic": ("Güney Slav dilleri", "South Slavic"), "Mongolic": ("Moğolca", "Mongolic"),
 }
 # the opening: one word for each layer, taken from the pattern that uses it
 SPOTLIGHT = (
@@ -422,15 +422,15 @@ def _support(x: dict[str, Any], works: dict[str, str]) -> str:
     """Dictionaries and comparative records: they support the chain, but they are not dated texts."""
     parts = []
     if a := x.get("authority"):
-        q = f'<p class="scan">{_e(a["quote"])}</p><p class="dn">{_both("Taranmış sayfadan makineyle okunmuştur; harf yanlışları bulunabilir.", "Read automatically from a scanned page; some letters may be wrong.")}{_short(a["quote"])}</p>' if a.get("quote") else ""
+        q = f'<p class="scan">{_e(a["quote"])}</p><p class="dn">{_both("Taranmış sayfadan otomatik olarak okunmuştur; harf yanlışları bulunabilir.", "Read automatically from a scanned page; some letters may be wrong.")}{_short(a["quote"])}</p>' if a.get("quote") else ""
         parts.append(f'<div><h4>{_both("Etimoloji sözlüğü", "Etymological dictionary")}</h4>{q}<p>{_work(a["work_id"], works)} · {_record_link(a["record_id"])}</p></div>')
     for key, tr, en in (("donor", "Kaynak dildeki sözcük", "The word in the source language"), ("model", "Örnek alınan ya da benzeyen yabancı sözcük", "Foreign model or look-alike"),
                         ("recipient", "Sözcüğü Türkçeden alan dil", "A language that took the word from Turkish")):
         if x.get(f"{key}_record_id"):
             word = f'<span class="q">{re.sub(r"[*]([^*]+)[*]", r"<i>\1</i>", wordpage._bdi(x[f"{key}_headword"]))}</span> · ' if x.get(f"{key}_headword") else ""
             parts.append(f'<div><h4>{_both(tr, en)}</h4><p>{word}{_record_link(x[f"{key}_record_id"], tr="Sözlük maddesini aç", en="Open the dictionary entry")}</p></div>')
-    if x.get("cognate_note"):
-        parts.append(f'<div><h4>{_both("Öteki Türk dillerinde", "In other Turkic languages")}</h4><p>{_tr_or_en(None, x["cognate_note"])} · {_record_link(x["cognate_record_id"])}</p></div>')
+    if x.get("cognate_note") and any(kin := txt.cognates(x["cognate_note"])):
+        parts.append(f'<div><h4>{_both("Öteki Türk dillerinde", "In other Turkic languages")}</h4><p>{_both(_e(kin[0]), _e(kin[1]))} · {_record_link(x["cognate_record_id"])}</p></div>')
     return f'<div class="sup">{"".join(parts)}</div>' if parts else ""
 
 
@@ -488,7 +488,7 @@ def render_pattern(pattern_id: str, base_url: str) -> str | None:
     if re.search("[γɣ]", shown):
         letters.append(_both("γ ve ɣ, ğ’nin eski ses değerini gösterir: boğazdan çıkan bir g", "γ and ɣ stand for the old sound of ğ, a g made in the throat"))
     if "ŋ" in shown:
-        letters.append(_both("ŋ, geniz n’sidir", "ŋ is the ng in “sing”"))
+        letters.append(_both("ŋ, genizden söylenen n’dir (nazal n)", "ŋ is the ng in “sing”"))
     if re.search("[ñň]", shown):
         letters.append(_both("ñ, yazmalarda çoğu kez aynı sesi, runik harfli metinlerdeki qoñ ve qañu gibi biçimlerde ise “ny” sesini gösterir", "ñ is mostly the same sound in manuscripts, but “ny” in runiform words such as qoñ and qañu"))
     legend = f'<p class="letters">{"; ".join(letters)}. {_both("Yazım kaynaktan kaynağa değişir.", "Each source keeps its own spelling.")}</p>' if letters else ""

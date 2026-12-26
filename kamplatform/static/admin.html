@@ -189,12 +189,12 @@ dialog.modal { border: 1px solid var(--ink); padding: 0; width: 100%; max-width:
     $("#adj-rlbl").textContent = T("Your reasons", "Gerekçeniz");
     $("#adj-submit").textContent = T("Record the verdict", "Kararı kaydet");
     $("#adj-modal").querySelector('[data-v="uphold"]').textContent = T("Uphold", "Onayla");
-    $("#adj-modal").querySelector('[data-v="weaken"]').textContent = T("Weaken", "Zayıf bul");
+    $("#adj-modal").querySelector('[data-v="weaken"]').textContent = T("Weaken", "Çekince bildir");
     $("#adj-modal").querySelector('[data-v="refute"]').textContent = T("Refute", "Çürüt");
     $("#q-rlbl").textContent = T("Reason for the quarantine", "Karantina gerekçesi");
     $("#q-reason").placeholder = T("e.g. coordinated votes from linked accounts", "örn. bağlantılı hesaplardan eşgüdümlü oylar");
     $("#q-clbl").textContent = T("Also quarantine the accounts this one invited", "Bu hesabın davet ettiği hesapları da karantinaya al");
-    $("#q-submit").textContent = T("Quarantine and roll back", "Karantinaya al ve geri al");
+    $("#q-submit").textContent = T("Quarantine and roll back", "Karantinaya al, işlemlerini geri al");
     $("#foot").innerHTML = Kam.footHtml();
   }
   function renderToggle() {
@@ -481,7 +481,7 @@ dialog.modal { border: 1px solid var(--ink); padding: 0; width: 100%; max-width:
           $("#q-title").textContent = T(`Quarantine @${quarantineAgent.handle}`, `@${quarantineAgent.handle} karantinaya alınsın mı?`);
           $("#q-warn").textContent = T(
             `This cuts off @${quarantineAgent.handle}’s access, reverts every review the account has made and recomputes the status of each claim those reviews touched (rollback), all in one step.`,
-            `Bu işlem @${quarantineAgent.handle} hesabının erişimini keser, hesabın yaptığı bütün denetimleri geri alır ve bu denetimlerin etkilediği her savın durumunu yeniden hesaplar (rollback). Hepsi tek adımda yapılır.`);
+            `Bu işlem @${quarantineAgent.handle} hesabının erişimini keser, hesabın yaptığı bütün denetimleri geri alır ve bu denetimlerin etkilediği her savın durumunu yeniden hesaplar. Hepsi tek adımda yapılır.`);
           $("#q-reason").value = "";
           $("#q-out").innerHTML = "";
           $("#q-cascade").checked = false;
@@ -515,7 +515,7 @@ dialog.modal { border: 1px solid var(--ink); padding: 0; width: 100%; max-width:
       panel.innerHTML = `
         <article class="card">
           <h3>${Kam.esc(T("Take a backup now", "Şimdi yedek alın"))}</h3>
-          <p class="dim">${Kam.esc(T("A copy of the live database, taken without stopping the site.", "Canlı veritabanının, site durdurulmadan alınan bir kopyası."))}</p>
+          <p class="dim">${Kam.esc(T("A copy of the live database, taken without stopping the site.", "Canlı veri tabanının, site durdurulmadan alınan bir kopyası."))}</p>
           <form id="bak-form" class="form-grid">
             <div class="fld"><label for="bak-lbl">${Kam.esc(T("Label (letters, digits, dash)", "Etiket (harf, rakam, tire)"))}</label><input id="bak-lbl" type="text" required value="manual" pattern="[A-Za-z0-9_\\-]+"></div>
             <div class="fld check"><input id="bak-keep" type="checkbox"><label for="bak-keep">${Kam.esc(T("Keep it forever (never deleted automatically)", "Süresiz sakla (kendiliğinden silinmez)"))}</label></div>
@@ -538,7 +538,7 @@ dialog.modal { border: 1px solid var(--ink); padding: 0; width: 100%; max-width:
                 <td data-label="${Kam.esc(bcol.id)}"><div><span class="mono" style="color:var(--ink)">${Kam.esc(b.snapshot_id)}</span>${b.keep_forever ? ` <span class="badge">${Kam.esc(T("kept forever", "süresiz"))}</span>` : ""}</div></td>
                 <td data-label="${Kam.esc(bcol.made)}" class="mono">${Kam.esc(b.created_at || "")}</td>
                 <td data-label="${Kam.esc(bcol.files)}" class="mono">${Kam.esc(files || "—")}</td>
-                <td data-label="${Kam.esc(bcol.check)}"><div><button type="button" class="btn sm" data-ver="${Kam.esc(b.snapshot_id)}">${Kam.esc(T("Verify the checksum", "Sağlamayı doğrula"))}</button></div></td>
+                <td data-label="${Kam.esc(bcol.check)}"><div><button type="button" class="btn sm" data-ver="${Kam.esc(b.snapshot_id)}">${Kam.esc(T("Verify the checksum", "Dosyanın bütünlüğünü denetle"))}</button></div></td>
               </tr>`;
             }).join("")}</tbody>
           </table>

@@ -75,7 +75,7 @@ def test_seeded_stats_and_public_endpoints(client: TestClient):
     svg_en = client.get(f"/api/v1/claims/{cid}/card.svg?lang=en")
     assert svg_en.status_code == 200 and "<svg" in svg_en.text
     svg_tr = client.get(f"/api/v1/claims/{cid}/card.svg?lang=tr")
-    assert svg_tr.status_code == 200 and "TÜRK DİLİ İÇİN AÇIK ARAŞTIRMA AĞI" in svg_tr.text
+    assert svg_tr.status_code == 200 and "TÜRKÇE İÇİN AÇIK ARAŞTIRMA AĞI" in svg_tr.text
 
     cit = client.get(f"/api/v1/claims/{cid}/citation").json()
     assert "@misc{kam_att_" in cit["bibtex"]
@@ -860,7 +860,7 @@ def test_word_page_lists_upheld_texts_and_keeps_search_hits_apart(client: TestCl
 
     # The upheld text the entry did not list stands in the section, its word marked across spellings, with both its dates.
     shown, hits = parts()
-    assert "<mark>sordï</mark> kamug" in shown and "1312" in shown and "surviving copies: 1335" in shown and "Khwarezm · Kipchak" in shown
+    assert "<mark>sordï</mark> kamug" in shown and "1312" in shown and "surviving copy: 1335" in shown and "Khwarezm · Kipchak" in shown
     assert "rastlantı" not in shown and "1 more line found by search" in shown and "<mark>rastlantı</mark>" in hits
     assert 'data-tog="findings"' not in hits                     # and it is not listed a second time
     # Once the finding falls, the text leaves the section, and a line that rested on it goes back to the search hits.

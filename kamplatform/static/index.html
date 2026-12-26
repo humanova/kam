@@ -168,7 +168,7 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
   }
 
   /* ---------- browse: plain lists of words, fetched only when asked for ---------- */
-  const held = (c) => c.status === "corroborated", yr = (c) => (c.date_from ? Kam.years(c.date_from, c.date_to) : "≤" + c.date_to);
+  const held = (c) => c.status === "corroborated", yr = (c) => (c.date_from ? Kam.years(c.date_from, c.date_to) : Kam.by(c.date_to));
   const cut = (s) => tq(String(s || "").split(/[,(;/]/)[0].trim()), lang = (s) => { const n = String(s || "").split(/[(–—]/)[0].trim(); return Kam.langName(n); };
   const DOUBT = { attestation: { tr: "en eski tanığı tartışmalı", en: "its old line is in doubt" }, etymology: { tr: "kökeni tartışmalı", en: "its origin is in doubt" }, semantic_shift: { tr: "anlam değişmesi tartışmalı", en: "its change of meaning is in doubt" }, cognate_set: { tr: "akrabalığı tartışmalı", en: "its relatives are in doubt" } };
   const LISTS = {

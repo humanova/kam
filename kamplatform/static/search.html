@@ -370,11 +370,11 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   /* ---------- the search box ---------- */
   function modeDesc(st) {
     const langs = stats?.corpus?.overlay_cldf_languages;
-    if (st.mode === "fts") return T("Finds the lines that contain the word. Accents and capitals do not matter; the oldest dated lines come first.", "Sözcüğün geçtiği satırları bulur. Şapka, nokta ve büyük-küçük harf farkı gözetilmez; en eski tarihli satırlar başta gelir.");
+    if (st.mode === "fts") return T("Finds the lines that contain the word. Accents and capitals do not matter; the oldest dated lines come first.", "Sözcüğün geçtiği satırları bulur. Şapka, nokta ve büyük-küçük harf farkı gözetilmez; en eski tarihli satırlar önce listelenir.");
     if (st.mode === "fuzzy") {
       if (st.fmode === "consonants") return T("Finds dictionary headwords with the same consonants, whatever the vowels.", "Ünsüzleri aynı olan madde başlarını, ünlülerine bakmaksızın bulur.");
       if (st.fmode === "regex") return T("Finds a letter pattern in the lines of one source, for example b[aı]l[ıi]k. Choose the source under Filters.", "Tek bir kaynağın satırlarında bir harf kalıbını arar; örneğin b[aı]l[ıi]k. Kaynağı Filtreler’den seçin.");
-      return T("Finds dictionary headwords despite scanning errors and old spellings. The closest spellings come first.", "Tarama yanlışlarına ve eski yazımlara karşın sözlüklerdeki madde başlarını bulur; yazımı en yakın olanlar başta gelir.");
+      return T("Finds dictionary headwords despite scanning errors and old spellings. The closest spellings come first.", "Tarama yanlışlarına ve eski yazımlara karşın sözlüklerdeki madde başlarını bulur; yazımı en yakın olanlar önce listelenir.");
     }
     if (st.mode === "timeline") return T("Counts the lines with the word in each period of written Turkish and shows the earliest dated lines of each.", "Sözcüğün geçtiği satırları yazılı Türkçenin her dönemi için sayar, her dönemin en eski tarihli satırlarını gösterir.");
     if (st.cmode === "concept") return T("Type a meaning in English, such as water or fire, to see the word for it in each language.", "İngilizce bir anlam yazın (örneğin water ya da fire); o anlamın her dildeki karşılığını görün.");
@@ -407,7 +407,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
       if (k === "source") text = T("Source: ", "Kaynak: ") + srcShort(v, 34);
       else if (k === "work_id") { const t = workTitles.get(v); text = T("Work: ", "Eser: ") + (t ? workTitle(t, v.split(":")[0], 40) : T("one work", "tek bir eser")); if (t === undefined) fetchWorkTitle(v); }
       else if (k === "tier") text = kind(v);
-      else if (k === "date_from") text = T(`From ${v}`, `${v} yılından`);
+      else if (k === "date_from") text = T(`From ${v}`, `${v} yılından itibaren`);
       else if (k === "date_to") text = T(`To ${v}`, `${v} yılına kadar`);
       else if (k === "dated_only") text = T("Dated lines only", "Yalnızca tarihli satırlar");
       else if (k === "fmode") text = L(FMODE[v]);
@@ -529,9 +529,9 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     const scEn = sc.join(" and "), scTr = sc.map((s) => SCRIPT_TR[s.toLowerCase()] || s).join(" ve ");
     if (w.ocr_status === "broken") return T("The machine reading of this scanned book is mostly unreadable, so a search finds almost nothing in it.", "Taramadan elde edilen metin büyük ölçüde okunaksız; bu kitapta arama hemen hiç sonuç vermez.");
     if (w.ocr_status === "missing_script") return sc.length
-      ? T(`The machine reading of this scanned book lost the words in ${scEn} script, so a search cannot find them.`, `Kitap taranırken ${scTr} harfli sözcükler yitirilmiş; arama onları bulamaz.`)
-      : T("The machine reading of this scanned book lost the words in the original script, so a search cannot find them.", "Kitap taranırken özgün yazıdaki sözcükler yitirilmiş; arama onları bulamaz.");
-    return T("Parts of this source are missing or badly read, so a search can miss words that are in it.", "Bu kaynağın bazı bölümleri eksik ya da kötü okunmuş; arama bu bölümlerdeki sözcükleri kaçırabilir.");
+      ? T(`The machine reading of this scanned book lost the words in ${scEn} script, so a search cannot find them.`, `Bu taranmış kitabın metninde ${scTr} harfli sözcükler eksik; arama onları bulamaz.`)
+      : T("The machine reading of this scanned book lost the words in the original script, so a search cannot find them.", "Bu taranmış kitabın metninde özgün yazıdaki sözcükler eksik; arama onları bulamaz.");
+    return T("Parts of this source are missing or badly read, so a search can miss words that are in it.", "Bu kaynağın bazı bölümleri eksik ya da hatalı okunmuş; arama bu bölümlerdeki sözcükleri kaçırabilir.");
   }
   const noteOf = (w) => plain(String(w.note || "").split(/(?<=[.;])\s+/).filter((s) => !/kam_\w+|reocr_ia|once ingested|0 hits does not prove/i.test(s)).join(" ")).replace(/\s*;$/, ".");
   /** every caution of a result as list items: about the word, about sources, about badly scanned books */
@@ -561,7 +561,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     const k = items.length;
     const text = about === "line" ? T(`${k} ${k === 1 ? "caution" : "cautions"} about this source`, `Bu kaynakla ilgili ${k} uyarı`)
       : about === "word" ? T(`${k} ${k === 1 ? "caution" : "cautions"} about this word and these sources`, `Bu sözcük ve kaynaklarla ilgili ${k} uyarı`)
-      : about === "none" ? T(`Why a word can be missed: ${k} ${k === 1 ? "source that reads" : "sources that read"} badly`, `Sözcük gözden kaçabilir: kötü okunmuş ${k} kaynak`)
+      : about === "none" ? T(`Why a word can be missed: ${k} ${k === 1 ? "source that reads" : "sources that read"} badly`, `Aramada kaçırılabilir: hatalı okunmuş ${k} kaynak`)
       : T(`${k} ${k === 1 ? "caution" : "cautions"} about these sources`, `Bu kaynaklarla ilgili ${k} uyarı`);
     return `<details class="cautions"><summary>${text}</summary><ul>${items.join("")}</ul></details>`;
   }
@@ -675,7 +675,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   }
 
   /* ---------- by period ---------- */
-  const OTHER = { "other (secondary literature)": { en: "in modern scholarship", tr: "modern araştırma yazınında" }, "donor-language sources": { en: "in dictionaries of other languages", tr: "başka dillerin sözlüklerinde" } };
+  const OTHER = { "other (secondary literature)": { en: "in modern scholarship", tr: "çağdaş araştırmalarda" }, "donor-language sources": { en: "in dictionaries of other languages", tr: "başka dillerin sözlüklerinde" } };
   function renderTimeline(st, data) {
     const b = data.buckets || {}, total = Number(data.hits || 0);
     if (!total) return noHits(st, data);
@@ -714,7 +714,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   const listName = (t) => tq(String(t || "").replace(/\s*\(CLDF\)|\s+CLDF\b/g, "").replace(/\s+v\d+(?:\.\d+)*/g, "")
     .replace(/\s*\(([^()]*\b(?:Varieties|Language|Languages)\b[^()]*)\)/g, (_, inner) => { const lastPart = inner.split(",").pop().trim(); return /\d{4}/.test(lastPart) ? ` (${lastPart})` : ""; }).trim());
   function cogTable(rows, withMeaning, label) {
-    const th = [T("Language", "Dil"), T("Branch or family", "Kol ya da aile"), T("Form", "Biçim"), T("Sounds (IPA)", "Sesler (IPA)")].concat(withMeaning ? [T("Meaning", "Anlam")] : []);
+    const th = [T("Language", "Dil"), T("Branch or family", "Kol ya da aile"), T("Form", "Biçim"), T("Sounds (IPA)", "Ses değeri (IPA)")].concat(withMeaning ? [T("Meaning", "Anlam")] : []);
     return `<div class="tblw"><table class="cg" aria-label="${esc(label)}"><thead><tr>${th.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map((f, i) => {
       const br = f.is_turkic ? f.subgroup || f.family : f.family || f.subgroup;
       const tip = [!f.is_turkic && f.subgroup && f.subgroup !== f.family ? f.subgroup : "", f.glottocode ? "Glottocode " + f.glottocode : ""].filter(Boolean).join(" · ");

@@ -33,24 +33,24 @@ def render_time_jump_svg(claim: dict[str, Any], lang: str = "en") -> str:
     cid = claim.get("claim_id")
 
     if lang == "tr":
-        kicker = "KAM · TÜRK DİLİ İÇİN AÇIK ARAŞTIRMA AĞI"
+        kicker = "KAM · TÜRKÇE İÇİN AÇIK ARAŞTIRMA AĞI"
         badge_map = {
             "copy": ("NÜSHA TARİHLİ", "#1E5F5B", "#E6F4F2"),
             "document": ("BELGE TARİHLİ", "#1E5F5B", "#E6F4F2"),
-            "composition_only": ("TELİF TARİHLİ (NÜSHA DAHA GEÇ YA DA TARİHSİZ)", "#8C5800", "#FDF4E3"),
+            "composition_only": ("YAZILIŞ TARİHLİ", "#8C5800", "#FDF4E3"),
         }
         status_labels = {
-            "corroborated": "Makine ve denetçi onayından geçti",
+            "corroborated": "Denetçilerce onaylandı",
             "weakened": "Çekinceyle geçerli",
             "contested": "Tartışmalı",
             "refuted": "Çürütüldü",
-            "machine_verified": "Makine denetiminden geçti",
+            "machine_verified": "Otomatik denetimden geçti",
         }
         corp_lbl = "DERLEMDEKİ TANIK"
         base_lbl = "SÖZLÜK KAYDI"
         delta_txt = f"{delta} YIL DAHA ERKEN" if (delta and delta > 0) else "TARİHLİ TANIK"
     else:
-        kicker = "KAM · COLLABORATIVE HISTORICAL TURKIC PHILOLOGY"
+        kicker = "KAM · AN OPEN RESEARCH NETWORK FOR THE TURKISH LANGUAGE"
         badge_map = {
             "copy": ("COPY-DATED MANUSCRIPT", "#1E5F5B", "#E6F4F2"),
             "document": ("DATED HISTORICAL DOCUMENT", "#1E5F5B", "#E6F4F2"),
@@ -146,7 +146,7 @@ def render_time_jump_svg(claim: dict[str, Any], lang: str = "en") -> str:
 
 def _ascii_slug(s: str) -> str:
     import unicodedata
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii")
+    s = unicodedata.normalize("NFKD", (s or "").replace("ı", "i")).encode("ascii", "ignore").decode("ascii")
     return "".join(c for c in s.lower() if c.isalnum())
 
 

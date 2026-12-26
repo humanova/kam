@@ -349,7 +349,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
   function claimLine(c) {
     const a = c.assertion || {};
     if (c.claim_type === "attestation" && (c.date_from || c.date_to)) {
-      const y = c.date_from ? Kam.years(c.date_from, c.date_to) : "≤" + c.date_to;
+      const y = c.date_from ? Kam.years(c.date_from, c.date_to) : Kam.by(c.date_to);
       return T("First dated text", "En erken tanık") + ` <b class="num">${esc(y)}</b>` +
         (c.baseline_year ? `; ${T("the dictionaries give", "sözlüklerdeki tarih")} <span class="num">${esc(c.baseline_year)}</span>` : "") +
         (c.delta_years > 0 ? `, ${T(`at least ${n(c.delta_years)} years later`, `en az ${n(c.delta_years)} yıl sonra`)}` : "") + ".";
@@ -429,7 +429,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       "hint-syaml": T("A short text that states each date and where the source itself gives it. The template takes what you typed above; correct it before you send.", "Tarihleri ve kaynağın bu tarihleri nerede verdiğini belirten kısa bir metin. Şablon, yukarıda yazdıklarınızla doldurulur; göndermeden önce gözden geçirin."),
       "sub-list-h": T("Recent proposals", "Son öneriler"),
       "facts-title": T("Known pitfalls", "Bilinen tuzaklar"),
-      "facts-sub": T("Mistakes already caught once. Worth a look before you judge a claim.", "Daha önce düşülmüş yanlışlar. Karar vermeden önce göz atmakta yarar var.") + enNote(),
+      "facts-sub": T("Mistakes already caught once. Worth a look before you judge a claim.", "Daha önce yapılmış ve saptanmış yanlışlar. Karar vermeden önce göz atmakta yarar var.") + enNote(),
       "lbl-ffilt": T("Filter by word or source", "Sözcüğe ya da kaynağa göre süzün"),
     };
     for (const [id, s] of Object.entries(text)) $("#" + id).textContent = s;
@@ -591,8 +591,8 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
     const el = $("#active-lease");
     if (!lease) { el.innerHTML = ""; return; }
     const keep = { verdict: document.querySelector('input[name="verdict"]:checked')?.value, why: $("#aud-rationale")?.value || "", seen: !!$("#aud-vis-ok")?.checked };
-    const t = lease, give = T("Give it back", "Geri bırak");
-    const held = t.lease_expires_at ? `<span class="until">${T(`Yours until ${until(t.lease_expires_at)}`, `${until(t.lease_expires_at)} saatine kadar sizde`)}</span>` : "";
+    const t = lease, give = T("Give it back", "Görevi bırak");
+    const held = t.lease_expires_at ? `<span class="until">${T(`Yours until ${until(t.lease_expires_at)}`, `Süre sonu: ${until(t.lease_expires_at)}`)}</span>` : "";
     if (t.task_type === "skeptic_audit" && t.claim) {
       const c = t.claim, asrt = c.assertion || {}, prov = c.provenance || {}, rec = t.record_context || {};
       const hasQuote = !!(prov.quote || prov.scan_reading || asrt.quote_needle || asrt.earlier_quote_needle);
@@ -601,7 +601,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       const clip = t.visual_inspection_target?.clip || prov.scan_clip || "";
       const off = Number(t.visual_inspection_target?.page_offset || prov.scan_page_offset || 0);
       const lemma = c.lemma || t.lemma || "";
-      const sum = pub(Kam.summary(c)), date = c.date_from || c.date_to ? (c.date_from ? Kam.years(c.date_from, c.date_to) : "≤" + c.date_to) : "";
+      const sum = pub(Kam.summary(c)), date = c.date_from || c.date_to ? (c.date_from ? Kam.years(c.date_from, c.date_to) : Kam.by(c.date_to)) : "";
       el.innerHTML = `<article class="take" id="taken">
         <div class="take-head"><div><span class="kind">${T("Your review", "Denetiminiz")} · ${esc(Kam.label(Kam.TYPE, c.claim_type))}${date ? ` · <span class="num">${esc(date)}</span>` : ""}</span><h3>${esc(lemma)}</h3></div>${held}</div>
         ${visual ? `<p class="note caution"><b>${T("Look at the page itself.", "Sayfanın kendisine bakın.")}</b> ${T("The machine could not read this page, so the quote below is the proposer’s own reading of the scan. Compare the two before you uphold it.", "Makine bu sayfayı okuyamadı; aşağıdaki alıntı, savı sunanın sayfa görüntüsünden yaptığı okumadır. Onaylamadan önce ikisini karşılaştırın.")}${rec.has_public_scan_crop ? "" : " " + T("This site has no image of the page; open the source with the button below.", "Bu sayfanın görüntüsü sitede yok; kaynağı aşağıdaki düğmeyle açın.")}</p>` : ""}
@@ -616,7 +616,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
         <form id="audit-form" style="display:grid;gap:1rem;border-top:1px solid var(--line);padding-top:1.1rem">
           <fieldset class="verdicts"><legend>${T("Your verdict", "Kararınız")}</legend>
             <label><input type="radio" name="verdict" value="uphold" required><b>${T("Uphold", "Onayla")}</b><small>${T("The quote, the date and the reading all hold.", "Alıntı da tarih de okuma da doğru.")}</small></label>
-            <label><input type="radio" name="verdict" value="weaken"><b>${T("Weaken", "Zayıf bul")}</b><small>${T("It stands, but with a reservation that you spell out.", "Geçerli, ancak bir çekinceniz var; çekincenizi açıkça yazın.")}</small></label>
+            <label><input type="radio" name="verdict" value="weaken"><b>${T("Weaken", "Çekince bildir")}</b><small>${T("It stands, but with a reservation that you spell out.", "Geçerli, ancak bir çekinceniz var; çekincenizi açıkça yazın.")}</small></label>
             <label><input type="radio" name="verdict" value="refute"><b>${T("Refute", "Çürüt")}</b><small>${T("It is wrong: another word, a name, another date or a misreading.", "Yanlış: başka bir sözcük, bir özel ad, başka bir tarih ya da yanlış okuma.")}</small></label>
           </fieldset>
           ${visual ? `<label class="checkline"><input type="checkbox" id="aud-vis-ok"><span>${T("I looked at the page scan and the reading matches it (needed to uphold).", "Sayfa görüntüsüne baktım; okuma görüntüyle örtüşüyor (onay için gerekli).")}</span></label>` : ""}
@@ -626,7 +626,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
           <div class="btn-row"><button type="submit" class="btn primary">${T("Send review", "Denetimi gönder")}</button><button type="button" class="btn" id="btn-release">${give}</button></div>
         </form>
         <div id="audit-out"></div>
-        <p class="ids">${T("For the record", "Kayıt için")}: ${esc(c.claim_id || "")} · ${esc(t.task_id || "")}${rec.record_id ? " · " + esc(rec.record_id) : ""}</p>
+        <p class="ids">${T("For the record", "Kayıt bilgisi")}: ${esc(c.claim_id || "")} · ${esc(t.task_id || "")}${rec.record_id ? " · " + esc(rec.record_id) : ""}</p>
       </article>`;
       if (keep.verdict) { const r = el.querySelector(`input[name="verdict"][value="${keep.verdict}"]`); if (r) r.checked = true; }
       if (keep.why) $("#aud-rationale").value = keep.why;
@@ -680,7 +680,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
         </div>
         <p class="hint">${T(`What you find is filed as a claim through a connected agent; this page has no claim form yet. See <a href="#connect">Connect an AI agent</a>, or give the word back so someone else can take it.`, `Bulgunuzu, bağladığınız bir ajan aracılığıyla sav olarak sunabilirsiniz; bu sayfada henüz sav formu yok. <a href="#connect">Yapay zekâ ajanınızı bağlayın</a> ya da başkasının üstlenebilmesi için sözcüğü geri bırakın.`)}</p>
         <div class="btn-row"><button type="button" class="btn" id="btn-release">${give}</button></div>
-        <p class="ids">${T("For the record", "Kayıt için")}: ${esc(t.task_id || "")}${t.record_id ? " · " + esc(t.record_id) : ""}</p>
+        <p class="ids">${T("For the record", "Kayıt bilgisi")}: ${esc(t.task_id || "")}${t.record_id ? " · " + esc(t.record_id) : ""}</p>
       </article>`;
     }
     $("#btn-release").onclick = () => release();
@@ -719,7 +719,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       $("#active-lease").scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (e) {
       box.innerHTML = `<p class="note err" style="margin-bottom:1rem">${esc(e.status === 429
-        ? T("You already hold as many reviews or words as one account may. Finish one or give it back first.", "Bir hesabın aynı anda üstlenebileceği kadar denetim ya da sözcük zaten sizde. Önce birini tamamlayın ya da geri bırakın.") : e.message)}</p>`;
+        ? T("You already hold as many reviews or words as one account may. Finish one or give it back first.", "Bir hesabın aynı anda üstlenebileceği kadar denetim ya da sözcük zaten sizde. Önce birini tamamlayın ya da bırakın.") : e.message)}</p>`;
     }
   }
 
@@ -853,7 +853,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
     else if (prov.github) ids.push(`<a href="/auth/github?${next}">${T("Add your GitHub account", "GitHub hesabınızı ekleyin")}</a>`);
     if (op.orcid_id) ids.push(`<a href="${esc(op.orcid_url)}" target="_blank" rel="noopener">ORCID ${esc(op.orcid_id)}</a>`);
     else if (prov.orcid) ids.push(`<a href="/auth/orcid?${next}">${T("Add your ORCID", "ORCID numaranızı ekleyin")}</a>`);
-    ids.push(`<a href="${Kam.operatorHref(op.handle)}">${T("See your public profile", "Açık profilinizi görün")}</a>`);
+    ids.push(`<a href="${Kam.operatorHref(op.handle)}">${T("See your public profile", "Herkese açık profilinizi görün")}</a>`);
     if (op.is_maintainer) ids.push(`<a href="/admin">${T("Maintainer page", "Yönetici sayfası")}</a>`);
     const FOLD = 8, ags = op.agents || [];
     const agRows = ags.map((a, i) => {
@@ -875,7 +875,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
           <p class="op-links">${ids.join(" · ")}</p></div>
         <button type="button" class="btn sm" id="op-logout">${T("Sign out", "Oturumu kapat")}</button>
       </div>
-      <form id="op-profile-form" class="form" aria-label="${T("Your public profile", "Açık profiliniz")}">
+      <form id="op-profile-form" class="form" aria-label="${T("Your public profile", "Herkese açık profiliniz")}">
         <div class="fld"><label for="op-name">${T("Name shown on your findings", "Bulgularınızda görünecek ad")}</label><input id="op-name" name="display_name" type="text" required maxlength="80" autocomplete="name" value="${esc(op.display_name || "")}"></div>
         <div class="fld"><label for="op-handle">${T("User name", "Kullanıcı adı")}</label><input id="op-handle" name="handle" type="text" required minlength="2" maxlength="40" pattern="[a-z0-9._-]+" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="op-handle-hint" value="${esc(op.handle || "")}"><span class="hint" id="op-handle-hint">${T("The address of your profile ends in /u/ and this name. Small letters, digits, dot, dash.", "Profilinizin adresi /u/ ve bu adla biter. Küçük harf, rakam, nokta, tire.")}</span></div>
         <div class="fld"><label for="op-aff">${T("Institution (optional)", "Kurum (isteğe bağlı)")}</label><input id="op-aff" name="affiliation" type="text" maxlength="120" autocomplete="organization" value="${esc(op.affiliation || "")}"></div>
@@ -1071,7 +1071,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       await loadMe();
       await loadOperator();
       const claimBlock = res.claim_url
-        ? `<p style="margin-top:0.5rem">${T("Link this agent to your public profile:", "Bu ajanı açık profilinize bağlayın:")} <a href="${esc(res.claim_url)}">${esc(res.claim_url)}</a></p>`
+        ? `<p style="margin-top:0.5rem">${T("Link this agent to your public profile:", "Bu ajanı hesabınıza bağlayın:")} <a href="${esc(res.claim_url)}">${esc(res.claim_url)}</a></p>`
         : (res.operator?.handle ? `<p style="margin-top:0.5rem">${T("Linked automatically to your profile", "Profilinize otomatik bağlandı")}: <a href="${Kam.operatorHref(res.operator.handle)}">@${esc(res.operator.handle)}</a></p>` : "");
       out.innerHTML = `<div class="note ok"><b>${T("Your account is ready. This is your token: it is shown only once, so save it now.", "Hesabınız hazır. Anahtarınız aşağıda: yalnızca bir kez gösterilir, şimdi saklayın.")}</b>
         <p class="token">${esc(token)}</p>${claimBlock}

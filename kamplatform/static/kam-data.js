@@ -67,7 +67,7 @@
   const ERAS = [
     // en_s / tr_s are short forms for narrow axis labels; never clip the long form instead
     { key: "Old Turkic runic", en: "Old Turkic", tr: "Eski Türkçe", en_s: "Old Turkic", tr_s: "Eski Türkçe", from: 700, to: 900 },
-    { key: "Old Uyghur", en: "Old Uyghur", tr: "Eski Uygurca", en_s: "Old Uyghur", tr_s: "Uygurca", from: 850, to: 1050 },
+    { key: "Old Uyghur", en: "Old Uyghur", tr: "Eski Uygurca", en_s: "Old Uyghur", tr_s: "Eski Uygur", from: 850, to: 1050 },
     { key: "Karakhanid", en: "Karakhanid", tr: "Karahanlıca", en_s: "Karakhanid", tr_s: "Karahanlıca", from: 1050, to: 1250 },
     { key: "Khwarezm/Kipchak", en: "Khwarezm · Kipchak", tr: "Harezm · Kıpçak", en_s: "Khwarezm", tr_s: "Harezm", from: 1250, to: 1400 },
     { key: "Old Anatolian", en: "Old Anatolian", tr: "Eski Anadolu Türkçesi", en_s: "Old Anat.", tr_s: "Eski Anadolu", from: 1300, to: 1500 },
@@ -78,11 +78,11 @@
   const STATUS = {
     corroborated: { en: "Corroborated", tr: "Onaylandı", mark: "✓", rank: 0, color: "#0b8a86",
       def: { en: "reviewers tried to refute it and could not", tr: "denetçiler çürütmeye çalıştı, çürütemedi" } },
-    machine_verified: { en: "Machine-checked, awaiting review", tr: "Makine denetiminden geçti, denetçi bekliyor", mark: "○", rank: 1, color: "#6f8fe8",
+    machine_verified: { en: "Machine-checked, awaiting review", tr: "Otomatik denetimden geçti, denetçi bekliyor", mark: "○", rank: 1, color: "#6f8fe8",
       def: { en: "the quote matches the source; no reviewer has looked yet", tr: "alıntı kaynağıyla örtüşüyor; henüz bir denetçi incelemedi" } },
     contested: { en: "Contested", tr: "Tartışmalı", mark: "?", rank: 2, color: "#7b4fc4",
       def: { en: "reviewers disagree; still open", tr: "denetçiler görüş birliğine varamadı; karar bekleniyor" } },
-    weakened: { en: "Weakened", tr: "Zayıfladı", mark: "~", rank: 3, color: "#a8690a",
+    weakened: { en: "Weakened", tr: "Çekinceli", mark: "~", rank: 3, color: "#a8690a",
       def: { en: "stands, but reviewers recorded reservations", tr: "geçerliliğini koruyor, ancak denetçilerin çekincesi var" } },
     refuted: { en: "Refuted", tr: "Çürütüldü", mark: "†", rank: 4, color: "#d2432a",
       def: { en: "reviewers showed it is wrong; kept on record", tr: "yanlış olduğu denetimde ortaya kondu; kayıtta tutuluyor" } },
@@ -96,7 +96,7 @@
 
   const LAYER = {
     copied: { en: "manuscript copy date", tr: "istinsah tarihi", short_en: "copied", short_tr: "istinsah" },
-    composed: { en: "composition date, later copy", tr: "telif tarihi, nüsha daha geç", short_en: "composed", short_tr: "telif" },
+    composed: { en: "composition date, later copy", tr: "yazılış tarihi; nüshası daha geç", short_en: "composed", short_tr: "yazılış" },
     document: { en: "dated document", tr: "tarihli belge", short_en: "document", short_tr: "belge" },
     published: { en: "print publication date", tr: "basım tarihi", short_en: "published", short_tr: "basım" },
   };
@@ -237,6 +237,8 @@
       if (lang !== "tr" || !name) return name || "";
       return String(name).split(/(\s*[\/,·]\s*)/).map((part) => LANG_TR[part.trim().toLowerCase()] ? part.replace(part.trim(), LANG_TR[part.trim().toLowerCase()]) : part).join("");
     },
+    /** a text known only to be no later than a year */
+    by(y) { return lang === "tr" ? `en geç ${y}` : `by ${y}`; },
     /** agent-written text with internal record IDs, claim IDs and tool chatter removed, for public display */
     plain(text) {
       return String(text || "")
@@ -435,12 +437,12 @@
     checks(c) {
       const out = [];
       const b = c.badges || [];
-      if (b.includes("quote_verified")) out.push({ en: "Quote cut verbatim from the source database", tr: "Alıntı, kaynak veritabanından harfi harfine alındı" });
+      if (b.includes("quote_verified")) out.push({ en: "Quote cut verbatim from the source database", tr: "Alıntı, kaynak metinden harfi harfine alındı" });
       if (b.includes("visually_verified")) out.push({ en: "Visually verified on original page scan (OCR unreadable)", tr: "Okuma, özgün sayfa görüntüsüyle karşılaştırılarak doğrulandı (OCR okunaksız)" });
       if (b.includes("visual_audit_required")) out.push({ en: "OCR unreadable — routed for mandatory visual scan audit", tr: "OCR okunaksız; sayfa görüntüsü üzerinden denetlenmesi zorunlu" });
-      if (c.date_layer) out.push({ en: `Date layer recorded: ${LAYER[c.date_layer]?.en || c.date_layer}`, tr: `Tarih katmanı: ${LAYER[c.date_layer]?.tr || c.date_layer}` });
+      if (c.date_layer) out.push({ en: `Date layer recorded: ${LAYER[c.date_layer]?.en || c.date_layer}`, tr: `Tarihin türü: ${LAYER[c.date_layer]?.tr || c.date_layer}` });
       const ac = c.provenance?.auto_checks || {};
-      if (ac.persian_arabic?.severity === "ok") out.push({ en: "Line is Turkish, not a Persian or Arabic passage", tr: "Satır Türkçe; Farsça ya da Arapça pasaj değil" });
+      if (ac.persian_arabic?.severity === "ok") out.push({ en: "Line is Turkish, not a Persian or Arabic passage", tr: "Satır Türkçedir; Farsça ya da Arapça bir parça değildir" });
       if (ac.proper_name && ac.proper_name.flagged === false) out.push({ en: "Not a personal name", tr: "Özel ad değil" });
       if (b.includes("records_verified")) out.push({ en: "Every cited record exists and matches", tr: "Atıf yapılan bütün kayıtlar doğrulandı" });
       if (c.provenance?.has_pdf_scan) out.push({ en: "Page scan available for visual check", tr: "Sayfa görüntüsü var" });
@@ -508,10 +510,17 @@
     "kumyk": "Kumukça", "nogai": "Nogayca", "karakalpak": "Karakalpakça", "early ottoman turkish": "Erken Osmanlı Türkçesi", "middle kipchak": "Orta Kıpçakça", "middle turkic": "Orta Türkçe",
     "siberian turkic": "Sibirya Türk dilleri", "native turkic": "Türkçe (yerli)", "native proto-turkic": "Ana Türkçe (yerli)", "oghur": "Ogur", "oghuz": "Oğuz", "karluk": "Karluk", "arghu": "Argu",
     "siberian": "Sibirya", "lena": "Lena", "yenisei": "Yenisey", "sayan": "Sayan", "orkhon": "Orhun", "runic": "runik", "runiform": "runik", "orkhon runic": "Orhun runik", "yenisei runic": "Yenisey runik", "yenisei runiform": "Yenisey runik",
-    "tocharian": "Toharca", "classical persian": "Klasik Farsça", "new persian": "Yeni Farsça", "old persian": "Eski Farsça", "old iranian": "Eski İranca", "iranian": "İranca",
+    "tocharian": "Toharca", "classical persian": "Klasik Farsça", "new persian": "Yeni Farsça", "old persian": "Eski Farsça", "old iranian": "Eski İranca", "iranian": "İran dilleri",
     "medieval greek": "Orta Çağ Yunancası", "byzantine": "Bizans Yunancası", "vernacular greek": "Halk Yunancası", "late latin": "Geç Latince", "venetian italian": "Venedik İtalyancası", "classical armenian": "Klasik Ermenice",
     "classical syriac": "Klasik Süryanice", "syriac": "Süryanice", "aramaic–syriac": "Aramice–Süryanice", "syrian arabic": "Suriye Arapçası", "mediterranean arabic": "Akdeniz Arapçası",
     "middle chinese": "Orta Çince", "akkadian": "Akadca", "sumerian": "Sümerce", "elamite": "Elamca", "unknown": "Bilinmiyor",
+    "karaim": "Karayca", "karachay-balkar": "Karaçay-Balkarca", "balkar": "Balkarca", "sarig yughur": "Sarı Uygurca", "baraba tatar": "Baraba Tatarcası", "noghai": "Nogayca",
+    "tofalar": "Tofaca", "teleut": "Teleütçe", "khakass": "Hakasça", "oyrat": "Oyratça", "oirat": "Oyratça", "old_turkic": "Eski Türkçe", "crimeantatar": "Kırım Tatarcası", "kazantatar": "Kazan Tatarcası",
+    "oghuz turkic": "Oğuzca", "middle iranian": "Orta İran dilleri", "mongolic": "Moğol dilleri", "slavic": "Slav dilleri", "south slavic": "Güney Slav dilleri", "northern italian": "Kuzey İtalyancası",
+    "old genoese": "Eski Cenevizce", "medieval italian": "Orta Çağ İtalyancası", "modern greek": "Çağdaş Yunanca", "medieval": "Orta Çağ", "classical arabic": "Klasik Arapça", "coptic": "Kıptice", "egyptian": "Mısırca",
+    "portuguese": "Portekizce", "spanish": "İspanyolca", "german": "Almanca", "bulgarian": "Bulgarca", "serbian": "Sırpça", "romanian": "Rumence", "czech": "Çekçe", "georgian": "Gürcüce", "kurdish": "Kürtçe",
+    "aramaic": "Aramice", "hebrew": "İbranice", "proto-germanic": "Ana Germence", "proto-semitic": "Ana Samice",
+    "old french": "Eski Fransızca", "middle french": "Orta Fransızca", "middle english": "Orta İngilizce", "dutch": "Felemenkçe", "frankish": "Frankça", "germanic": "Germen dilleri", "proto-slavic": "Ana Slavca", "proto-iranian": "Ana İranca", "proto-indo-iranian": "Ana Hint-İranca", "vulgar latin": "Halk Latincesi", "new latin": "Yeni Latince", "church latin": "Kilise Latincesi", "early medieval latin": "Orta Çağ Latincesi", "old armenian": "Eski Ermenice", "middle armenian": "Orta Ermenice", "old italian": "Eski İtalyanca", "middle mongol": "Orta Moğolca", "koine greek": "Helenistik Yunanca", "late greek": "Geç Yunanca", "khwarezmian": "Harezm Türkçesi", "hindustani": "Hindustanca", "taíno": "Taino dili",
   };
 
   const dlCache = new Map();
@@ -521,7 +530,7 @@
     lines: { en: "{n} lines, each with its record ID", tr: "{n} satır; her biri kayıt kimliğiyle" }, jsonl_s: { en: "one line per record, with dates", tr: "kayıt başına bir satır, tarihleriyle" },
     scan: { en: "Scan of the cited page (.png)", tr: "Atıf yapılan sayfanın görüntüsü (.png)" }, scan_s: { en: "check the reading against the original", tr: "okumayı aslıyla karşılaştırın" },
     orig: { en: "Original publication", tr: "Özgün yayın" }, pack: { en: "Whole collection ({b})", tr: "Koleksiyonun tamamı ({b})" },
-    pack_s: { en: "{t}: every text in one database file. Large download.", tr: "{t}: bütün metinler tek bir veritabanı dosyasında. Büyük dosya." },
+    pack_s: { en: "{t}: every text in one database file. Large download.", tr: "{t}: bütün metinler tek bir veri tabanı dosyasında. Büyük dosya." },
     big: { en: "For researchers", tr: "Araştırmacılar için" }, this: { en: "This source", tr: "Bu kaynak" },
     note: { en: "Cite the edition named above, not Kam. Each line carries its record ID.", tr: "Kaynak olarak Kam’ı değil, yukarıda adı geçen neşri gösterin. Her satırda kayıt kimliği bulunur." },
     fail: { en: "Could not look this source up. Try again in a moment.", tr: "Bu kaynağın bilgileri şu anda alınamadı. Biraz sonra yeniden deneyin." },

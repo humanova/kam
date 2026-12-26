@@ -136,7 +136,7 @@ def test_unknown_pattern_missing_study_and_sitemap(client: TestClient, monkeypat
 def test_word_page_links_back_and_names_the_republican_period():
     assert 'href="/language-change/old-nasals"' in patternpage.for_word("deniz")
     assert patternpage.for_word("zzzz") == ""
-    assert wordpage._PERIOD["republican"] == ("Cumhuriyet Türkçesi", "Republican Turkish")
+    assert wordpage._PERIOD["republican"] == ("Türkiye Türkçesi", "Modern Turkish")
 
 
 def test_labels_carry_no_english_and_traps_are_not_called_the_words_path():

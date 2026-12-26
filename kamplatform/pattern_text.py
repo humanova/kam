@@ -39,7 +39,7 @@ NOTE = {
     "Clauson derives the word from Sogdian, Tietze from Persian. Its h- may be old, so this is not a clean case of q- > h-.": "Clauson sözcüğü Soğdcaya, Tietze Farsçaya bağlar. h- eski olabilir; bu yüzden q- > h- değişmesinin kesin bir örneği sayılmaz.",
     "Reverse direction: the y- form is the later one.": "Ters yön: y-’li biçim sonradan ortaya çıkmıştır.",
     "The y- form jibek is listed in the dictionary cited here. It comes from the later, second part of the same manuscript.": "y-’li biçim jibek, burada anılan sözlükte geçer; aynı yazmanın daha geç olan ikinci bölümünden gelir.",
-    'Here a verbal noun, "one should love him". The other witness has the noun "love".': "Burada eylemlik olarak geçer: “onu sevmek gerek”. Diğer tanıkta ad olarak “sevgi” var.",
+    'Here a verbal noun, "one should love him". The other witness has the noun "love".': "Burada fiilden türemiş ad olarak geçer: “onu sevmek gerek”. Diğer tanıkta ad olarak “sevgi” var.",
     'Causative suwsat- "make thirsty".': "Ettirgen biçim: suwsat- “susatmak”.",
     'The first quote means "as long as God wills"; it is not yet the exclamation.': "İlk cümlede anlam “Tanrı dilediği sürece”; henüz ünlem değil.",
     'Here "leaves, sheets"; "documents" is a later sense.': "Burada “yapraklar”; “belgeler” anlamı sonradan ortaya çıkmıştır.",
@@ -93,12 +93,12 @@ PITFALL = {
     'koyun "bosom" is a separate word.': "koyun “kucak, göğüs” ayrı bir sözcüktür.",
     "The y- in suyu (not *susu) is the trace of the lost consonant.": "suyu biçimindeki y (*susu değil), yitirilen ünsüzün izidir.",
     "Very short strings return noise; always add source_id or a date window.": "Çok kısa diziler ilgisiz sonuç getirir; aramayı bir kaynakla ya da tarih aralığıyla sınırlayın.",
-    "Frozen Ottoman spelling with و outlived the spoken vowel, so late rounded spellings are not proof of pronunciation.": "و’li kalıplaşmış yazım, söyleyiş değiştikten sonra da sürmüştür; geç tarihli yuvarlak ünlülü yazımlar bu yüzden söyleyişi kanıtlamaz.",
+    "Frozen Ottoman spelling with و outlived the spoken vowel, so late rounded spellings are not proof of pronunciation.": "Vav (و) ile kalıplaşmış yazım, söyleyiş değiştikten sonra da sürmüştür; geç tarihli yuvarlak ünlülü yazımlar bu yüzden söyleyişi kanıtlamaz.",
     "Modernised editions silently write altın, değil; check the work's manifest notes.": "Yazımı güncellenmiş yayımlar, belirtmeksizin altın, değil yazar; eserin künye notlarına bakın.",
     "Folding merges ḳ, q and k, and ḫ, ḥ and h: check the diacritic in the snippet.": "Arama ḳ, q, k’yi ve ḫ, ḥ, h’yi bir tutar: satırdaki harf işaretine bakın.",
     "hatun: the ḫ- form already appears in Old Uyghur, and one standard dictionary takes the Turkish word back from Persian.": "hatun: ḫ-’li biçim daha Eski Uygurcada görünür; temel sözlüklerden biri Türkçedeki sözcüğü Farsçadan geri alınmış sayar.",
     "men in an Ottoman text can be a Chagatai or Azerbaijani literary choice, not an archaism.": "Osmanlı metnindeki men eskicil bir biçim değil, Çağatayca ya da Azerbaycan Türkçesi etkisinde edebî bir seçim olabilir.",
-    "Do not extend the rule to words without a nasal.": "Kuralı geniz ünsüzü olmayan sözcüklere genişletmeyin.",
+    "Do not extend the rule to words without a nasal.": "Kural, içinde genizsi ünsüz bulunmayan sözcüklere uygulanmamalıdır.",
     "Direction differs by word: demand an early dated witness for each.": "Yön sözcükten sözcüğe değişir: her biri için erken tarihli bir tanık arayın.",
     "inci is itself an early Chinese loan; see the Inner Asian pattern.": "inci de Çinceden eski bir alıntıdır; İslam öncesi İpek Yolu sözcükleri sürecine bakın.",
     "Both orders may be equally early: yağmur is already in Old Uyghur, so yamgur is a dialect variant, not automatically the ancestor.": "İki sıralanış da aynı ölçüde eski olabilir: yağmur Eski Uygurcada da vardır; yamgur, ata biçim değil ağız biçimi olabilir.",
@@ -107,7 +107,7 @@ PITFALL = {
     "A Chuvash word with z may be a Tatar loan.": "z’li bir Çuvaşça sözcük Tatarcadan alınmış olabilir.",
     'State it as "possibly an old dual"; no Kam source proves the function.': "“Belki eski bir ikil eki” demekle yetinin; Kam’daki hiçbir kaynak bu işlevi kanıtlamıyor.",
     "The date of the base is not the date of the derivative.": "Tabanın tarihi türevin tarihi sayılamaz.",
-    '-lI from -lIg and the converb or noun ending in -lI are different. The -lık in balık "fish", a native word, is part of the root.': "-lIg’dan gelen -lI ile -lI’lı ulaç ya da ad sonu ayrı şeylerdir. Yerli bir sözcük olan balık’taki -lık kökün parçasıdır.",
+    '-lI from -lIg and the converb or noun ending in -lI are different. The -lık in balık "fish", a native word, is part of the root.': "-lIg ekinden gelen -lI ile ulaç ya da ad yapan -lI eki birbirinden ayrıdır. Yerli bir sözcük olan balık’taki -lık kökün parçasıdır.",
     "A borrowed base (kitapçı) makes a Turkish word with a foreign root: report both.": "Alıntı bir taban (kitapçı), yabancı köklü bir Türkçe sözcük verir: ikisini de belirtin.",
     'konak "dandruff; millet" is a homograph of konak "stopping place".': "konak “kepek; darı”, konak “konaklama yeri” ile aynı yazılan başka bir sözcüktür.",
     "-ak in tabak, emlak, ahlak is part of a loan.": "tabak, emlak, ahlak sözcüklerindeki -ak alıntının parçasıdır.",
@@ -132,7 +132,7 @@ PITFALL = {
     'sıhhat and saat fell together in dialects: "saat" may mean health in saatler olsun.': "sıhhat ile saat ağızlarda birleşti: saatler olsun sözündeki “saat”, sağlık anlamında olabilir.",
     "Date the borrowing and the shift to singular separately.": "Alıntılanmayı ve tekil anlama geçişi ayrı ayrı tarihleyin.",
     "Old texts normally keep the plural sense; do not read a modern singular into them.": "Eski metinler genellikle çoğul anlamı korur; bugünkü tekil anlamı onlara yüklemeyin.",
-    "CaCiC also fits a few native and European words (hani, katil homographs).": "CaCiC kalıbına birkaç yerli ve Avrupalı sözcük de uyar (hani; aynı yazılan katil sözcükleri).",
+    "CaCiC also fits a few native and European words (hani, katil homographs).": "CaCiC kalıbına Türkçe ve Batı dillerinden gelme birkaç sözcük de uyar (hani; aynı yazılan katil sözcükleri).",
     "müzik, müjde and mürdüm start with mü- but are not mu- participles.": "müzik, müjde ve mürdüm mü- ile başlar, ama mu-’lu ortaç değildir.",
     'inkılap in 1390 is "turning", not "revolution"; istiklal is not yet "independence".': "1390’daki inkılap “devrim” değil, “dönme”dir; istiklal de henüz “bağımsızlık” değildir.",
     "isti- also starts Italian and Greek words with a prothetic vowel (istif, istiridye).": "isti-, başına ünlü eklenmiş İtalyanca ve Rumca sözcüklerde de bulunur (istif, istiridye).",
@@ -141,7 +141,7 @@ PITFALL = {
     "The fused spelling is a matter of orthography: date the phrase.": "Bitişik yazılması bir imlâ konusudur: söz öbeğini tarihleyin.",
     'Say "coined in Ottoman" only when the Arabic sense is absent or later.': "“Osmanlı Türkçesinde türetildi” demek için bu anlamın Arapçada bulunmaması ya da daha geç olması gerekir.",
     "The form may be old with another meaning: tayyare is an adjective in 1790 verse; meşrutiyet has a legal sense in a 1672 court register.": "Biçim başka bir anlamla eski olabilir: tayyare 1790’daki bir dizede sıfattır; meşrutiyet 1672 tarihli bir sicilde hukuk terimidir.",
-    'If Persian lacks the whole compound, the origin is "formed in Ottoman from Persian parts".': "Bileşiğin bütünü Farsçada yoksa köken “Farsça öğelerle Osmanlı Türkçesinde kuruldu” olur.",
+    'If Persian lacks the whole compound, the origin is "formed in Ottoman from Persian parts".': "Bileşiğin bütünü Farsçada yoksa köken “Farsça ögelerle Osmanlı Türkçesinde kuruldu” olur.",
     "hastane in a 15th-century divan volume is the editor's own prose.": "15. yüzyıldan bir divanın yayımında geçen hastane, yayıma hazırlayanın kendi cümlesindendir.",
     "Turkish bir- words (biraz, birkaç) are not bi- compounds.": "Türkçe bir-’li sözcükler (biraz, birkaç) bi-’li bileşik değildir.",
     "Arabic na- words (nasip, namus) have na- in the root.": "Arapça na-’lı sözcüklerde (nasip, namus) na- kökün parçasıdır.",
@@ -165,7 +165,7 @@ PITFALL = {
     "Ottoman spelling was -siyon or -syon with س or ز; try both.": "Osmanlı yazımı س ya da ز ile -siyon veya -syon’du; ikisini de deneyin.",
     "müjde, jale and ejder are Persian.": "müjde, jale ve ejder Farsçadır.",
     "German and English can share the spelling (şnitzel, şort).": "Almanca ve İngilizce sözcükler de aynı yazımı paylaşabilir (şnitzel, şort).",
-    "Check that the hit is not the modern editor's introduction.": "Eşleşmenin, metni yayıma hazırlayanın önsözünden gelmediğini denetleyin.",
+    "Check that the hit is not the modern editor's introduction.": "Eşleşmenin, metni yayıma hazırlayanın ön sözünden gelmediğini denetleyin.",
     "The Ottoman term (iştirakiyyun) may be older than the French loan.": "Osmanlıca terim (iştirakiyyun) Fransızca alıntıdan daha eski olabilir.",
     "Origin = French; put Greek in the chain, not in the origin label.": "Köken Fransızcadır; Yunancayı köken etiketine değil, zincire yazın.",
     "The formula shows the author thought the word was new to readers, not that it is the first use.": "Kalıp, yazarın sözcüğü okurlar için yeni saydığını gösterir; ilk kullanım olduğunu göstermez.",
@@ -191,12 +191,12 @@ PITFALL = {
     "Similarity is not proof of intent. Look for a statement by the coiners.": "Benzerlik, niyetin kanıtı değildir. Sözcüğü türetenlerin bir açıklamasını arayın.",
     "A few candidates really are older dialect or Kipchak words.": "Birkaç aday gerçekten daha eski ağız ya da Kıpçakça sözcüklerdir.",
     "Several languages share the model, so name a direct one only with proof.": "Örnek alınan bileşik birkaç dilde ortaktır; doğrudan kaynağı ancak kanıtla söyleyin.",
-    "Older calques exist in Ottoman with Arabic or Persian parts.": "Osmanlı Türkçesinde Arapça ya da Farsça öğelerle kurulmuş daha eski çeviri bileşikler de vardır.",
+    "Older calques exist in Ottoman with Arabic or Persian parts.": "Osmanlı Türkçesinde Arapça ya da Farsça ögelerle kurulmuş daha eski çeviri bileşikler de vardır.",
     "Date the modern sense separately from the form.": "Bugünkü anlamı biçimden ayrı tarihleyin.",
     "Dictionary-only witnesses should be labelled as proposals.": "Yalnızca sözlükte bulunan tanıkları öneri diye etiketleyin.",
-    "Transcribed journals have modern introductions; check that the hit is in the article itself.": "Çeviri yazıyla yayımlanan dergilerin bugün yazılmış önsözleri vardır; eşleşmenin yazının kendisinde olduğunu denetleyin.",
+    "Transcribed journals have modern introductions; check that the hit is in the article itself.": "Çeviri yazıyla yayımlanan dergilerin bugün yazılmış ön sözleri vardır; eşleşmenin yazının kendisinde olduğunu denetleyin.",
     "Give each word its own direct donor.": "Her sözcük için kendi doğrudan kaynağını verin.",
-    "şurup: a return through French sirop, or an Arabic form with u, cannot be ruled out.": "şurup: Fransızca sirop üzerinden geri dönüş ya da u’lu Arapça bir biçim dışlanamaz.",
+    "şurup: a return through French sirop, or an Arabic form with u, cannot be ruled out.": "şurup: Fransızca sirop üzerinden geri dönüş ya da u’lu Arapça bir biçim olasılığı göz ardı edilemez.",
     "An international word is not automatically a loan into Turkish.": "Bir sözcüğün uluslararası olması, Türkçeye alıntı olarak girdiği anlamına gelmez.",
     "Modern büfe-style kiosk and türban may be re-loans with a new sense.": "Bugünkü “büfe” anlamındaki kiosk ile türban, yeni anlamla geri alınmış olabilir.",
     "Never carry the modern sense back.": "Bugünkü anlamı eski metne yüklemeyin.",
@@ -204,10 +204,10 @@ PITFALL = {
     "Record the donor sense and the Turkish sense as two separate claims.": "Kaynak dildeki anlamı ve Türkçedeki anlamı iki ayrı sav olarak kaydedin.",
     "The shift may be older than Turkish: check Persian before calling it Turkish.": "Anlam değişmesi Türkçeden eski olabilir: Türkçeye özgü demeden önce Farsçaya bakın.",
     "Short words are the worst: bar, ton, not, kod, gar.": "En çok kısa sözcükler yanıltır: bar, ton, not, kod, gar.",
-    "Two real words may share a lemma: open two claims.": "Aynı yazılışı iki gerçek sözcük paylaşabilir: iki ayrı sav açın.",
+    "Two real words may share a lemma: open two claims.": "Aynı yazılışı iki gerçek sözcük paylaşabilir: iki ayrı sav sunulmalıdır.",
     "If the explanation needs no earlier form and cites none, treat it as folk etymology.": "Açıklama daha eski bir biçime gerek duymuyor ve hiçbirini göstermiyorsa onu halk etimolojisi sayın.",
     "The reshaped form is still real: date it.": "Yeniden biçimlenen sözcük yine de gerçektir: onu tarihleyin.",
-    'Warning signs: "beyit", "nüsha", "yüzyıl", page references, full modern syntax.': "Uyarı işaretleri: “beyit”, “nüsha”, “yüzyıl”, sayfa göndermeleri, bütünüyle bugünkü söz dizimi.",
+    'Warning signs: "beyit", "nüsha", "yüzyıl", page references, full modern syntax.': "Metnin özgün olmadığını düşündüren belirtiler: “beyit”, “nüsha”, “yüzyıl”, sayfa göndermeleri, bütünüyle bugünkü söz dizimi.",
     "Court-register editions mix transcription with modern summaries (regest).": "Kadı sicili yayımları çeviri yazıyı bugünkü özetlerle karışık verir.",
 }
 
@@ -236,7 +236,7 @@ PROCESS = {
         "degül, eyü, içün, altun, demür gibi biçimler 14–18. yüzyılların olağan yazımıdır. Yuvarlak ünlülü biçimler aranmazsa Osmanlı dönemi tanıklarının çoğu gözden kaçar."),
     "q-to-h": ("dad9ed01", "Kalın k- birkaç sözcükte h- oldu (qanï > hani)",
         "hani ve hangi, q-’li biçimlerden gelir. Değişme tek tek sözcüklerle sınırlıdır; bu yüzden h- ile başlayan yerli bir sözcük için q-’li bir tanık aranmalıdır. kadın yanındaki hatun ayrı bir durumdur, çünkü büyük olasılıkla alıntıdır."),
-    "b-m-alternation": ("3c8df153", "Geniz ünsüzü önünde b- ~ m- (ben ~ men, monçuk > boncuk)",
+    "b-m-alternation": ("3c8df153", "Genizsi ünsüz önünde b- ~ m- (ben ~ men, monçuk > boncuk)",
         "Kendisinden sonra n ya da ŋ gelen söz başı ünsüzü b ya da m olabilir. Türkiye Türkçesi çoğunlukla b’yi genelleştirmiştir."),
     "initial-y-loss": ("e35e8948", "Dar ünlü önünde y- düştü ya da türedi (yinçü > inci)",
         "inci, iğne ve ipek sözcüklerinin eski ya da doğudaki biçimlerinde y- vardır. ırak ise ters yönde bir örnektir: Karahanlıcada başına y- gelmiştir."),
@@ -249,7 +249,7 @@ PROCESS = {
     "deverbal-ak-gak": ("030d0dfb", "Fiilden ad: -Ak, -GAk (bıçak, konak, durak, yatak)",
         "Ek, eylemin aracını ya da yerini adlandırır. Kökeni açıklamak için fiile bakılmalıdır: bıç- (bugün biç-) > bıçak, kon- > konak."),
     "deverbal-gi-gu": ("2088f73a", "Fiilden ad: -GI, -GU (bilgi, sevgi, görgü)",
-        "Karahanlıcadaki bilgü ve sevgü eylemliktir: “bilinecek”, “sevilecek”. sevgü 1330’da artık “sevgi” anlamında bir addır. Bu yüzden biçimle birlikte anlama da bakılmalıdır."),
+        "Karahanlıcadaki bilgü ve sevgü, gereklilik bildiren sıfat-fiillerdir: “bilinecek”, “sevilecek”. sevgü 1330’da artık “sevgi” anlamında bir addır. Bu yüzden biçimle birlikte anlama da bakılmalıdır."),
     "deverbal-closed-suffixes": ("0c172c3a", "Fiilden ad ve sıfat: -Im, -In, -It, -(I)nç, -GIn (ölüm, akın, geçit, sevinç, yorgun)",
         "Eylem adı yapan bu kısa ekler erken dönemde işlekti, Osmanlı Türkçesinde işlekliğini yitirdi, dil devrimiyle yeniden canlandı."),
     "denominal-verbs": ("f907e7d1", "Addan fiil: -lA-, -sA-, -A- (başla-, susa-, gözle-)",
@@ -267,18 +267,18 @@ PROCESS = {
     "broken-plurals": ("2c2a0be3", "Tekil gibi kullanılan Arapça kırık çoğullar (evlat, eşya, fukara)",
         "evlat, eşya, fukara ve evrak Arapçada çoğuldur. Türkçede tekil ad ya da topluluk adı olmuş, yeniden -lar alabilir duruma gelmiştir."),
     "participles": ("b69a03d5", "Ortaçlar: mü-, meCCuC, CâCiC (müstakil, mektup, kâtip)",
-        "Ünlülerin dizilişi, sözcüğün kökünü ele verir. mü- ile başlayan biçimler, meCCuC ve CâCiC, Türkçedeki en güvenilir Arapça kalıplardır."),
-    "verbal-nouns": ("8c64a952", "Masdarlar: teCCiC, iCCiCaC, istiCCaC (inkılap, istifade)",
-        "Her kalıp belirli bir Arapça baba aittir; bu yüzden kalıp, kökü de anlamın türünü de sezdirir."),
+        "Ünlülerin sırası, sözcüğün Arapça kökenini gösterir. mü- ile başlayan biçimler, meCCuC ve CâCiC, Türkçedeki Arapça sözcükleri en güvenilir biçimde tanıtan kalıplardır."),
+    "verbal-nouns": ("8c64a952", "Mastarlar: teCCiC, iCCiCaC, istiCCaC (inkılap, istifade)",
+        "Her kalıp, Arapçanın belirli bir fiil kalıbına (bâbına) aittir; bu yüzden kalıp, kökü de anlamın türünü de sezdirir."),
     "ta-marbuta": ("8d15ee4a", "Arapça -a(t), Türkçede -et/-at ya da -e/-a (ziyaret, ziyafet)",
         "Sondaki -t, sözcüğün Farsçadaki yazılı biçimiyle geldiğini gösterir. Aynı kökten -e’li ve -et’li çiftler çoğu kez anlamca ayrılmıştır."),
     "light-verbs": ("0e85f41e", "Alıntı ad + et-, eyle-, ol- ile kaynaşan fiiller (affet-, hisset-)",
         "Türkçe, yabancı fiilleri ad olarak alır ve et- ile fiilleştirir. Tek heceli adlar bu yardımcı fiille kaynaşır, sondaki ünsüz yeniden ikizleşir."),
-    "ottoman-arabic-coinages": ("aebb6632", "Osmanlı Türkçesinde Arapça öğelerle türetilenler (tayyare, medeniyet, mefkûre)",
+    "ottoman-arabic-coinages": ("aebb6632", "Osmanlı Türkçesinde Arapça ögelerle türetilenler (tayyare, medeniyet, mefkûre)",
         "Arapça görünen her sözcük Arapçadan gelmez. 19. yüzyıl ile 20. yüzyıl başının yazarları, Fransızca kavramları karşılamak için Arapça köklerden sözcük türetmiştir."),
-    "persian-suffixoids": ("1df2386f", "Farsça ikinci öğeler: -hane, -dar, -baz, -kâr, -gâh, -name",
-        "Bu öğeler aslında Farsça sözcük ya da fiil gövdesidir. Osmanlı Türkçesinde ekleşerek Arapça, Türkçe ve Fransızca tabanlara gelmişlerdir; -hane ile kurulan pek çok sözcük Farsçada hiç yoktur."),
-    "persian-prefixoids": ("9b4a02b2", "Farsça ön öğeler: bi-, na-, hem- (biçare, nahoş, hemşire)",
+    "persian-suffixoids": ("1df2386f", "Farsça ikinci ögeler: -hane, -dar, -baz, -kâr, -gâh, -name",
+        "Bu ögeler aslında Farsça sözcük ya da fiil gövdesidir. Osmanlı Türkçesinde ekleşerek Arapça, Türkçe ve Fransızca tabanlara gelmişlerdir; -hane ile kurulan pek çok sözcük Farsçada hiç yoktur."),
+    "persian-prefixoids": ("9b4a02b2", "Farsça ön ögeler: bi-, na-, hem- (biçare, nahoş, hemşire)",
         "bi- “-siz”, na- “değil” ve hem- “aynı” kolayca ayrılır; geriye çoğu kez kendi başına tarihlenebilen bir sözcük kalır."),
     "persian-nativised": ("df9dfbec", "Türkçeleşen Farsça sözcükler (çorba, hafta, çarşı)",
         "En çok değişenler çarşı ve mutfak sözcükleridir. Köken araştırılırken önce Farsça ünsüzlere bakılmalıdır: ş > ç, hv- > h-."),
@@ -301,15 +301,15 @@ PROCESS = {
     "french-respelling": ("7a69dc84", "Fransızca seslerin Türkçe yazımı (-eur > -ör, -age > -aj, ch > ş)",
         "Fransızca sözcükler duyulduğu gibi yazılmıştır: aktör, garaj, şoför, plaj. j harfi bulunan bir sözcük hemen her zaman Fransızca, değilse Farsça kökenlidir."),
     "french-learned-suffixes": ("ffde0712", "Fransızca yoluyla gelen bilim ve öğreti ekleri (-izm, -ist, -loji, -metre, -graf, -skop)",
-        "Önce bilim sözcükleri (telgraf ve kilometre, 1860), ardından akım adları (1908 dolayları) gelmiştir. Öğeleri Yunanca ya da Latincedir, ama Türkçe sözcüğü Fransızcadan bütün olarak almıştır."),
+        "Önce bilim sözcükleri (telgraf ve kilometre, 1860), ardından akım adları (1908 dolayları) gelmiştir. Ögeleri Yunanca ya da Latincedir, ama Türkçe sözcüğü Fransızcadan bütün olarak almıştır."),
     "introduction-formula": ("c5077448", "Yeni sözcüğü tanıtan kalıp (“... tabir olunur”, “denilir”)",
         "Osmanlı yazarları yeni bir nesneyi “X tabir olunur bir nevi Y” diye tanıtırdı. Bu kalıp arandığında sözcüğün erken kullanımlarına, çoğu kez tanımıyla birlikte ulaşılır."),
-    "english-sport-tech": ("cebd0707", "İngilizceden önce spor, sonra teknoloji sözcükleri (futbol, blucin, kompüter)",
+    "english-sport-tech": ("cebd0707", "İngilizceden gelen spor ve teknoloji sözcükleri (futbol, blucin, kompüter)",
         "İngilizce alıntılar geç bir katmandır: 1930’dan önce spor kulüpleri ve basın, 1950’lerde tüketim malları, 1960’ların sonundan bu yana bilişim."),
     "armenian": ("d9c21c7d", "Ermeniceden ev, zanaat ve argo sözcükleri (haç, moruk, örnek)",
         "Çoğu bölgesel kullanımda kalmıştır; edebî metinlerde pek görünmezler, başlıca kaynak ağız sözlükleridir."),
     "slavic-hungarian": ("fd796473", "Balkan dillerinden ve Macarcadan savaş, çiftlik ve ev sözcükleri (kral, vişne, varoş, soba)",
-        "15–17. yüzyıllarda sınır boylarından, Güney Slavca ve Macarca unvanlar ile askerlik sözcükleri girmiştir. Rusça 19. yüzyılda birkaç sözcük daha eklemiştir."),
+        "15–17. yüzyıllarda sınır boylarından, Güney Slav dillerinden ve Macarcadan unvanlar ile askerlik sözcükleri girmiştir. Rusça 19. yüzyılda birkaç sözcük daha eklemiştir."),
     "mongolic": ("a2f913d9", "Moğol yönetiminden ve savaşlarından kalanlar (nöker, noyan, kurultay)",
         "13. ve 14. yüzyıllar, siyasetle ilgili ince bir sözcük katmanı bırakmıştır. Moğolcadaki benzer sözcüklerin çoğu ise Türkçeden alınmıştır; asıl soru, alıntının hangi yönde olduğudur."),
     "inner-asian": ("535a1549", "İslam öncesinden İpek Yolu sözcükleri (kent, acun, tamu, uçmak)",
@@ -324,8 +324,8 @@ PROCESS = {
         "Geometri ve okul terimlerinin yılı, kimi zaman çıktığı kitapçık bile belirlenebilir: 1937 tarihli Geometri."),
     "reform-lookalikes": ("5f15af22", "Fransızcayı andıran yeni sözcükler (okul ~ école, genel ~ général)",
         "1935 kılavuzunda okul ve genel, école ve général ile yan yana verilir; oysa okulağ bir yıl önce ağızlardan derlenmiş sözcük olarak listelenmiştir. İki bilgi de belirtilmeli, kanıt olmadan biri seçilmemelidir."),
-    "calque-compounds": ("ab295917", "Çeviri bileşikler (önyargı, gökdelen, buzdolabı)",
-        "Öğeleri Türkçe, arkasındaki kavram yabancıdır. Örnek alınan Fransızca ya da İngilizce sözcük ile nesnenin ortaya çıktığı on yıl araştırılmalıdır."),
+    "calque-compounds": ("ab295917", "Çeviri bileşikler (ön yargı, gökdelen, buzdolabı)",
+        "Ögeleri Türkçe, arkasındaki kavram yabancıdır. Örnek alınan Fransızca ya da İngilizce sözcük ile nesnenin ortaya çıktığı on yıl araştırılmalıdır."),
     "failed-coinages": ("e4a4dab2", "Tutunamayan ya da anlam değiştiren öneriler (şarbay, saylav, uçak “havaalanı”)",
         "1935 kılavuzunda uçak “havaalanı”, sorun “sorumlu” karşılığıdır. Bir öneri yalnızca kendi tarihini gösterir; sözcüğün bugünkü anlamıyla kullanıldığını kanıtlamaz."),
     "pre-reform-purism": ("c69d6bed", "1932’den önceki özleştirme (kurultay 1910)",
@@ -341,7 +341,7 @@ PROCESS = {
     "homographs": ("eb92e21e", "Aynı yazılan ayrı sözcükler (kanuñ, kaptan, çatır, ayak)",
         "Alıntı sözcükler için gösterilen çok erken tanıklar çoğu kez başka bir sözcüktür. Bu çalışmada 1800’den önceye tarihlenen Fransızca sözcüklerin hemen hepsi ya aynı yazılan başka bir sözcük ya da yayıncı notu çıkmıştır."),
     "folk-etymology": ("4b23bc20", "Yanlış çözümlemeyle biçim değiştirenler (danışman, hoşaf, çapraz)",
-        "Konuşanlar yabancı sözcükleri tanıdık öğelere benzetir: dānişmend, danış- fiilinin etkisiyle danışman olmuştur. Bir sözcüğe yakıştırılan akla yakın Türkçe açıklama, sınanması gereken bir savdır."),
+        "Konuşanlar yabancı sözcükleri tanıdık ögelere benzetir: dānişmend, danış- fiilinin etkisiyle danışman olmuştur. Bir sözcüğe yakıştırılan akla yakın Türkçe açıklama, sınanması gereken bir savdır."),
     "editorial-layer-trap": ("38d7753e", "Eserin değil, yayıncının sözü",
         "Tarihli bir eserin yayımında giriş, özet ve not gibi yeni yazılmış, tarihsiz bölümler de bulunur. 15. yüzyıldan bir eserde rastlanan yeni bir sözcük çoğunlukla yayıncıya aittir."),
 }
@@ -357,7 +357,7 @@ def process_tr(p: dict) -> tuple[str, str]:
 # Language names inside an origin chain, longest first. The study writes "Turkish" for today's form.
 _LANGS = {
     "Old Anatolian": "Eski Anadolu Türkçesi", "Byzantine Greek": "Bizans Rumcası", "Common Turkic": "Ortak Türkçe",
-    "South Slavic": "Güney Slavca", "Middle Persian": "Orta Farsça", "Middle Chinese": "Orta Çince", "medieval Latin": "Orta Çağ Latincesi",
+    "South Slavic": "Güney Slav dilleri", "Middle Persian": "Orta Farsça", "Middle Chinese": "Orta Çince", "medieval Latin": "Orta Çağ Latincesi",
     "Arabic/Persian": "Arapça/Farsça", "Arabic and Persian": "Arapça ve Farsça", "Venetian and Italian": "Venedikçe ve İtalyanca",
     "Old Turkic": "Eski Türkçe", "Karakhanid": "Karahanlıca", "Mongolian": "Moğolca", "Hungarian": "Macarca", "Armenian": "Ermenice",
     "Sanskrit": "Sanskritçe", "Sogdian": "Soğdca", "Iranian": "İran dilleri", "Turkic": "Türk dilleri", "Chuvash": "Çuvaşça", "Chinese": "Çince", "Ottoman": "Osmanlıca",
@@ -467,7 +467,7 @@ _CHAIN = {
     "modern bibliography inside an edition of a 1487–88 poem": "1487–88 tarihli bir şiirin neşrindeki bugünkü kaynakça",
     "caption by the modern editor in the same edition": "aynı neşirde, yayıma hazırlayanın yazdığı resim altı",
     "manuscript description by the modern editor of a 15th-century divan": "15. yüzyıldan bir divanda, yayıma hazırlayanın yazma tanıtımı",
-    "modern introduction to a 1908 newspaper edition": "1908 gazetesinin yeni yayımına günümüzde yazılmış önsöz",
+    "modern introduction to a 1908 newspaper edition": "1908 gazetesinin yeni yayımına günümüzde yazılmış ön söz",
     'Chinese dú (Middle Chinese dowk) > tuγ > tuğ "standard"': "Çince dú (Orta Çince dowk) > tuγ > tuğ “sancak”",
     'pazar + ertesi "the day after Sunday"': "pazar + ertesi",
     '"mikroskop denilir"': "“mikroskop denilir”",
@@ -479,6 +479,12 @@ _WORK = [
     (r"\bvol\. (\d+)", r"\1. cilt"), (r"\bed\. ", "haz. "), (r"\bBudapest manuscript\b", "Budapeşte yazması"), (r"\bBursa manuscript\b", "Bursa yazması"),
     (r"\bLeningrad manuscript\b", "Leningrad yazması"), (r"\bmanuscript\b", "yazması"), (r"\bGülistān translation\b", "Gülistan çevirisi"),
     (r"\bindex of words\b", "sözcük dizini"), (r"^Law codes of Mehmed II\b", "Fatih Sultan Mehmed kanunnameleri"), (r"\(Budapest 1880\)", "(Budapeşte 1880)"),
+    # authors and stones by the names they carry in Turkish
+    (r"^Maḥmūd al-Kāšġarī, Dīvānu Luġāti’t-Türk", "Kâşgarlı Mahmud, Dîvânu Lugâti’t-Türk"), (r"^Maḥmūd b\. Ḳāḍī-i Manyās\b", "Mahmûd b. Kâdî-i Manyâs"),
+    (r"^Abū Ḥayyān, Kitābu’l-İdrāk li-Lisāni’l-Atrāk", "Ebû Hayyân, Kitâbu’l-İdrâk li-Lisâni’l-Etrâk"), (r"^Yūnus Emre, Dīvān\b", "Yunus Emre, Dîvân"),
+    (r"^Rabġūzī, Ḳıṣaṣü’l-Enbiyā\b", "Rabgûzî, Kısasü’l-Enbiyâ"), (r"^Yazıcızâde ʿAlī, Tevārīḫ-i Āl-i Selçūḳ\b", "Yazıcızâde Ali, Tevârîh-i Âl-i Selçuk"),
+    (r"^Mesʿūd b\. Aḥmed, Süheyl ü Nev-bahār\b", "Mesûd b. Ahmed, Süheyl ü Nev-bahâr"),
+    (r"^Altyn-Kol\b", "Altın Köl"), (r"^Kül Tegin\b", "Köl Tigin"), (r"^Küli Čor\b", "Küli Çor"), (r"^El Etmiš Bilge Kagan \(Moyun Čor\)", "El Etmiş Bilge Kağan (Moyun Çor)"),
 ]
 
 
@@ -503,6 +509,7 @@ def chain_tr(chain: str, lemma: str) -> str | None:
     if chain.startswith("Greek ") and "> Arabic" in chain:       # learned words of ancient Greek, not of the Greek spoken beside Turkish
         out = out.replace("Rumca ", "Yunanca ", 1)
     word = lemma.rstrip("-")
+    out = re.sub(r"([^\W\d_]+)- “(\1)m[ae]k”", r"\1-", out)        # öl- “ölmek” says nothing new
     out = re.sub(r"([^\s>]+) “([^”]+)”", lambda m: m.group(1) if m.group(2) in (m.group(1), word, word + "mak", word + "mek") else m.group(0), out)
     return quotes(out)
 
@@ -538,3 +545,26 @@ def work_tr(title: str) -> str:
     for rx, to in _WORK:
         title = re.sub(rx, to, title)
     return title
+
+
+_COGNATE_LANG = {"Old Turkic": "Eski Türkçe", "Karakhanid": "Karahanlıca", "Chuvash": "Çuvaşça", "Yakut": "Yakutça"}
+
+
+def cognates(note: str) -> tuple[str, str]:
+    """(Turkish, English) for a dictionary's list of related forms: the languages with one or two forms each.
+
+    Its sigla, sense numbers and the forms that carry another meaning are left to the entry itself."""
+    out: list[tuple[str, list[str]]] = []
+    for part in re.split(r"[;,]\s*(?=(?:Old Turkic|Karakhanid|Chuvash|Yakut) )|;\s*", re.sub(r"\([^();]*(\)|;|$)", lambda m: " " if m.group(1) == ")" else ";", note)):
+        lang = next((x for x in _COGNATE_LANG if part.strip().startswith(x + " ")), "")
+        if lang:
+            out.append((lang, []))
+            part = part.strip()[len(lang):]
+        if not out:
+            continue
+        for item in re.split(r",\s*", part.split("<")[0]):
+            form = re.sub(r"\s+[\dq]\b", "", " " + item).strip()
+            if form and " " not in form and not re.search(r"['\d\u0400-\u04ff]", form) and not any(f.startswith(form) for f in out[-1][1]):
+                out[-1][1].append(form)
+    rows = [(lang, forms[:2]) for lang, forms in out if forms]
+    return ("; ".join(f"{_COGNATE_LANG[a]} {', '.join(f)}" for a, f in rows), "; ".join(f"{a} {', '.join(f)}" for a, f in rows))

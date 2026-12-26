@@ -50,6 +50,14 @@ h3 { font-weight: 600; font-size: 1.1875rem; margin: 1.1rem 0 0.2rem; }
 @media (hover: hover) { .ic:hover::after { opacity: 1; visibility: visible; } } .ic:focus-visible::after { opacity: 1; visibility: visible; }
 section { margin-top: 2.1rem; }
 
+/* the road of a word from language to language */
+.road { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; margin: 0.35rem 0 0.7rem; }
+.road li { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 0.75rem; font-size: 1.5rem; line-height: 1.25; }
+.road small { grid-area: 1 / 2; font-size: 0.9375rem; line-height: 1.35; } .road span:last-child { grid-area: 2 / 2; }
+.road li + li::before { content: "→"; grid-area: 2 / 1; color: var(--ink-2); }
+.road li:first-child { column-gap: 0; }
+.road li:last-child > span { font-weight: 600; }
+
 /* small buttons that open something */
 .lnk, .chip .u { text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 .lnk { color: var(--ink-2); } .lnk:hover, .chip:hover { color: var(--red); }
@@ -193,7 +201,7 @@ dialog img { display: block; width: 100%; height: auto; margin: 0.8rem 0; } dial
   const busy = () => T("Şu anda çok fazla istek var. Bir dakika sonra yeniden deneyin.", "Too many requests just now. Try again in a minute.");
   async function ask() {
     try { await Kam.post("/words/" + encodeURIComponent(W.lemma) + "/request-review", {});
-      $$("[data-askrev]").forEach((b) => { b.disabled = true; b.innerHTML = '<span lang="tr">İstendi ✓</span><span lang="en">Asked for ✓</span>'; });
+      $$("[data-askrev]").forEach((b) => { b.disabled = true; b.innerHTML = '<span lang="tr">İsteğiniz alındı ✓</span><span lang="en">Asked for ✓</span>'; });
       toast(T("İsteğiniz sıraya alındı; sözcüğü bir ajan araştıracak.", "Queued. An agent will take this word."));
     } catch (e) { toast(e.status === 429 ? busy() : T("İstek gönderilemedi.", "Could not send the request.")); }
   }

@@ -155,7 +155,7 @@
       const nums = [D.hits.text, D.hits.dict, D.hits.schol, D.hits.name];
       HEAP.forEach((h, k) => fade(seg(p, 0.34 + k * 0.04, 0.42 + k * 0.04) * (k === 3 ? 1 - 0.45 * drop : k ? 1 - 0.45 * away : 1), () => { const x = L.gx[k], y = L.gy[k]; text(Kam.n(nums[k]), x, y - (wide ? 40 : 34), wide ? 40 : 30, { w: 500, c: k ? INK : RED }); text(T(...h), x, y - 13, wide ? 21 : 17, { c: INK2 });
         if (k === 3 && drop > 0) { const w = wid(Kam.n(nums[3]), wide ? 40 : 30, 500); g.strokeStyle = RED; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 4, y - (wide ? 52 : 43)); g.lineTo(x - 4 + (w + 8) * out(drop), y - (wide ? 52 : 43)); g.stroke(); } }));
-      fade(seg(p, 0.48, 0.56) * (1 - 0.35 * drop), () => { const x = L.gx[3], y = L.gy[3] + Math.ceil(L.groups[3].length / L.per[3]) * L.cell + (wide ? 34 : 26); text("“Ahı Evren”", x, y, wide ? 23 : 18, { it: "italic" }); });
+      fade(seg(p, 0.48, 0.56) * (1 - 0.35 * drop), () => { const x = L.gx[3], y = L.gy[3] + Math.ceil(L.groups[3].length / L.per[3]) * L.cell + (wide ? 34 : 26); text("“Ahi Evren”", x, y, wide ? 23 : 18, { it: "italic" }); });
     }
     const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mixc = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], t))).join(",")})`; };
 

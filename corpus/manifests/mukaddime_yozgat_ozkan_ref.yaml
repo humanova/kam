@@ -1,0 +1,26 @@
+schema: kam-source/1
+id: ozkan2009_mukaddime_yozgat_ref
+title: Özkan's 2009 description of the same Yozgat copy (reference only; not in the corpus)
+applies_to: {corpus: none}
+work:
+  id: work:mukaddime-turkic-interlinear
+  title: Muḳaddimetü'l-Edeb, Khwarezm Turkic interlinear translation
+witness:
+  id: TR-Suleymaniye/Yozgat-396
+  holder: İstanbul, Süleymaniye Library
+  shelfmark: Yozgat 396
+  kind: manuscript
+  copied:
+    from: 1257
+    to: 1257
+    as_written: "10 Cemâziyelevvel 655 = 27 May 1257, copied near Samarkand–Bukhara by İbrahim b. Mahmud Sûfî el-Müezzin"
+    basis: colophon
+    day: "1257-05-27"
+    place: near Samarkand–Bukhara
+    stated_in: {note: "Özkan 2009 (Ankara, open access), as reported in REGROUNDING.md; not read in the corpus"}
+edition:
+  id: ed:ozkan-2009
+  kind: study
+  title: Özkan 2009 (description of the Yozgat copy)
+  year: 2009
+  of_witness: [TR-Suleymaniye/Yozgat-396]

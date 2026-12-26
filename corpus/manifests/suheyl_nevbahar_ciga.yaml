@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: ciga2013_suheyl_nevbahar
+title: Mesʿūd b. Aḥmed (Hoca Mesʿûd), Süheyl ü Nev-bahār (Kenzü'l-Bedāyiʿ), ed. Özkan Ciğa (MA thesis, Dicle 2013; after Cem Dilçin 1991)
+applies_to: {corpus: base, work_ids: [oa_theses:suheyl_nevbahar]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:hoca-mesud-suheyl-u-nevbahar
+  title: Mesʿūd b. Aḥmed (Hoca Mesʿûd), Süheyl ü Nev-bahār (Kenzü'l-Bedāyiʿ)
+  author: Hoca Mesʿûd (Mesʿūd b. Aḥmed) and İzzeddîn Ahmed
+  composed:
+    from: 1350
+    to: 1351
+    as_written: "751 AH / 1350–51 CE (dating couplet 370: 'Bunı düzmek ol yılda tedbįr idi / Ki yıl yidi yüz elli vü bir idi'; closing couplet 5701 reads 'Yidi yüz [ü] elli [vü] seksenle yıl' with editorial additions)"
+    basis: text_internal
+    stated_in: {record_id: "oa_theses:suheyl_nevbahar:370", quote: "Ki yıl yidi yüz elli vü bir idi"}
+witness:
+  id: DE-Berlin-SBB/Ms-or-fol-3060
+  holder: Berlin, Staatsbibliothek zu Berlin (Preußischer Kulturbesitz)
+  shelfmark: "Ms. or. fol. 3060 (Mordtmann MS, 189 ff.)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "composite text after Dilçin (1991) combining the Berlin/Mordtmann MS (thesis p. 3 notes 'Nüshanın sonunda istinsah tarihi verilmiş' without printing the year) and the undated Dehri Dilçin MS (final leaf lost; thesis p. 4); witness copy date not established in this thesis"
+    basis: unknown
+edition:
+  id: ed:ciga-2013-suheyl-nevbahar
+  kind: critical
+  title: "Süheyl ü Nev-Bahâr (Metin-Aktarma, Art Zamanlı Anlam Değişmeleri, Dizin) (MA thesis, Dicle Üniversitesi Eğitim Bilimleri Enstitüsü, Diyarbakır 2013; YÖK Tez No 357651; transcription after Cem Dilçin, Süheyl ü Nev-bahâr, Ankara 1991)"
+  editors: [Özkan Ciğa]
+  year: 2013
+  of_witness: [DE-Berlin-SBB/Ms-or-fol-3060, TR-Private/Dehri-Dilcin]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+default_role: transcription
+notes: >-
+  Ciğa's MA thesis (2013) reproduces the critical verse text established by Cem Dilçin (1991) from the two verse
+  witnesses: Berlin Staatsbibliothek Ms. or. fol. 3060 (Mordtmann MS, facsimile 1925) and the undated Dehri Dilçin MS
+  (colophon leaf missing). Couplet 370 states the year the translation was begun as 751 AH (1350–51 CE); closing couplet
+  5701 carries bracketed editorial restorations ('Yidi yüz [ü] elli [vü] seksenle yıl'); Hoca Mesʿûd's Ferheng-nâme-i Saʿdî
+  dates to 755/1354. Because the thesis neither prints the Berlin MS colophon year nor
+  separates Berlin vs undated Dehri Dilçin readings per line, witness.copied is left undated so composition-dated claims
+  carry the 'later_copy' caveat until verified against Mordtmann 1925 / Dilçin 1991.

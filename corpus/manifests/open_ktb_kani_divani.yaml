@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: open_ktb_kani_divani
+title: 'Tokatlı Kânî (1712–1792), Dîvân (KTB eKitap critical edition)'
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:ktb_kani_divani
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:kani_divani
+  title: Dîvân-ı Kânî
+  author: Tokatlı Kânî
+  composed:
+    from: 1740
+    to: 1792
+    as_written: c. 1740–1792 CE (d. 1792)
+    basis: editor_stated
+witness:
+  id: collated/ktb_kani_divani
+  holder: Collated critical manuscripts (KTB eKitap)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:ktb_kani_divani
+  kind: critical
+  title: Tokatlı Kânî Dîvânı (KTB eKitap)
+  year: 2018
+  of_witness:
+  - collated/ktb_kani_divani
+copy:
+  url: https://ekitap.ktb.gov.tr/
+  text:
+    kind: born_digital
+  rights:
+    licence: KTB eKitap open access; cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-25
+  role: front_matter
+- pages: 26-310
+  role: transcription
+default_role: transcription
+notes: Editor introduction and bibliography (pp. 1–25) are zoned front_matter.

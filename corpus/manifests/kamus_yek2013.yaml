@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: mutercim_asim_kamus_yek2013
+title: Mütercim Âsım, el-Okyânûsu'l-Basît fî Tercemeti'l-Kâmûsi'l-Muhît (1815–17), ed. M. Koç & E. Tanrıverdi (YEK 2013)
+applies_to:
+  corpus: base
+  work_ids:
+  - nis_cited:kamus_yek2013
+bucket: dictionaries
+language: Arabic / Ottoman Turkish
+script: Latin
+work:
+  id: work:kamus-tercumesi-asim
+  title: el-Okyânûsu'l-Basît fî Tercemeti'l-Kâmûsi'l-Muhît
+  author: Mütercim Ahmed Âsım Efendi
+  composed:
+    from: 1805
+    to: 1810
+    as_written: translated 1805–1810; first printed 1230–1233 AH / 1815–1817 CE
+    basis: editor_stated
+    stated_in:
+      url: https://portal.yek.gov.tr/
+      note: YEK 2013 edition intro
+witness:
+  id: print/kamus-asim-1815-1817
+  holder: First İstanbul print 1230–1233 AH / 1815–1817 CE (base of YEK 2013)
+  kind: print
+  recension: original
+  copied:
+    from: 1815
+    to: 1817
+    as_written: first edition printed İstanbul 1230–1233 AH / 1815–1817 CE
+    basis: editor_stated
+    stated_in:
+      url: https://portal.yek.gov.tr/
+      note: YEK 2013 edition
+edition:
+  id: ed:yek-2013-kamus
+  kind: critical
+  title: Kâmûsu'l-Muhît Tercümesi, 6 cilt (TYEKB, İstanbul 2013)
+  editors:
+  - Mustafa Koç
+  - Eyyüp Tanrıverdi
+  year: 2013
+  of_witness:
+  - print/kamus-asim-1815-1817
+copy:
+  url: https://portal.yek.gov.tr/
+  text:
+    kind: born_digital
+  rights:
+    licence: TYEKB open digital edition; cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription

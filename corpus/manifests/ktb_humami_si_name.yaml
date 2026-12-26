@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_humami_si_name
+title: Hümâmî-Sî-Nâme (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:humami_si_name
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-humami_si_name
+  title: Hümâmî-Sî-Nâme
+  composed:
+    as_written: 839 AH / 1435–36 CE (İznikli Hümâmî, Sî-nâme; Süleymaniye MS)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-194286/humami-si-name.html
+      note: KTB e-kitap (https://ekitap.ktb.gov.tr/TR-194286/humami-si-name.html)
+    from: 1435
+    to: 1436
+witness:
+  id: collated/humami_si_name-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-humami_si_name
+  kind: critical
+  title: Hümâmî-Sî-Nâme (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/humami_si_name-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-194286/humami-si-name.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (KTB e-kitap (https://ekitap.ktb.gov.tr/TR-194286/humami-si-name.html)).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy).'
+zones:
+- match: :(after )?[1-5](\.|:|$)
+  role: editor_prose

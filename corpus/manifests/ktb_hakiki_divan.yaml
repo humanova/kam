@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_hakiki_divan
+title: Hakîkî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:hakiki_divan
+bucket: Ottoman
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-hakiki_divan
+  title: Hakîkî Dîvânı
+  composed:
+    as_written: 15th-c. Old Anatolian Turkish (Hakîkî Yûsuf; century-dated)
+    basis: editor_estimate
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-194363/hakiki-divani.html
+      note: KTB e-kitap (https://ekitap.ktb.gov.tr/TR-194363/hakiki-divani.html)
+    from: 1401
+    to: 1500
+witness:
+  id: collated/hakiki_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-hakiki_divan
+  kind: critical
+  title: Hakîkî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/hakiki_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-194363/hakiki-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (KTB e-kitap (https://ekitap.ktb.gov.tr/TR-194363/hakiki-divani.html)).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy).'
+zones:
+- match: :(after )?[12](\.|:|$)
+  role: editor_prose

@@ -1,0 +1,51 @@
+schema: kam-source/1
+id: ktb_mesihi_divan
+title: Mesîhî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:mesihi_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-mesihi_divan
+  title: Mesîhî Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Priştineli Mesîhî, b. c. 1470, d. 918/1512)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-272452/mesihi-divani.html
+      note: Mine Mengi, 'Mesîhî', TDV İslâm Ansiklopedisi vol. 29, pp. 312-313, https://islamansiklopedisi.org.tr/mesihi;
+        KTB e-kitap TR-272452
+    from: 1470
+    to: 1512
+witness:
+  id: collated/mesihi_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-mesihi_divan
+  kind: critical
+  title: Mesîhî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/mesihi_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-272452/mesihi-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+zones:
+- match: ':after 336\.2:heading|:336\.(?:[3-9]|[12][0-9])(?:[: ]|$)|:after 336\.(?:[3-9]|[12][0-9]):|:(?:after )?337[.:]'
+  role: translation
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Mine Mengi, ''Mesîhî'', TDV İslâm Ansiklopedisi vol.
+  29, pp. 312-313, https://islamansiklopedisi.org.tr/mesihi; KTB e-kitap TR-272452). Because KTB e-kitap collates multiple
+  manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims
+  require caveat: later_copy). Replaces death-only bound (..1512) with approximate TDV lifespan (c. 1470-1512); birth year
+  is approximate.'

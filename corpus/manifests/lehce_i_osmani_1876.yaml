@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: ahmed_vefik_pasa1876_lehce
+title: 'Lehce-i ʿOsmânî (İstanbul: Tabʿhâne-i Âmire, 1293/1876, 2 vols.)'
+applies_to:
+  corpus: base
+  work_ids:
+  - pd_turkic:lehceiosmani01ahmauoft
+  - pd_turkic:lehceiosmani02ahmauoft
+bucket: dictionaries
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: work:ahmed_vefik_pasa1876_lehce
+  title: 'Lehce-i ʿOsmânî (İstanbul: Tabʿhâne-i Âmire, 1293/1876, 2 vols.)'
+  author: Ahmed Vefik Paşa
+  composed:
+    from: 1876
+    to: 1876
+    as_written: '1876'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/lehceiosmani01ahmauoft
+      note: 'Lehce-i ʿOsmânî (İstanbul: Tabʿhâne-i Âmire, 1293/1876, 2 vols.)'
+witness:
+  id: print/ahmed_vefik_pasa1876_lehce
+  holder: published 1876–1876
+  kind: print
+  recension: original
+  copied:
+    from: 1876
+    to: 1876
+    as_written: published 1876
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/lehceiosmani01ahmauoft
+      note: 'Lehce-i ʿOsmânî (İstanbul: Tabʿhâne-i Âmire, 1293/1876, 2 vols.)'
+edition:
+  id: ed:ahmed_vefik_pasa1876_lehce
+  kind: dictionary
+  title: 'Lehce-i ʿOsmânî (İstanbul: Tabʿhâne-i Âmire, 1293/1876, 2 vols.)'
+  year: 1876
+  of_witness:
+  - print/ahmed_vefik_pasa1876_lehce
+copy:
+  url: https://archive.org/details/lehceiosmani01ahmauoft
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: First major Turkic-first monolingual Ottoman dictionary (1876); re-OCR'd with Azra.

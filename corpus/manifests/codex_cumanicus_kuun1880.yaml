@@ -1,0 +1,65 @@
+schema: kam-source/1
+id: kuun1880_codex_cumanicus
+title: Codex Cumanicus (Venice, Biblioteca Marciana, Cod. Lat. Z. 549), ed. Géza Kuun, Budapest 1880
+applies_to: {corpus: base, work_ids: [archiveorg:codexcumanicusbi00kuunuoft]}
+bucket: Khwarezm/Kipchak
+language: Cuman (Kipchak Turkic), with Latin, Persian and German
+script: Latin
+work:
+  id: work:codex-cumanicus
+  title: Codex Cumanicus (a composite codex; compiled texts, no separate composition date)
+witness:
+  # The 1303 date is written on fol. 1r and belongs to Part I ('Italian part') only; Part II is overridden in its zones.
+  id: IT-Marciana/Lat-Z-549:partI
+  holder: Venice, Biblioteca Nazionale Marciana
+  shelfmark: "Cod. Marc. Lat. DXLIX (= Lat. Z. 549), Part I ('Italian part', fol. 1–55)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1303
+    to: 1303
+    as_written: "MCCCIII die XI Iulii (11 July 1303), written at the head of fol. 1r (Kuun p. 1)"
+    basis: colophon
+    day: "1303-07-11"
+    stated_in: {record_id: "archiveorg:codexcumanicusbi00kuunuoft:codexcumanicusbi00kuunuoft.pdf:p149", quote: "MCCCIII  die  XI  luly"}
+edition:
+  id: ed:kuun-1880
+  kind: transcription
+  title: "Codex Cumanicus Bibliothecae ad templum divi Marci Venetiarum primum ex integro edidit … comes Géza Kuun (Budapest: Academia Scientiarum Hungarica)"
+  editors: [Géza Kuun]
+  year: 1880
+  of_witness: [IT-Marciana/Lat-Z-549:partI, IT-Marciana/Lat-Z-549:partII]
+copy:
+  url: https://archive.org/details/codexcumanicusbi00kuunuoft
+  text: {kind: third_party_ocr}
+  rights: {licence: "rights not stated on the item; published 1880 (Kuun d. 1905), so public domain by age; redistribution left to the owner", redistribute: false, max_quote_chars: 1000}
+zones:
+  # PDF page ranges from corpus/curation/codex_cumanicus_parts.csv
+  - pages: "1-148"            # title, praefatio, Kuun's prolegomena (pp. I–CXXXIV), half-title
+    role: editor_prose
+  - pages: "149-279"          # Part I, Kuun pp. 1–131: Latin–Persian–Cuman conjugations and vocabulary
+    role: transcription
+  - pages: "280-296,306-383"  # Part II ('German part'), Kuun pp. 132–148 and 158–235: glosses, riddles, religious texts, grammar
+    role: transcription
+    witness:
+      id: IT-Marciana/Lat-Z-549:partII
+      shelfmark: "Cod. Marc. Lat. DXLIX, Part II ('German part', fol. 56–82)"
+      copied:
+        from: 1251
+        to: 1350
+        as_written: "undated; the codex is placed 'tahminen XIII. yüzyılın sonları, XIV. yüzyılın ilk yarısında' (Guliyev 2019, p. 269)"
+        basis: editor_estimate
+        stated_in: {url: "https://dergipark.org.tr/en/download/article-file/801584", quote: "tahminen XIII. yüzyılın sonları, XIV. yüzyılın ilk yarısında"}
+  - pages: "297-305,384-392"  # Kuun's commentary on the riddles; Excursus I–II
+    role: editor_prose
+  - pages: "393-551"          # Kuun's glossaries and indices (cite codex pages), corrigenda
+    role: index
+notes: >-
+  The 1303 date covers Part I only (the curation file's rule: Kuun pp. 1–131 = codex pp. 1–110). Whether the date on
+  fol. 1r is the date of this copy or was carried over from its exemplar is disputed in the literature (general
+  knowledge, not found in the corpus); it is kept as the copy date here, with basis colophon because it is written in
+  the manuscript. Part II's range 1251–1350 is the curation file's reading of Guliyev 2019 ('late 13th – first half of
+  14th c.'); the quote is the curation file's, the article is not in the corpus. Grønbech's Turkish translator puts it
+  as 'Yalnızca 11.7.1303 tarihini taşımaktadır' (gronbech_cc:kuman_lehcesi_1992:p6). Kuun's footnotes on the text
+  pages are his. The Grønbech dictionaries (gronbech_cc) cite both parts by codex page; they are not covered here
+  because a manifest cannot split their entries by part (their records carry extra.codex_parts).

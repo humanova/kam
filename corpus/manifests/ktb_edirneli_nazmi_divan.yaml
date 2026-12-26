@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: ktb_edirneli_nazmi_divan
+title: Edirneli Nazmî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:edirneli_nazmi_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-edirneli_nazmi_divan
+  title: Edirneli Nazmî Dîvânı
+  composed:
+    as_written: 16th c. (Edirneli Nazmî, d. after 967/1559; divan contains chronograms down to 962/1555, e.g. Rüstem Paşa's
+      second grand vizierate, record 7375.6)
+    basis: editor_estimate
+    stated_in:
+      record_id: ktb_ekitap:edirneli_nazmi_divan:7375.6:tr206284
+      quote: Bu Nazmî hasb-i hâl üzre didi ol devlete târîh Yine câh
+    from: 1501
+    to: 1600
+witness:
+  id: collated/edirneli_nazmi_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-edirneli_nazmi_divan
+  kind: critical
+  title: Edirneli Nazmî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/edirneli_nazmi_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-206284/edirneli-nazmi-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (M. Fatih Köksal, ''Nazmî, Edirneli'', TDV İslâm Ansiklopedisi
+  vol. 32, pp. 459-460, https://islamansiklopedisi.org.tr/nazmi-edirneli; record ktb_ekitap:edirneli_nazmi_divan:7375.6:tr206284).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy). Birth and exact death years are unknown (died after
+  967/1559 per TDV, after 1553 per Atsız); century range 1501-1600 covers his career conservatively without inventing birth/death
+  bounds.'

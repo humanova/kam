@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: gronbech1942_komanisches_wb
+title: 'Komanisches Wörterbuch: Türkischer Wortindex zu Codex Cumanicus (Copenhagen: Munksgaard, 1942)'
+applies_to:
+  corpus: base
+  work_ids:
+  - gronbech_cc:komanisches_wb_1942
+bucket: Khwarezm/Kipchak
+language: Cuman / German
+script: Latin
+work:
+  id: work:gronbech1942_komanisches_wb
+  title: 'Komanisches Wörterbuch: Türkischer Wortindex zu Codex Cumanicus (Copenhagen: Munksgaard, 1942)'
+  author: Kaare Grønbech
+  composed:
+    from: 1942
+    to: 1942
+    as_written: '1942'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/komanisches-worterbuch
+      note: 'Komanisches Wörterbuch: Türkischer Wortindex zu Codex Cumanicus (Copenhagen: Munksgaard, 1942)'
+witness:
+  id: print/gronbech1942_komanisches_wb
+  holder: published 1942–1942
+  kind: print
+  recension: original
+  copied:
+    from: 1942
+    to: 1942
+    as_written: published 1942
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/komanisches-worterbuch
+      note: 'Komanisches Wörterbuch: Türkischer Wortindex zu Codex Cumanicus (Copenhagen: Munksgaard, 1942)'
+edition:
+  id: ed:gronbech1942_komanisches_wb
+  kind: dictionary
+  title: 'Komanisches Wörterbuch: Türkischer Wortindex zu Codex Cumanicus (Copenhagen: Munksgaard, 1942)'
+  year: 1942
+  of_witness:
+  - print/gronbech1942_komanisches_wb
+copy:
+  url: https://archive.org/details/komanisches-worterbuch
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: glossary
+notes: Standard word index to Codex Cumanicus (1303/c. 1330); role=glossary (verify primary manuscript entries against archiveorg:codexcumanicusbi00kuunuoft).

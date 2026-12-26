@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_asik_celebi_divan
+title: Âsık Çelebi Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:asik_celebi_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-asik_celebi_divan
+  title: Âsık Çelebi Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Âşık Çelebi / Pîr Mehmed, b. 926/1520, d. Şaʿbān 979/January 1572)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-195827/asik-celebi-divani.html
+      note: Günay Kut, 'Âşık Çelebi', TDV İslâm Ansiklopedisi vol. 3, pp. 549-550, https://islamansiklopedisi.org.tr/asik-celebi;
+        KTB e-kitap TR-195827
+    from: 1520
+    to: 1572
+witness:
+  id: collated/asik_celebi_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-asik_celebi_divan
+  kind: critical
+  title: Âsık Çelebi Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/asik_celebi_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-195827/asik-celebi-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Günay Kut, ''Âşık Çelebi'', TDV İslâm Ansiklopedisi
+  vol. 3, pp. 549-550, https://islamansiklopedisi.org.tr/asik-celebi; KTB e-kitap TR-195827). Because KTB e-kitap collates
+  multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated
+  claims require caveat: later_copy). Replaces death-only bound (..1572) with full lifespan (1520-1572); divan contains
+  dated chronograms including Selim II''s accession (1566, record 153.18:tr195827).'

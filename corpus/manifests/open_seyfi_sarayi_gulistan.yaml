@@ -1,0 +1,59 @@
+schema: kam-source/1
+id: open_seyfi_sarayi_gulistan
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:seyfi_sarayi_gulistan
+bucket: Khwarezm/Kipchak
+language: Mamluk Kipchak
+script: Latin
+work:
+  id: seyfi_sarayi_gulistan
+  title: Kitâb Gülistân bi't-Türkî
+  author: Seyf-i Sarâyî
+  composed:
+    from: 1391
+    to: 1391
+    as_written: Şevvâl 793 AH (September 1391 CE)
+    basis: colophon
+witness:
+  id: leiden_or_1553
+  holder: Universiteitsbibliotheek Leiden
+  shelfmark: Cod. Or. 1553
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1391
+    to: 1391
+    as_written: autograph/contemporary copy AH 793 (1391 CE)
+    basis: colophon
+edition:
+  id: karamanlioglu_1978_gulistan
+  kind: critical
+  title: Seyf-i Sarâyî, Gülistân Tercümesi (Kitâb Gülistân bi't-Türkî)
+  editors:
+  - Ali Fehmi Karamanlıoğlu
+  year: 1978
+  of_witness:
+  - leiden_or_1553
+copy:
+  url: https://archive.org/details/GlistanTercmesiKitbGlistanBit-trk-Seyf-iSaryi
+  landing_url: https://archive.org/details/GlistanTercmesiKitbGlistanBit-trk-Seyf-iSaryi
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-26
+  role: editor_prose
+- pages: 27-203
+  role: transcription
+- pages: 204-220
+  role: apparatus
+- pages: 221-436
+  role: glossary
+default_role: transcription
+notes: Gold-standard copy_dated 1391 Mamluk Kipchak anchor (Leiden Cod. Or. 1553). Textual notes (pp. 204–220) and
+  glossary/index (pp. 221–436) are cleanly separated from primary transcription (pp. 27–203).

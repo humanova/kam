@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: otc_tarih_i_sami
+title: Tarih-i Sami (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:tarihi-sami_arpaeminizade-mustafa_1720.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_tarih_i_sami
+  title: Tarih-i Sami
+  composed:
+    as_written: 'covers 1143–1146 AH (1730–1733 CE); first printed 1198/1784 with Şâkir and Subhî (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tarihi-sami_arpaeminizade-mustafa_1720.txt
+      note: Fatma Sabiha Kutlar, 'Mustafa Sâmi Bey', TDV İslâm Ansiklopedisi vol. 31, pp. 354-356, https://islamansiklopedisi.org.tr/mustafa-sami-bey
+    from: 1730
+    to: 1734
+  author: Arpaeminizâde Mustafa Sâmî (d. 1146/1734)
+witness:
+  id: otc-witness/otc_tarih_i_sami
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_tarih_i_sami
+  kind: transcription
+  title: Tarih-i Sami (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_tarih_i_sami
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tarihi-sami_arpaeminizade-mustafa_1720.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1720 is wrong (chronicle covers 1730-33; text opens with Afghan/Iran affairs and the 1730 Üsküdar/Patrona events).
+  Range = events to author's death; first printed İstanbul 1198/1784 as Târîh-i Sâmî ve Şâkir ve Subhî.

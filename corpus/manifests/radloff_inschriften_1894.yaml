@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: radloff1894_altturk_inschriften
+title: Die alttürkischen Inschriften der Mongolei (St. Petersburg 1894–1899)
+applies_to:
+  corpus: base
+  work_ids:
+  - pd_turkic:bub_gb_sVVDAQAAMAAJ
+bucket: Old Turkic runic
+language: German / Old Turkic
+script: Latin
+work:
+  id: work:radloff1894_altturk_inschriften
+  title: Die alttürkischen Inschriften der Mongolei (St. Petersburg 1894–1899)
+  author: Wilhelm Radloff
+  composed:
+    from: 1894
+    to: 1899
+    as_written: 1894–1899
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_sVVDAQAAMAAJ
+      note: Die alttürkischen Inschriften der Mongolei (St. Petersburg 1894–1899)
+witness:
+  id: print/radloff1894_altturk_inschriften
+  holder: published 1894–1899
+  kind: print
+  recension: original
+  copied:
+    from: 1894
+    to: 1899
+    as_written: published 1894–1899
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_sVVDAQAAMAAJ
+      note: Die alttürkischen Inschriften der Mongolei (St. Petersburg 1894–1899)
+edition:
+  id: ed:radloff1894_altturk_inschriften
+  kind: study
+  title: Die alttürkischen Inschriften der Mongolei (St. Petersburg 1894–1899)
+  year: 1899
+  of_witness:
+  - print/radloff1894_altturk_inschriften
+copy:
+  url: https://archive.org/details/bub_gb_sVVDAQAAMAAJ
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: editor_prose
+notes: 19th-c. German philological edition & commentary — default_role=editor_prose (scholarship) so German OCR splits like
+  'Berat[ungen]' cannot surface as 8th-c. Old Turkic primary attestations! Cite primary runic lines from bitig/runiform
+  instead.

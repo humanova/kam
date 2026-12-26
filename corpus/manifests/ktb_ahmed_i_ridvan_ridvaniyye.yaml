@@ -1,0 +1,50 @@
+schema: kam-source/1
+id: ktb_ahmed_i_ridvan_ridvaniyye
+title: Ahmed-i Rıdvân - Rıdvâniyye (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:ahmed_i_ridvan_ridvaniyye
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-ahmed_i_ridvan_ridvaniyye
+  title: Ahmed-i Rıdvân - Rıdvâniyye
+  composed:
+    as_written: 914 AH / 1508–09 CE (Ahmed-i Rıdvân, Rıdvâniyye)
+    basis: text_internal
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-78416/ahmed-i-ridvan---ridvaniyye.html
+      note: KTB e-kitap (https://ekitap.ktb.gov.tr/TR-78416/ahmed-i-ridvan---ridvaniyye.html)
+    from: 1508
+    to: 1509
+witness:
+  id: collated/ahmed_i_ridvan_ridvaniyye-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-ahmed_i_ridvan_ridvaniyye
+  kind: critical
+  title: Ahmed-i Rıdvân - Rıdvâniyye (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/ahmed_i_ridvan_ridvaniyye-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78416/ahmed-i-ridvan---ridvaniyye.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (KTB e-kitap (https://ekitap.ktb.gov.tr/TR-78416/ahmed-i-ridvan---ridvaniyye.html)).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy).'
+zones:
+- match: ':after 1\.1723:|:1\.17(?:2[4-9]|[34][0-9]|5[0-5])(?:[: ]|$)'
+  role: editor_prose
+- match: ':1\.(?:175[6-9]|17[6-9][0-9]|1[89][0-9]{2}|[2-9][0-9]{3})(?:[: ]|$)|:2\.'
+  role: glossary

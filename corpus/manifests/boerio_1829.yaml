@@ -1,0 +1,56 @@
+schema: kam-source/1
+id: boerio1829_veneziano_ed1
+title: 'Dizionario del dialetto veneziano, 1st ed. (Venice: Andrea Santini, 1829)'
+applies_to:
+  corpus: base
+  work_ids:
+  - boerio:dizionariodeldi00bogoog
+  - reocr_ia:boerio_1829
+bucket: donor-language sources
+language: Venetian / Italian
+script: Latin
+work:
+  id: work:boerio1829_veneziano_ed1
+  title: 'Dizionario del dialetto veneziano, 1st ed. (Venice: Andrea Santini, 1829)'
+  author: Giuseppe Boerio
+  composed:
+    from: 1829
+    to: 1829
+    as_written: '1829'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dizionariodeldi00bogoog
+      note: 'Dizionario del dialetto veneziano, 1st ed. (Venice: Andrea Santini, 1829)'
+witness:
+  id: print/boerio1829_veneziano_ed1
+  holder: published 1829–1829
+  kind: print
+  recension: original
+  copied:
+    from: 1829
+    to: 1829
+    as_written: published 1829
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dizionariodeldi00bogoog
+      note: 'Dizionario del dialetto veneziano, 1st ed. (Venice: Andrea Santini, 1829)'
+edition:
+  id: ed:boerio1829_veneziano_ed1
+  kind: dictionary
+  title: 'Dizionario del dialetto veneziano, 1st ed. (Venice: Andrea Santini, 1829)'
+  year: 1829
+  of_witness:
+  - print/boerio1829_veneziano_ed1
+copy:
+  url: https://archive.org/details/dizionariodeldi00bogoog
+  text:
+    kind: own_ocr
+    ocr_status: degraded
+    ocr_note: Base Google/IA scan (boerio:dizionariodeldi00bogoog) has degraded 2-column OCR; prefer clean Tesseract companion reocr_ia:boerio_1829 (complete, 818 pp.) or inspect via kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: First edition (1829, 831 pp. — NOT 1856/1867; fixes edition-year confusion in legacy metadata). Re-OCR'd
+  with Tesseract ita.

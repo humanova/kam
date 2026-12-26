@@ -1,0 +1,39 @@
+schema: kam-source/1
+id: ktb_gelibolulu_ali_divan
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:gelibolulu_ali_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: gelibolulu_ali_divan
+  title: Gelibolulu Mustafa Âlî Dîvânı
+  author: Gelibolulu Mustafa Âlî (1541–1600)
+  composed:
+    from: 1560
+    to: 1600
+    as_written: composed c. 1560–1600 (poet d. 1600)
+    basis: editor_stated
+witness:
+  id: collated_gelibolulu_ali_mss
+  holder: Collated Ottoman MSS (KTB e-kitap critical edition)
+  kind: manuscript
+  recension: original
+edition:
+  id: ktb_gelibolulu_ali_divan_ed
+  kind: critical
+  title: Gelibolulu Mustafa Âlî Dîvânı (KTB e-kitap)
+  year: 2018
+  of_witness:
+  - collated_gelibolulu_ali_mss
+copy:
+  url: https://ekitap.ktb.gov.tr/
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription

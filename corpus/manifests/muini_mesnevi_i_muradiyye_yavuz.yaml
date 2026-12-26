@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: yavuz_muini_mesnevi_i_muradiyye_ekitap
+title: Mu'înî, Mesnevî-i Murâdiyye vol. I, text ed. Kemal Yavuz, KTB e-book (PDF 2008)
+applies_to: {corpus: base, work_ids: [ktb_ekitap:muini_mesnevi_i_muradiyye]}
+bucket: Ottoman
+language: Old Ottoman Turkish
+script: Latin
+work:
+  id: work:muini-mesnevi-i-muradiyye
+  title: Muʿînüddîn b. Muṣṭafâ (Mu'înî), Mesnevî-i Murâdiyye (Turkish verse translation and commentary of Mesnevî I)
+  author: Muʿînüddîn b. Muṣṭafâ
+  composed:
+    from: 1435
+    to: 1436
+    as_written: "839 AH, from the hatime of vol. II (introduction: 'Telif tarihi: İkinci cildin hatimesinden anlaşıldığına göre, 839/1435-1436'); preface: 'XV. yüzyılın ortalarına doğru 839 h./1436 m. yılında yazılmıştır'"
+    basis: editor_stated
+    stated_in: {page: "giriş.pdf (raw/ktb_ekitap/c8cebd9a0b_Eklenti__10702_girispdf.pdf__0), section D, Bursa copy description", quote: "İkinci cildin hatimesinden anlaşıldığına göre, 839/1435-1436"}
+witness:
+  id: unidentified/muini-yavuz-base-vol1
+  holder: "not named as the base: the introduction describes two copies of vol. I, Bursa İnebey (İlk Halk) Ulucami 1664 (vol. I, copied by Hasan b. Ahmed, finished early Zilhicce 841 = May/June 1438; waqf note 853/1449) and Cambridge University Library Mm.3.10 (vol. I only, dated 840, which Çelebioğlu judged on paper and hand to be after the conquest)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "not stated: the edition does not say which copy it transcribes. If Bursa: 841/1437-38 (colophon per the editor). If Cambridge: dated 840 but perhaps after 1453."
+    basis: unknown
+    stated_in: {page: "giriş.pdf (raw/ktb_ekitap/c8cebd9a0b_Eklenti__10702_girispdf.pdf__0), section D", quote: "İstinsah tarihi: 841/1437-1438."}
+edition:
+  id: ed:yavuz-muini-ekitap
+  kind: transcription
+  title: "Mu'înî'nin Mesnevî-i Murâdiyye'si, haz. Kemal Yavuz (T.C. Kültür ve Turizm Bakanlığı, Kültür Eserleri 416, ISBN 978-975-17-3349-8; e-book)"
+  editors: [Kemal Yavuz]
+  year: 2008
+  of_witness: [unidentified/muini-yavuz-base-vol1]
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78437/muini---mesnevi-i-muradiyye.html
+  text: {kind: born_digital}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+default_role: transcription
+notes: >-
+  Only metin.pdf is ingested; the introduction (giriş.pdf) is raw. The e-book prints vol. I only: the introduction says
+  'İki cilt olan eserin burada verdiğimiz I. cildinde', and the text ends 'Cild-i evvel hatm oldı' (record
+  ktb_ekitap:muini_mesnevi_i_muradiyye:3.6529). The locator prefixes 1., 2. and 3. are sections of vol. I (the
+  233-couplet introduction, the translation and commentary, the closing), not volumes. The composition date
+  comes from vol. II, which is not in the corpus. Both known copies of vol. I are 15th-century, and the introduction's
+  reasons for the edition include 'Devrinin istinsahı olması', which suggests Bursa (1437-38). But it never names the
+  base, so the copy stays undated here. If Yavuz's 1980s thesis or the book names Bursa 1664 as the base, set
+  copied to 1437-1438 (colophon) and every form here becomes copy-dated within two years of composition.

@@ -1,0 +1,62 @@
+schema: kam-source/1
+id: dankoff_kelly1982_dlt
+title: Maḥmūd al-Kāšġarī, Dīwān Luġāt at-Turk, ed. and tr. R. Dankoff with J. Kelly, Parts I–III (1982–85)
+applies_to: {corpus: base, work_ids: [dlt_dankoff_kelly:compendium]}
+bucket: Karakhanid
+language: Karakhanid (Middle) Turkic, cited in an Arabic dictionary; English translation by the editors
+script: Latin
+work:
+  id: work:diwan-lugat-at-turk
+  title: Maḥmūd al-Kāšġarī, Dīwān Luġāt at-Turk
+  author: Maḥmūd al-Kāšġarī
+  composed:
+    from: 1072
+    to: 1077
+    as_written: >-
+      begun 1 Jumādā I 464 (25 Jan 1072) and finished 10 Jumādā II 466 (colophon of the work), which the editor emends
+      to 469 = 9 Jan 1077
+    basis: text_internal
+    place: Baghdad
+    stated_in: {record_id: "dlt_dankoff_kelly:compendium:I:leaf0021", quote: "in  the  year  469  (9  January  1077)"}
+witness:
+  id: TR-Millet/AliEmiri-Arabi-4189
+  holder: İstanbul, Millet Genel Kütüphanesi
+  shelfmark: "Ali Emiri, Arabi 4189"
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1266
+    to: 1266
+    as_written: "664/1266, copied from the autograph (colophon); vocalisation and emendations partly by a later hand"
+    basis: colophon
+    stated_in: {record_id: "dlt_dankoff_kelly:compendium:I:leaf0015", quote: "the  present  text  was  copied  from  the  autograph  in  664/1266"}
+edition:
+  id: ed:dankoff-kelly-1982
+  kind: critical
+  title: "Compendium of the Turkic Dialects (Dīwān Luγāt at-Turk), Parts I–III (Sources of Oriental Languages and Literatures 7, Harvard University Printing Office)"
+  editors: [Robert Dankoff, James Kelly]
+  year: 1982
+  of_witness: [TR-Millet/AliEmiri-Arabi-4189]
+copy:
+  url: https://archive.org/details/CompendiumOfTheTurkicDialectsPart1-MahmudAl-Kashghari
+  text: {kind: third_party_ocr}
+  rights: {licence: "in copyright; unofficial archive.org upload; private research use only", redistribute: false, max_quote_chars: 200}
+zones:
+  - match: "compendium:I:leaf00(0\\d|1[0-4])$"            # title, copyright, contents, forewords, abbreviations
+    role: front_matter
+  - match: "compendium:I:leaf00(1[5-9]|[2-7]\\d|8[0-3])$"  # Editor's Introduction, printed pp. 1-69
+    role: editor_prose
+  - match: "compendium:II:leaf000[0-6]$"                   # Part II title pages, contents, corrigenda to Part I
+    role: front_matter
+  - match: "compendium:III:"                               # Part III: indices, grammar appendix, corrigenda
+    role: index
+default_role: transcription
+notes: >-
+  The text pages (Part I from leaf 84 = printed p. 70; Part II from leaf 7) are the editors' English translation with
+  every Turkic form given in transliteration and transcription from the manuscript; they are counted as text for the
+  Turkic forms only — the English, the editors' bracketed notes and footnotes are scholarship. The manuscript is a
+  unicum, so every Turkic form is attested by 664/1266 (the copy) and is composition-dated 1072–77 only with the caveat
+  'later copy' (194 years). Dankoff–Kelly (I, §6) separate the copyist's hand from a later hand's vocalisation and
+  marginal glosses; a vowel or a marginal gloss may be later than 1266. Parts appeared 1982 (I), 1984 (II), 1985 (III;
+  its copyright page reads 1984); the edition year is Part I's ('Copyright © 1982', leaf I:0002). The typescript was
+  finished in 1976 (Foreword).

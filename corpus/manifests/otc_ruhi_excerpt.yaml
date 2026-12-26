@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: otc_ruhi_excerpt
+title: Târîh-i Rûhî (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:tarihi-ruhi_ruhi-el-edirnevi_1512.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_ruhi_excerpt
+  title: Târîh-i Rûhî
+  composed:
+    as_written: 'written at Bayezid II''s request; narrative reaches 917/1511 (Selim''s revolt) (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tarihi-ruhi_ruhi-el-edirnevi_1512.txt
+      note: Yusuf Küçükdağ, 'Rûhî Çelebi', TDV İslâm Ansiklopedisi vol. 35, pp. 206-207, https://islamansiklopedisi.org.tr/ruhi-celebi
+    from: 1511
+    to: 1522
+  author: Rûhî Çelebi (Rûhî-i Edrenevî, d. 928/1522)
+witness:
+  id: otc-witness/otc_ruhi_excerpt
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_ruhi_excerpt
+  kind: transcription
+  title: Târîh-i Rûhî (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_ruhi_excerpt
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tarihi-ruhi_ruhi-el-edirnevi_1512.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: 'OTC 1512 ~ end of narrative/Bayezid II''s reign; reasonable. Range = last event (1511) to author''s death (1522).
+  TDV notes the Edirne manuscript is now considered anonymous and the Oxford attribution doubtful. Edition: Yaşar Yücel
+  & Halil Erdoğan Cengiz, TTK Belgeler XIV/18 (1992).'

@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: otc_tercuman_i_ahval_1860
+title: Tercümân-ı Ahvâl (newspaper, İstanbul), issues of 1277 AH (Oct 1860 – c. Jul 1861), OTC transliteration
+applies_to:
+  corpus: base
+  work_ids: [otc:tercumaniahval_agah-efendi_UNK.txt, otc:tercumani-ahval-mukaddimesi_sinasi_1860.txt]
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:tercuman-i-ahval-1277
+  title: Tercümân-ı Ahvâl, first year (from no. 1, with Şinâsi's Mukaddime)
+  author: "newspaper; publisher Çapanzâde Âgâh Efendi, Mukaddime by İbrâhim Şinâsi"
+  composed:
+    from: 1860
+    to: 1861
+    as_written: "issues of 1277 AH: no. 1 on 6 Rebîülâhir 1277 (22 Oct 1860); the file ends with chronograms on Abdülaziz's accession dated (1277), June 1861"
+    basis: text_internal
+    place: İstanbul
+    stated_in: {record_id: "otc:tercumaniahval_agah-efendi_UNK.txt:1145", quote: "Hân-ı Abdül'aziz (1277)"}
+witness:
+  id: print/tercuman-i-ahval-1277-issues
+  holder: "not named by OTC (the printed issues the transliteration was made from)"
+  kind: print
+  recension: original
+  copied:
+    from: 1860
+    to: 1861
+    as_written: "printed as issued, weekly from 22 Oct 1860 through 1277 AH (to c. Jul 1861); the paper names itself in no. 1 ('Tercüman-ı ahval ünvanı ile tesmiye')"
+    basis: text_internal
+    place: İstanbul
+    stated_in: {record_id: "otc:tercumaniahval_agah-efendi_UNK.txt:915", quote: "altı aylık olarak abone olmuş olanların geçen Ramazan'ın"}
+edition:
+  id: ed:tercuman-i-ahval-1860
+  kind: newspaper
+  title: "Tercümân-ı Ahvâl (İstanbul 1860–1866); the corpus holds the issues of 1277 AH"
+  year: 1860
+  of_witness: [print/tercuman-i-ahval-1277-issues]
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tercumaniahval_agah-efendi_UNK.txt
+  text: {kind: typed}
+  rights: {licence: "CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN)", redistribute: false, max_quote_chars: 500}
+default_role: transcription
+notes: >-
+  A newspaper: written, printed and published at once, so composed = copied = published (1860–61; the edition year is
+  the first issue's). The first-issue date 6 Rebîülâhir 1277 / 22 Oct 1860 is from TDV İslâm Ansiklopedisi
+  ('Tercümân-ı Ahvâl', H. Çakır) via corpus/curation/otc_dates.csv, not from the corpus text. Record 915 says the
+  six-month subscriptions taken at the start ran out at the end of Ramazan [1277] (April 1861). Our copy is OTC's
+  modern Latin transliteration, not the Arabic-script print: spellings are the transliterator's, and day numbers and
+  issue numbers are often missing ('( Rebiülevvel Tarihli)', record 53), so single lines cannot be dated more closely
+  than the year. The Mukaddime file (otc:tercumani-ahval-mukaddimesi_sinasi_1860.txt) is the first issue's leader and
+  is repeated at the start of the issues file. The curation's 'OTC file line 1155' for the chronogram is record :1145.

@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_seyfulmuluk_ile_bediulcemal
+title: Seyfü’l-Mülûk ile Bedi‘ü’l-Cemâl Hikâyesi (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:seyfulmuluk_ile_bediulcemal
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-seyfulmuluk_ile_bediulcemal
+  title: Seyfü’l-Mülûk ile Bedi‘ü’l-Cemâl Hikâyesi
+  composed:
+    as_written: 15th-c. Old Anatolian Turkish prose/verse romance
+    basis: editor_estimate
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-272166/seyful-muluk-ile-bediul-cemal-hikayesi.html
+      note: KTB e-kitap (https://ekitap.ktb.gov.tr/TR-272166/seyful-muluk-ile-bediul-cemal-hikayesi.html)
+    from: 1401
+    to: 1500
+witness:
+  id: collated/seyfulmuluk_ile_bediulcemal-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-seyfulmuluk_ile_bediulcemal
+  kind: critical
+  title: Seyfü’l-Mülûk ile Bedi‘ü’l-Cemâl Hikâyesi (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/seyfulmuluk_ile_bediulcemal-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-272166/seyful-muluk-ile-bediul-cemal-hikayesi.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+zones:
+- match: ':(?:after )?4[.:]'
+  role: translation
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (KTB e-kitap (https://ekitap.ktb.gov.tr/TR-272166/seyful-muluk-ile-bediul-cemal-hikayesi.html)).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy).'

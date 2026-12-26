@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: open_tbmm_tercuman_1861
+applies_to:
+  corpus: base
+  work_ids:
+  - open_press:tbmm_tercuman_i_ahval_1861
+bucket: Ottoman
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: tercuman_i_ahval
+  title: Tercümân-ı Ahvâl
+  author: Âgâh Efendi & İbrâhim Şinâsî
+  composed:
+    from: 1861
+    to: 1862
+    as_written: 1278 AH (1861–1862 CE)
+    basis: colophon
+witness:
+  id: tbmm_tercuman_1861_issues
+  holder: TBMM Kütüphanesi Açık Erişim (TTK collection)
+  shelfmark: DSpace item 099665b0-08ef-4540-8d52-21e7b171e30a
+  kind: print
+  recension: original
+  copied:
+    from: 1861
+    to: 1862
+    as_written: 1278 AH (1861–1862 CE)
+    basis: colophon
+edition:
+  id: tbmm_tercuman_1861_ed
+  kind: newspaper
+  title: Tercümân-ı Ahvâl (1278 H. issues)
+  year: 1861
+  of_witness:
+  - tbmm_tercuman_1861_issues
+copy:
+  url: https://acikerisim.tbmm.gov.tr/items/099665b0-08ef-4540-8d52-21e7b171e30a
+  landing_url: https://acikerisim.tbmm.gov.tr/items/099665b0-08ef-4540-8d52-21e7b171e30a
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain (1861–1862 Ottoman print); TBMM Open Access
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: First private Ottoman Turkish newspaper (founded 1860); Chandra OCR 2 transcription from TBMM Açık Erişim
+  open PDFs.

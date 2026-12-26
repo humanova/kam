@@ -1,0 +1,63 @@
+schema: kam-source/1
+id: open_asikpasazade_yavuz2003
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:asikpasazade_yavuz2003
+bucket: Old Anatolian
+language: Ottoman Turkish
+script: Latin
+work:
+  id: asikpasazade_tevarih
+  title: Tevârîh-i Âl-i Osmân (Menâkıb u Tevârîh-i Âl-i Osmân)
+  author: Derviş Ahmed Âşıkî (Âşıkpaşazâde)
+  composed:
+    from: 1484
+    to: 1502
+    as_written: c. 1484–1502 (with continuations to 908/1502)
+    basis: editor_stated
+witness:
+  id: asikpasazade_vatican_istanbul_mss
+  holder: Composite critical edition (Vatican / Istanbul / Dresden MSS)
+  shelfmark: Critical composite (see Yavuz & Saraç 2003, pp. 42–48)
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1500
+    to: 1600
+    as_written: 16th-century manuscript witnesses
+    basis: editor_estimate
+edition:
+  id: yavuz_sarac_2003
+  kind: critical
+  title: Osmanoğulları'nın Tarihi (Günümüz Dilinde + Çevriyazı)
+  editors:
+  - Kemal Yavuz
+  - M. A. Yekta Saraç
+  year: 2003
+  of_witness:
+  - asikpasazade_vatican_istanbul_mss
+copy:
+  url: https://archive.org/details/ASIKPASAZADEOSMANOGULLARININTARIHI
+  landing_url: https://archive.org/details/ASIKPASAZADEOSMANOGULLARININTARIHI
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-49
+  role: editor_prose
+- pages: 50-317
+  role: translation
+- pages: 318-587
+  role: transcription
+- pages: 588-593
+  role: glossary
+- pages: 594-616
+  role: index
+default_role: transcription
+notes: Part 1 (pp. 50–317) is a modern Turkish rendering ('Günümüz Dilinde', zoned as translation); Part 2 (pp.
+  318–587) is the critical Latin transcription ('Çevriyazı'). Only Part 2 may be cited as primary Early Ottoman
+  evidence.

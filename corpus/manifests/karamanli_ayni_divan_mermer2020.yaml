@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: mermer2020_karamanli_ayni_divan
+title: Karamanlı Aynî Dîvânı, ed. Ahmet Mermer (KTB e-book, Ankara 2020)
+applies_to: {corpus: base, work_ids: [ktb_ekitap:karamanli_ayni_divan]}
+bucket: Ottoman
+language: Old Ottoman Turkish
+script: Latin
+work:
+  id: work:karamanli-ayni-divan
+  title: Karamanlı Aynî Dîvânı
+  author: Karamanlı Aynî
+  composed:
+    from: 1439
+    to: 1494
+    as_written: "poet active 843/1439 (earliest dated muammâs) to death 897/1491–900/1494 (per editor's introduction)"
+    basis: editor_stated
+    stated_in: {url: "https://ekitap.ktb.gov.tr/TR-275960/karamanli-ayni-divani.html", quote: "muammâların yazılış tarihi 843/1439; Aynî'nin 897/1491–900/1494 yıllarında Karaman'da vefat etmiş olduğu söylenebilir"}
+witness:
+  id: TR-KaramanliAyni-Collated
+  holder: Various (collated edition; base copy date not separated in ingested records)
+  shelfmark: "multiple undated/unseparated copies in e-book"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "copy date not established per verse in e-book"
+    basis: unknown
+edition:
+  id: ed:mermer-2020-ayni
+  kind: critical
+  title: "Karamanlı Aynî Dîvânı, haz. Ahmet Mermer (T.C. Kültür ve Turizm Bakanlığı, Ankara 2020, Yayın No 637)"
+  editors: [Ahmet Mermer]
+  year: 2020
+  of_witness: [TR-KaramanliAyni-Collated]
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-275960/karamanli-ayni-divani.html
+  text: {kind: born_digital}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı e-book; free download; research & short quotation cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":heading"
+    role: apparatus
+default_role: transcription
+notes: >-
+  Conservative upper composition bound is the poet's death (≤1494). All forms carry the 'later_copy' caveat until a
+  dated witness is confirmed for the cited couplet. Critical orthography note: the e-book transcription never marks
+  Arabic ḥ vs. ḫ (0 of 6,661 records contain ḥ/ḫ), so pairs like taḫliye ('vacate') vs. taḥliye ('adorn') must be
+  disambiguated by context and rhyme alone. Heading records contain meter formulas (arûz patterns) and poem titles.

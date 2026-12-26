@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: demiryurek2012_atabet_concordance
+title: Hatice Demiryürek, Atabetü'l-Hakâyık Grammatical Concordance (Pamukkale MA thesis 2012, after Arat)
+applies_to:
+  corpus: base
+  work_ids:
+  - oa_theses:atabet_concordance
+bucket: Karakhanid
+language: Karakhanid (Middle) Turkic
+script: Latin
+work:
+  id: work:atabetul-hakayik
+  title: Edib Aḥmed Yüknekī, ʿAtabetü'l-Ḥaḳāyıḳ
+  composed:
+    from: 1200
+    to: 1250
+    as_written: first half of 13th c. (after Arat 1951)
+    basis: editor_estimate
+    stated_in:
+      url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+      note: YÖK Tez 320285
+witness:
+  id: TR-Suleymaniye/Ayasofya-4012
+  holder: İstanbul, Süleymaniye Library (via Arat 1951)
+  shelfmark: Ayasofya 4012 (copied 848/1444)
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1444
+    to: 1444
+    as_written: Cemâziyelâhir 848 / 1444 CE (Arat copy A)
+    basis: colophon
+    stated_in:
+      record_id: ia_cleared:arat_atabet:p0026
+      quote: Cemâziyelâhır  848  hicri  senesinde  yazdım
+edition:
+  id: ed:demiryurek-2012-atabet
+  kind: study
+  title: Atabetü'l-Hakâyık Söz Dizimi / Dizin (YÖK Tez 320285, 2012)
+  editors:
+  - Hatice Demiryürek
+  year: 2012
+  of_witness:
+  - TR-Suleymaniye/Ayasofya-4012
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text:
+    kind: born_digital
+  rights:
+    licence: YÖK open-access thesis
+    redistribute: false
+    max_quote_chars: 300
+default_role: index
+notes: Secondary concordance derived from Arat (1951); default_role is index (verify verse lines against ia_cleared:arat_atabet).

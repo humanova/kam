@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: akgunduz1990_v1_bakir_yasagi
+title: Mehmed II's copper-coinage decree, in Akgündüz's edition (mangır finding)
+applies_to: {corpus: base, work_ids: [ia_cleared:akgunduz_1]}
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:bakir-yasagi-mehmed2
+  title: "Bakır yasağınuñ hükmi sûretidür (copper-coinage decree for Rumeli)"
+  composed:
+    from: 1451
+    to: 1481
+    as_written: "attributed to Mehmed II; the editor's heading '(1477/1478)' is his estimate"
+    basis: attribution
+    stated_in: {record_id: "ia_cleared:akgunduz_1:p0419", quote: "verilen bilgiler tahmini ve Fatih devri"}
+witness:
+  id: FR-BnF/Turc-39
+  holder: Paris, Bibliothèque nationale de France
+  shelfmark: "Turc 39, ff. 22r–23r"
+  kind: manuscript
+  recension: original
+  catalogue_url: https://gallica.bnf.fr/ark:/12148/btv1b10083824t
+  copied:
+    from: 1500
+    to: 1600
+    as_written: "undated; 16th c. by its hand. The date on f. 22r ('sene semân ve semânmiʾe', 880/1475) ends the preceding decree"
+    basis: hand
+    stated_in: {url: "https://gallica.bnf.fr/ark:/12148/btv1b10083824t/f51", note: "read on the Gallica images by claude-opus-5-5, 2026-12-01; no human check"}
+edition:
+  id: ed:akgunduz-1990-v1
+  kind: transcription
+  title: "Osmanlı Kanunnâmeleri ve Hukukî Tahlilleri, 1. Kitap: Osmanlı Hukukuna Giriş ve Fatih Devri Kanunnâmeleri"
+  editors: [Ahmed Akgündüz]
+  year: 1990
+  of_witness: [FR-BnF/Turc-39]
+copy:
+  url: https://archive.org/details/ahmet-akgunduz-osmanli-kanunnameleri-01-osmanli-hukukuna-giris-ve-fatih-devri
+  text: {kind: third_party_ocr}
+  rights: {licence: "in copyright; cleared for private research (corpus/curation/RIGHTS.md)", redistribute: false, max_quote_chars: 300}
+zones:
+  - pages: "1-333"
+    role: editor_prose   # "Osmanlı Hukukuna Giriş" & Fatih intro commentary (primary kanunnâmes start at p. 334)
+  - pages: "419-420"
+    role: transcription
+  - match: "^ia_cleared:akgunduz_1:k002$"   # the same decree as a section record
+    role: transcription
+  - pages: "651-664"
+    role: apparatus      # "BİBLİYOGRAFYA"
+  - pages: "665-712"
+    role: index          # "UMUMÎ İNDEKS" (general index), then the table of contents to p. 730
+  - pages: "713-730"
+    role: front_matter
+notes: Only the decree's pages are zoned; the volume holds many kanunnâmes of different dates and witnesses.

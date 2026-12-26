@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: gronbech1992_kuman_lehcesi
+title: 'Kuman Lehçesi Sözlüğü: Codex Cumanicus''un Türkçe Sözlük Dizini (Ankara: Kültür Bakanlığı, 1992)'
+applies_to:
+  corpus: base
+  work_ids:
+  - gronbech_cc:kuman_lehcesi_1992
+bucket: Khwarezm/Kipchak
+language: Cuman / Turkish
+script: Latin
+work:
+  id: work:gronbech1992_kuman_lehcesi
+  title: 'Kuman Lehçesi Sözlüğü: Codex Cumanicus''un Türkçe Sözlük Dizini (Ankara: Kültür Bakanlığı, 1992)'
+  author: Kaare Grønbech (tr. Kemal Aytaç)
+  composed:
+    from: 1992
+    to: 1992
+    as_written: '1992'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/kuman-lehcesi-sozlugu
+      note: 'Kuman Lehçesi Sözlüğü: Codex Cumanicus''un Türkçe Sözlük Dizini (Ankara: Kültür Bakanlığı, 1992)'
+witness:
+  id: print/gronbech1992_kuman_lehcesi
+  holder: published 1992–1992
+  kind: print
+  recension: original
+  copied:
+    from: 1992
+    to: 1992
+    as_written: published 1992
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/kuman-lehcesi-sozlugu
+      note: 'Kuman Lehçesi Sözlüğü: Codex Cumanicus''un Türkçe Sözlük Dizini (Ankara: Kültür Bakanlığı, 1992)'
+edition:
+  id: ed:gronbech1992_kuman_lehcesi
+  kind: dictionary
+  title: 'Kuman Lehçesi Sözlüğü: Codex Cumanicus''un Türkçe Sözlük Dizini (Ankara: Kültür Bakanlığı, 1992)'
+  year: 1992
+  of_witness:
+  - print/gronbech1992_kuman_lehcesi
+copy:
+  url: https://archive.org/details/kuman-lehcesi-sozlugu
+  text:
+    kind: born_digital
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: glossary
+notes: Clean born-digital Turkish translation of Grønbech 1942; role=glossary.

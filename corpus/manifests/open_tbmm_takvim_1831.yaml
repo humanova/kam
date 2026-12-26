@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: open_tbmm_takvim_1831
+applies_to:
+  corpus: base
+  work_ids:
+  - open_press:tbmm_takvim_i_vekayi_1831
+bucket: Ottoman
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: takvim_i_vekayi
+  title: Takvîm-i Vekâyi (Official Ottoman Gazette)
+  composed:
+    from: 1831
+    to: 1832
+    as_written: 1246–1247 AH (1831–1832 CE)
+    basis: colophon
+witness:
+  id: tbmm_takvim_1831_issues
+  holder: TBMM Kütüphanesi Açık Erişim
+  shelfmark: DSpace item 3785e22a-4749-4152-8716-9c8889e1fc9b
+  kind: print
+  recension: original
+  copied:
+    from: 1831
+    to: 1832
+    as_written: 1831–1832 contemporary issues
+    basis: colophon
+edition:
+  id: tbmm_takvim_1831_ed
+  kind: newspaper
+  title: Takvîm-i Vekâyi (1831–1832 issues)
+  year: 1831
+  of_witness:
+  - tbmm_takvim_1831_issues
+copy:
+  url: https://acikerisim.tbmm.gov.tr/handle/11543/2673
+  landing_url: https://acikerisim.tbmm.gov.tr/items/3785e22a-4749-4152-8716-9c8889e1fc9b
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain (1831–1832 Ottoman print); TBMM Open Access
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: First Ottoman Turkish newspaper (founded 1 Nov 1831); Chandra OCR 2 transcription from TBMM Açık Erişim
+  open PDFs.

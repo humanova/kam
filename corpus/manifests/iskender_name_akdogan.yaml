@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: akdogan_iskender_name_ekitap
+title: Ahmedî, İskender-nâme, text ed. Yaşar Akdoğan, KTB e-book (PDF 2008)
+applies_to: {corpus: base, work_ids: [ktb_ekitap:iskender_name]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ahmedi-iskender-name
+  title: Ahmedî, İskender-nâme
+  author: Ahmedî
+  composed:
+    from: 1390
+    to: 1413
+    as_written: "completed Rebîʿülâhir 792 AH (March 1390) by the dating couplets 8064-8065 ('Kim yidiyüz toksan ikinci-y-di yıl'); but the text holds later material: couplet 5739 names Bayezid and Timur as past ('Şâhididür Bâyezîd-ile Temür', so after 1402/1403), and an Âl-i Osman section follows couplet 6930. Scholarship (Akdoğan 1988: 61, via Ayçiçeği; TDV İA 'Ahmedî') has additions until the poet's death, 815/1413 (TDV: 813/1410). So the safe upper bound of the composition is 1413."
+    basis: text_internal
+    stated_in: {record_id: "ktb_ekitap:iskender_name:8064", quote: "Kim yidiyüz toksan ikinci-y-di yıl"}
+witness:
+  id: unidentified/iskender-name-akdogan-base
+  holder: "not named: the e-book has no introduction and names no manuscript"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "not stated: the e-book has no introduction, base copy or copy date"
+    basis: unknown
+edition:
+  id: ed:akdogan-iskender-name-ekitap
+  kind: transcription
+  title: "Yaşar Akdoğan (haz.), Ahmedî, İskender-nâme (T.C. Kültür ve Turizm Bakanlığı, Kültür Eserleri 411, ISBN 978-975-17-3341-2; e-book)"
+  editors: [Yaşar Akdoğan]
+  year: 2008
+  of_witness: [unidentified/iskender-name-akdogan-base]
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78415/ahmedi---iskendername.html
+  text: {kind: born_digital}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+default_role: transcription
+notes: >-
+  The e-book prints 8,088 couplets with no introduction (PDF dated 2008-07-16), so neither the base copy nor its date is
+  in the corpus. The work's own dating couplets give 792/1390, but the poet went on adding until his death
+  (815/1413): couplet 5739 speaks of Bayezid and Timur in the past tense, and the dynastic history after couplet 6930
+  runs past 1390. A form in this text is therefore 'composed 1390-1413, copy unknown': compare on 1413 unless the form
+  can be shown to sit in the 1390 core, and carry the later_copy caveat.
+  Akdoğan's 1988 study (outside the corpus) should name the manuscripts.

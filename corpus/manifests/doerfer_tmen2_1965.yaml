@@ -1,0 +1,57 @@
+schema: kam-source/1
+id: doerfer1965_tmen_vol2
+title: 'Türkische und mongolische Elemente im Neupersischen, Band II: Türkische Elemente (alif bis tā) (Wiesbaden: Steiner,
+  1965)'
+applies_to:
+  corpus: base
+  work_ids:
+  - doerfer_tmen:tmen2
+bucket: dictionaries
+language: Turkic / Persian / German
+script: Latin + Arabic
+work:
+  id: work:doerfer1965_tmen_vol2
+  title: 'Türkische und mongolische Elemente im Neupersischen, Band II: Türkische Elemente (alif bis tā) (Wiesbaden: Steiner,
+    1965)'
+  author: Gerhard Doerfer
+  composed:
+    from: 1965
+    to: 1965
+    as_written: '1965'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/doerfer-tmen-2
+      note: 'Türkische und mongolische Elemente im Neupersischen, Band II: Türkische Elemente (alif bis tā) (Wiesbaden:
+        Steiner, 1965)'
+witness:
+  id: print/doerfer1965_tmen_vol2
+  holder: published 1965–1965
+  kind: print
+  recension: original
+  copied:
+    from: 1965
+    to: 1965
+    as_written: published 1965
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/doerfer-tmen-2
+      note: 'Türkische und mongolische Elemente im Neupersischen, Band II: Türkische Elemente (alif bis tā) (Wiesbaden:
+        Steiner, 1965)'
+edition:
+  id: ed:doerfer1965_tmen_vol2
+  kind: dictionary
+  title: 'Türkische und mongolische Elemente im Neupersischen, Band II: Türkische Elemente (alif bis tā) (Wiesbaden: Steiner,
+    1965)'
+  year: 1965
+  of_witness:
+  - print/doerfer1965_tmen_vol2
+copy:
+  url: https://archive.org/details/doerfer-tmen-2
+  text:
+    kind: own_ocr
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: text
+notes: 'Band II only in base corpus (entries Nr. 410–1015). Note: Nr. 724 (baxšī) is merged into the tail of nr723:ocr.'

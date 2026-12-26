@@ -1,0 +1,56 @@
+schema: kam-source/1
+id: elnagar2023_ferec_budapest
+title: Ferec baʿde'ş-şidde, Budapest copy (MTA Török F. 71, 855/1451), ff. 1b–49a, ed. N. M. M. E. Elnagar (MA thesis, FSMVÜ 2023)
+applies_to: {corpus: base, work_ids: [oa_theses:ferec_budapest]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ferec-bade-s-sidde-turkish
+  title: Ferec baʿde'ş-şidde (Old Anatolian Turkish story collection)
+  composed:
+    from: 1421
+    to: 1451
+    as_written: "not dated; several copies are written 'II. Murad adına' (for Murad II, r. 1421–1451); the Budapest copy of 855/1451 is the latest possible date"
+    basis: attribution
+    stated_in: {record_id: "oa_theses:ferec_budapest:study:p0018", quote: "384 (II. Murad adına)"}
+witness:
+  id: HU-MTA/Torok-F-71
+  holder: Budapest, Library of the Hungarian Academy of Sciences (Oriental Collection)
+  shelfmark: "Török F. 71"
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1451
+    to: 1451
+    as_written: "H. 855 (1451) in Edirne, by Hasan b. Muhammed el-Fûmenî (the thesis, after Hazai–Tietze)"
+    basis: editor_stated
+    place: Edirne
+    stated_in: {record_id: "oa_theses:ferec_budapest:study:p0020", quote: "H. 855 tarihinde Edirne'de istinsah"}
+edition:
+  id: ed:elnagar-2023
+  kind: transcription
+  title: "Ferec Ba'de'ş-Şidde'nin Budapeşte Nüshası (1b-49a): Dil İncelemesi – Metin – Sözlük – Dizin (MA thesis, Fatih Sultan Mehmet Vakıf Üniversitesi, İstanbul)"
+  editors: [Nourhan Mamdouh Mohamed Elmahdy Elnagar]
+  year: 2023
+  of_witness: [HU-MTA/Torok-F-71]
+copy:
+  url: https://acikerisim.fsm.edu.tr/handle/11352/4755
+  text: {kind: born_digital}
+  rights: {licence: "open access thesis (repository footer CC BY-NC-ND 4.0, no item licence); private research use only", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:p0(18[6-9]|19\\d|2[0-6]\\d|27[0-4])$"    # Dizini ve sözlüğü (thesis pp. 172–260)
+    role: glossary
+  - match: ":study:"                                       # front matter, introduction, language study, bibliography
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+default_role: transcription
+notes: >-
+  The ms_line records (folio/line locators) and the four text_line records are the text. The thesis's text follows
+  the reading of Hazai–Tietze 2006 ('Ein frühosmanisches Geschichtenbuch'), not a fresh reading of the manuscript. The
+  copy date is given by the thesis (also p0007: '1451 yılında özenle istinsah edilmiş'; p0017 names the copyist); it
+  is the date of the manuscript's colophon in the literature, but the colophon itself is not in the corpus (the thesis
+  covers ff. 1b–49a only), so the basis is editor_stated. The composition date is an attribution through the
+  dedication of other copies to Murad II; the thesis also quotes Thury ('XV. asırdan kalmadır'). So a form here is
+  attested by 1451; the composition gives at most a few decades more.

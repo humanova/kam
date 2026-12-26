@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: bitig_kul_tigin_732
+applies_to:
+  corpus: base
+  work_ids:
+  - bitig:oid15
+bucket: Old Turkic runic
+language: Old Turkic
+script: Old Turkic runic
+work:
+  id: orkhon_kul_tigin
+  title: Kül Tigin Inscription (Orkhon Valley)
+  author: Yollıg Tigin
+  composed:
+    from: 732
+    to: 732
+    as_written: erected August 732 CE (Chinese & Turkic inscriptions)
+    basis: text_internal
+witness:
+  id: stele_kul_tigin_khoshoo_tsaidam
+  holder: Khöshöö Tsaidam Museum (Arkhangai, Mongolia)
+  shelfmark: Kül Tigin stele (732 CE)
+  kind: inscription
+  recension: original
+  copied:
+    from: 732
+    to: 732
+    as_written: engraved 732 CE on original stone stele
+    basis: colophon
+edition:
+  id: bitig_oid15
+  kind: transcription
+  title: 'TÜRIK BITIG: Kül Tigin Inscription (oid15)'
+  year: 2010
+  of_witness:
+  - stele_kul_tigin_khoshoo_tsaidam
+copy:
+  url: https://bitig.kz/?lang=e&mod=1&tid=1&oid=15&m=1
+  text:
+    kind: born_digital
+  rights:
+    licence: Open academic database (bitig.kz)
+    redistribute: false
+    max_quote_chars: 400
+default_role: transcription

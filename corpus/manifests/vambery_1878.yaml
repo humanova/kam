@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: vambery1878_etymologisches
+title: 'Etymologisches Wörterbuch der Turko-Tatarischen Sprachen (Leipzig: Brockhaus, 1878)'
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:etymologischesw00vmuoft
+bucket: dictionaries
+language: Turkic / German
+script: Latin
+work:
+  id: work:vambery1878_etymologisches
+  title: 'Etymologisches Wörterbuch der Turko-Tatarischen Sprachen (Leipzig: Brockhaus, 1878)'
+  author: Hermann Vámbéry
+  composed:
+    from: 1878
+    to: 1878
+    as_written: '1878'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/etymologischesw00vmuoft
+      note: 'Etymologisches Wörterbuch der Turko-Tatarischen Sprachen (Leipzig: Brockhaus, 1878)'
+witness:
+  id: print/vambery1878_etymologisches
+  holder: published 1878–1878
+  kind: print
+  recension: original
+  copied:
+    from: 1878
+    to: 1878
+    as_written: published 1878
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/etymologischesw00vmuoft
+      note: 'Etymologisches Wörterbuch der Turko-Tatarischen Sprachen (Leipzig: Brockhaus, 1878)'
+edition:
+  id: ed:vambery1878_etymologisches
+  kind: dictionary
+  title: 'Etymologisches Wörterbuch der Turko-Tatarischen Sprachen (Leipzig: Brockhaus, 1878)'
+  year: 1878
+  of_witness:
+  - print/vambery1878_etymologisches
+copy:
+  url: https://archive.org/details/etymologischesw00vmuoft
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Early comparative Turkic etymological dictionary (use critically against Clauson/Sevortyan).

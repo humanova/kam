@@ -1,0 +1,41 @@
+schema: kam-source/1
+id: cihan2021_mukaddime_yozgat
+title: Zamaḫšarī, Muḳaddimetü'l-Edeb, Yozgat copy with Khwarezm Turkic interlinear, ed. Cihan 2021 (çul finding)
+applies_to: {corpus: base, work_ids: [oa_theses:mukaddime_yozgat]}
+bucket: Khwarezm/Kipchak
+language: Khwarezm Turkic (interlinear)
+script: Latin
+work:
+  id: work:mukaddime-turkic-interlinear
+  title: Muḳaddimetü'l-Edeb, Khwarezm Turkic interlinear translation (the Arabic original 1128–1144)
+witness:
+  id: TR-Suleymaniye/Yozgat-396
+  holder: İstanbul, Süleymaniye Library
+  shelfmark: Yozgat 396
+  kind: manuscript
+  recension: original
+  catalogue_url: https://portal.yek.gov.tr/works/detail/357363
+  copied:
+    from: 1257
+    to: 1257
+    as_written: "10 Cemâzü'l-evvel 655 / 25 May 1257, in Khwarezm, by İbrahim b. Mahmud Sûfî el-Müezzin"
+    basis: colophon
+    day: "1257-05-25"
+    place: Khwarezm
+    stated_in: {record_id: "oa_theses:mukaddime_yozgat:study:p0007", quote: "Cemâzü-l Evvel 655/25 Mayıs 1257"}
+edition:
+  id: ed:cihan-2021
+  kind: transcription
+  title: "Mukaddimetü'l-Edeb (Yozgat Nüshası): giriş, metin, notlar, sözlük-dizin (PhD thesis, Hacettepe)"
+  editors: [Serkan Cihan]
+  year: 2021
+  of_witness: [TR-Suleymaniye/Yozgat-396]
+copy:
+  url: https://openaccess.hacettepe.edu.tr/handle/11655/25584
+  text: {kind: born_digital}
+  rights: {licence: "open access thesis (no licence text); private research use only", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+default_role: transcription
+notes: "The Turkic layer only: Arabic and Persian layers are set aside by the timeline's layer roles (timeline.LAYER_ROLES). The interlinear's own date is not known; the witness is dated."

@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_cihansah_turkce_siirler
+title: Karakoyunlu Cihanşah'ın Türkçe Şiirleri (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:cihansah_turkce_siirler
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-cihansah_turkce_siirler
+  title: Karakoyunlu Cihanşah'ın Türkçe Şiirleri
+  composed:
+    as_written: composed during the poet's lifetime (Karakoyunlu Cihânşâh / Hakîkî, b. 1397 or 1405, d. 10 Nov 1467)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-196581/karakoyunlu-cihansah39in-turkce-siirleri.html
+      note: Faruk Sümer, 'Cihan Şah', TDV İslâm Ansiklopedisi vol. 7, pp. 537-538, https://islamansiklopedisi.org.tr/cihan-sah;
+        KTB e-kitap TR-196581
+    from: 1397
+    to: 1467
+witness:
+  id: collated/cihansah_turkce_siirler-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-cihansah_turkce_siirler
+  kind: critical
+  title: Karakoyunlu Cihanşah'ın Türkçe Şiirleri (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/cihansah_turkce_siirler-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-196581/karakoyunlu-cihansah39in-turkce-siirleri.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Faruk Sümer, ''Cihan Şah'', TDV İslâm Ansiklopedisi
+  vol. 7, pp. 537-538, https://islamansiklopedisi.org.tr/cihan-sah; KTB e-kitap TR-196581). Because KTB e-kitap collates
+  multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated
+  claims require caveat: later_copy). Replaces death-only bound (..1467) with conservative lifespan (1397-1467; birth variously
+  reported as 1397 or 1405); ruled 1438-1467.'

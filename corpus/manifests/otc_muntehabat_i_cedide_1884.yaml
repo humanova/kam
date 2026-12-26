@@ -1,0 +1,55 @@
+schema: kam-source/1
+id: otc_muntehabat_i_cedide_1884
+title: Müntehabat-ı Cedide (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:muntehabati-cedide_mustafa-resit_1884.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_muntehabat_i_cedide_1884
+  title: Müntehabat-ı Cedide
+  composed:
+    as_written: '1884 (1302 H.) (OTC curation: first_publication)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/muntehabati-cedide_mustafa-resit_1884.txt
+      note: Onur Akbaş, 'Mustafa Reşit'in Müntehabât-ı Cedîde İsimli Antolojisinin Çeviri Yazısı ve İncelenmesi', MA thesis,
+        Afyon Kocatepe Üniversitesi SBE, 2012 (repository record/abstract), http://hdl.handle.net/11630/3213
+    from: 1884
+    to: 1884
+  author: Mustafa Reşid (1861-1936), compiler
+witness:
+  id: otc-witness/otc_muntehabat_i_cedide_1884
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1884
+    to: 1884
+    as_written: contemporaneous Ottoman print/issues (1884–1884)
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/muntehabati-cedide_mustafa-resit_1884.txt
+      note: Onur Akbaş, 'Mustafa Reşit'in Müntehabât-ı Cedîde İsimli Antolojisinin Çeviri Yazısı ve İncelenmesi', MA thesis,
+        Afyon Kocatepe Üniversitesi SBE, 2012 (repository record/abstract), http://hdl.handle.net/11630/3213
+edition:
+  id: ed:otc_muntehabat_i_cedide_1884
+  kind: transcription
+  title: Müntehabat-ı Cedide (BUCOLIN OTC-Corpus)
+  year: 1884
+  of_witness:
+  - otc-witness/otc_muntehabat_i_cedide_1884
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/muntehabati-cedide_mustafa-resit_1884.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1884 correct. Anthology contents (excerpts by Tanzimat authors) are older than 1884; the compiler's preface (issued
+  fortnightly at Ekrem Bey's urging) dates to 1884. Modern-script transcription.

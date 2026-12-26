@@ -1,0 +1,58 @@
+schema: kam-source/1
+id: pavet1870_turk_oriental
+title: 'Dictionnaire turk-oriental (Paris: Imprimerie Impériale, 1870)'
+applies_to:
+  corpus: base
+  work_ids:
+  - pd_turkic:dictionnairetur00courgoog
+  - reocr_ia:pavet
+bucket: dictionaries
+language: Chagatai / French
+script: Arabic + Latin
+work:
+  id: work:pavet1870_turk_oriental
+  title: 'Dictionnaire turk-oriental (Paris: Imprimerie Impériale, 1870)'
+  author: Abel Pavet de Courteille
+  composed:
+    from: 1870
+    to: 1870
+    as_written: '1870'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dictionnairetur00courgoog
+      note: 'Dictionnaire turk-oriental (Paris: Imprimerie Impériale, 1870)'
+witness:
+  id: print/pavet1870_turk_oriental
+  holder: published 1870–1870
+  kind: print
+  recension: original
+  copied:
+    from: 1870
+    to: 1870
+    as_written: published 1870
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dictionnairetur00courgoog
+      note: 'Dictionnaire turk-oriental (Paris: Imprimerie Impériale, 1870)'
+edition:
+  id: ed:pavet1870_turk_oriental
+  kind: dictionary
+  title: 'Dictionnaire turk-oriental (Paris: Imprimerie Impériale, 1870)'
+  year: 1870
+  of_witness:
+  - print/pavet1870_turk_oriental
+copy:
+  url: https://archive.org/details/dictionnairetur00courgoog
+  text:
+    kind: third_party_ocr
+    ocr_status: missing_script
+    missing_scripts:
+    - Arabic
+    ocr_note: Base IA OCR drops 100% of Arabic script (0.0% Arabic across 587 pp.). Use clean Chandra OCR 2 companion reocr_ia:pavet (complete in overlay) or inspect scans via kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Standard 19th-c. Chagatai–French dictionary (596 pp.); IA OCR omits Arabic script; top-priority Chandra
+  OCR 2 target.

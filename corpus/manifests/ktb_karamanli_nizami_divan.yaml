@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_karamanli_nizami_divan
+title: Karamanlı Nizâmî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:karamanli_nizami_divan
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-karamanli_nizami_divan
+  title: Karamanlı Nizâmî Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Karamanlı Nizâmî, b. c. 1439-1440, d. 874-878 AH / 1469-1473)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-265523/karamanli-nizami-divani.html
+      note: Haluk İpekten, 'Nizâmî, Karamanlı', TDV İslâm Ansiklopedisi vol. 33, pp. 180-181, https://islamansiklopedisi.org.tr/nizami-karamanli;
+        KTB e-kitap TR-265523
+    from: 1439
+    to: 1473
+witness:
+  id: collated/karamanli_nizami_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-karamanli_nizami_divan
+  kind: critical
+  title: Karamanlı Nizâmî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/karamanli_nizami_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-265523/karamanli-nizami-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Haluk İpekten, ''Nizâmî, Karamanlı'', TDV İslâm Ansiklopedisi
+  vol. 33, pp. 180-181, https://islamansiklopedisi.org.tr/nizami-karamanli; KTB e-kitap TR-265523). Because KTB e-kitap
+  collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated
+  claims require caveat: later_copy). Replaces death-only bound (..1473) with conservative TDV lifespan estimate (b. c.
+  1439-40, d. 1469-73).'

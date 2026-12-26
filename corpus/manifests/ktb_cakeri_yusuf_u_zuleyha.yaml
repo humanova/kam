@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: ktb_cakeri_yusuf_u_zuleyha
+title: Çâkerî-Yûsuf u Züleyhâ (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:cakeri_yusuf_u_zuleyha
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-cakeri_yusuf_u_zuleyha
+  title: Çâkerî-Yûsuf u Züleyhâ
+  composed:
+    as_written: 900 AH / 1494–95 CE (Çâkerî Sinan Bey, Yûsuf u Züleyhâ)
+    basis: text_internal
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-196454/cakeri-yusuf-u-zuleyha.html
+      note: KTB e-kitap (https://ekitap.ktb.gov.tr/TR-196454/cakeri-yusuf-u-zuleyha.html)
+    from: 1494
+    to: 1495
+witness:
+  id: collated/cakeri_yusuf_u_zuleyha-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-cakeri_yusuf_u_zuleyha
+  kind: critical
+  title: Çâkerî-Yûsuf u Züleyhâ (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/cakeri_yusuf_u_zuleyha-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-196454/cakeri-yusuf-u-zuleyha.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (KTB e-kitap (https://ekitap.ktb.gov.tr/TR-196454/cakeri-yusuf-u-zuleyha.html)).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy).'

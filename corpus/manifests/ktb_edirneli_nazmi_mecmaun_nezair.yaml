@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: ktb_edirneli_nazmi_mecmaun_nezair
+title: Mecma‘u’n-Nezâ’ir-Edirneli Nazmî (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:edirneli_nazmi_mecmaun_nezair
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-edirneli_nazmi_mecmaun_nezair
+  title: Mecma‘u’n-Nezâ’ir-Edirneli Nazmî
+  composed:
+    as_written: compiled beginning 930 AH / 1523-1524 CE (Edirneli Nazmî's nazire anthology of ~360 poets)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-195954/mecmaun-nezair-edirneli-nazmi.html
+      note: M. Fatih Köksal, 'Mecma'u'n-nezâir', TDV İslâm Ansiklopedisi vol. 28, pp. 262-263, https://islamansiklopedisi.org.tr/mecmauan-nezair
+    from: 1523
+    to: 1524
+witness:
+  id: collated/edirneli_nazmi_mecmaun_nezair-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-edirneli_nazmi_mecmaun_nezair
+  kind: critical
+  title: Mecma‘u’n-Nezâ’ir-Edirneli Nazmî (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/edirneli_nazmi_mecmaun_nezair-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-195954/mecmaun-nezair-edirneli-nazmi.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (M. Fatih Köksal, ''Mecma''u''n-nezâir'', TDV İslâm Ansiklopedisi
+  vol. 28, pp. 262-263, https://islamansiklopedisi.org.tr/mecmauan-nezair). Because KTB e-kitap collates multiple manuscripts
+  without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require
+  caveat: later_copy). Compilation date of the anthology (930/1523-24); individual poems included in the mecmua span 14th-early
+  16th c. poets.'

@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: irtegun2020_kavanin_yeniceriyan
+title: Ḳavānīn-i Yeñiçeriyān (1606), Atatürk Kitaplığı Belediye Yazmaları O.97 (ff. 1b–100a), ed. Arzu İrtegün (MA thesis, Fırat 2020)
+applies_to: {corpus: base, work_ids: [oa_theses:kavanin_yeniceriyan]}
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:kavanin-i-yeniceriyan-1606
+  title: Ḳavānīn-i Yeñiçeriyān (Kavânîn-i Yeniçeriyân-ı Dergâh-ı Âlî)
+  author: anonymous (Janissary veteran serving since the 1574 Halku'l-Vâd campaign)
+  composed:
+    from: 1606
+    to: 1606
+    as_written: "1606 CE (thesis p. 2, after Akgündüz 1996 vol. 9: 'eser 1606 yılında telif olunmuştur'; f. 1b names reigning Sultan Ahmed I, r. 1603–1617)"
+    basis: editor_stated
+    stated_in: {record_id: "oa_theses:kavanin_yeniceriyan:study:p0013", quote: "eser 1606 yılında telif olunmuştur"}
+witness:
+  id: TR-IBB-Ataturk/Belediye-O97
+  holder: İstanbul Büyükşehir Belediyesi Atatürk Kitaplığı
+  shelfmark: "Belediye Yazmaları O.97 (ff. 1b–100a)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "undated manuscript copy (thesis pp. 3–4 identifies Belediye Yazmaları O.97 via Akgündüz 1996 vol. 9 without giving a copy date)"
+    basis: unknown
+edition:
+  id: ed:irtegun-2020-kavanin-yeniceriyan
+  kind: transcription
+  title: "I. Ahmed Dönemi Merkezî ve Umumî Kanunnâmelerin Dili Üzerine Bir İnceleme (MA thesis, Fırat Üniversitesi Sosyal Bilimler Enstitüsü, Elazığ 2020; YÖK Tez No 643635)"
+  editors: [Arzu İrtegün]
+  year: 2020
+  of_witness: [TR-IBB-Ataturk/Belediye-O97]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+default_role: transcription
+notes: >-
+  Re-read and transcribed from the facsimile of Atatürk Kitaplığı Belediye Yazmaları O.97 (ff. 1b–100a) reproduced in
+  Akgündüz, Osmanlı Kanunnâmeleri ve Hukukî Tahlilleri vol. 9 (1996). The text names reigning Sultan Ahmed I (r. 1603–1617)
+  on f. 1b and is dated to 1606 in scholarship (Akgündüz, Fodor, Petrosyan). Because the copy date of Belediye Yazmaları
+  O.97 is not stated in the thesis (the sister St Petersburg MS A 249 edited by Petrosyan is estimated early 18th c.),
+  witness.copied is left undated so forms dated to 1606 carry the 'later_copy' caveat.

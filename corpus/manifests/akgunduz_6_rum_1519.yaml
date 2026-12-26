@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: akgunduz1992_v6_rum_ttd387
+title: Rum province law and budget from register TTD 387, in Akgündüz's edition (ılıca finding)
+applies_to: {corpus: base, work_ids: [ia_cleared:akgunduz_6]}
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ttd387-rum
+  title: "Rum province kanunnâme and budget (muhâsebe icmâli) in register TTD 387"
+  composed:
+    from: 1519
+    to: 1520
+    as_written: "926/1519 (the editor, from 'the other records in the register'); the surveys behind the register c. 926/1520"
+    basis: editor_stated
+    stated_in: {record_id: "ia_cleared:akgunduz_6:k029", quote: "926/1519"}
+witness:
+  id: TR-BOA/TT.d-387
+  holder: İstanbul, Cumhurbaşkanlığı Devlet Arşivleri (Ottoman Archives)
+  shelfmark: "TT.d 387 (old no. 548)"
+  kind: register
+  recension: original
+  copied:
+    from: 1530
+    to: 1531
+    as_written: "937/1530 (the register as compiled, per the State Archives' edition)"
+    basis: catalogue
+    stated_in: {url: "https://www.devletarsivleri.gov.tr/cdn?fileId=62", quote: "( 937/1530 )"}
+edition:
+  id: ed:akgunduz-1992-v6
+  kind: transcription
+  title: "Osmanlı Kanunnâmeleri ve Hukukî Tahlilleri, 6. Kitap: Kanunî Devri Kanunnâmeleri, 2. Kısım"
+  editors: [Ahmed Akgündüz]
+  year: 1992
+  of_witness: [TR-BOA/TT.d-387]
+copy:
+  url: https://archive.org/details/ahmet-akgunduz-osmanli-kanunnameleri-06-kanuni-devri-2.-kisim-eyalet-2
+  text: {kind: third_party_ocr}
+  rights: {licence: "in copyright; cleared for private research (corpus/curation/RIGHTS.md)", redistribute: false, max_quote_chars: 300}
+zones:
+  - pages: "1-75"
+    role: editor_prose
+  - match: "^ia_cleared:akgunduz_6:k018$"
+    role: transcription
+  - pages: "726-813"
+    role: index
+notes: The edition year of vol. 6 is given as 1990-1996 for the series; 1992 needs checking on the title page.

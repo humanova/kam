@@ -1,0 +1,57 @@
+schema: kam-source/1
+id: budagov1869_sravnitelniy
+title: Sravnitel'nyj slovar' turecko-tatarskix narečij (St. Petersburg 1869–1871, partial)
+applies_to:
+  corpus: base
+  work_ids:
+  - pd_turkic:sravnitelniy-slovar-turetsko-tatarskih-nareciy
+  - reocr_ia:budagov_1869
+bucket: dictionaries
+language: Turkic / Russian
+script: Arabic + Cyrillic
+work:
+  id: work:budagov1869_sravnitelniy
+  title: Sravnitel'nyj slovar' turecko-tatarskix narečij (St. Petersburg 1869–1871, partial)
+  author: Lazar Z. Budagov
+  composed:
+    from: 1869
+    to: 1871
+    as_written: 1869–1871
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/sravnitelniy-slovar-turetsko-tatarskih-nareciy
+      note: Sravnitel'nyj slovar' turecko-tatarskix narečij (St. Petersburg 1869–1871, partial)
+witness:
+  id: print/budagov1869_sravnitelniy
+  holder: published 1869–1871
+  kind: print
+  recension: original
+  copied:
+    from: 1869
+    to: 1871
+    as_written: published 1869–1871
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/sravnitelniy-slovar-turetsko-tatarskih-nareciy
+      note: Sravnitel'nyj slovar' turecko-tatarskix narečij (St. Petersburg 1869–1871, partial)
+edition:
+  id: ed:budagov1869_sravnitelniy
+  kind: dictionary
+  title: Sravnitel'nyj slovar' turecko-tatarskix narečij (St. Petersburg 1869–1871, partial)
+  year: 1871
+  of_witness:
+  - print/budagov1869_sravnitelniy
+copy:
+  url: https://archive.org/details/sravnitelniy-slovar-turetsko-tatarskih-nareciy
+  text:
+    kind: third_party_ocr
+    ocr_status: missing_script
+    missing_scripts:
+    - Arabic
+    ocr_note: IA OCR drops 100% of Arabic script (0.0% Arabic; partial 153-pp. scan); Cyrillic/Russian glosses partially searchable. Inspect Arabic-script Turkic headwords via kam_browse + kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Comparative Turkic–Russian dictionary (partial scan, 153 pp.).

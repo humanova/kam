@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: open_silahdar_nusretname
+title: 'Silâhdâr Fındıklılı Mehmed Ağa, Nusretnâme (1695–1721), ed. Mehmet Topal (Marmara Ü., 2001)'
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:silahdar_nusretname
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:silahdar_nusretname
+  title: Nusretnâme
+  author: Silâhdâr Fındıklılı Mehmed Ağa
+  composed:
+    from: 1695
+    to: 1721
+    as_written: 1106–1133 AH / 1695–1721 CE
+    basis: text_internal
+witness:
+  id: TR-Nuruosmaniye/3417
+  holder: Nuruosmaniye / Veliyüddin Efendi MSS
+  shelfmark: Autograph/contemporary chronicle draft (1695–1721)
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1695
+    to: 1723
+    as_written: contemporary authorial draft / early 18th-c. MSS
+    basis: editor_stated
+edition:
+  id: ed:topal2001_nusretname
+  kind: critical
+  title: Silâhdâr Fındıklılı Mehmed Ağa, Nusretnâme (Tahlil ve Metin), PhD thesis (Marmara Ü., 2001)
+  year: 2001
+  of_witness:
+  - TR-Nuruosmaniye/3417
+copy:
+  url: https://archive.org/details/silahdar-nusretname
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-51
+  role: front_matter
+- pages: 52-992
+  role: transcription
+- pages: 993-999
+  role: glossary
+default_role: transcription
+notes: Critical thesis edition of Silâhdâr's Nusretnâme (1695–1721). Front matter (pp. 1–51) and back glossary/bibliography/CV (pp. 993–999) are excluded from primary Ottoman text.

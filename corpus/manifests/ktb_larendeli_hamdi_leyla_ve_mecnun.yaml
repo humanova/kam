@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_larendeli_hamdi_leyla_ve_mecnun
+title: Lârendeli Hamdî - Leylâ ve Mecnûn (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:larendeli_hamdi_leyla_ve_mecnun
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-larendeli_hamdi_leyla_ve_mecnun
+  title: Lârendeli Hamdî - Leylâ ve Mecnûn
+  composed:
+    as_written: 'completed 949 AH / 1542-1543 CE: ebced chronogram in couplets 5418-5420 (''Pes añlaya k’olur târîh-i mevzûn
+      / Tehayyür-nâme-i Leylî vü Mecnûn'' = 949 AH)'
+    basis: text_internal
+    stated_in:
+      record_id: ktb_ekitap:larendeli_hamdi_leyla_ve_mecnun:5418:tr78434
+      quote: Nebînüñ hicretinden tuta sâli Ki tâ ma‘lüm idine bu mak
+    from: 1542
+    to: 1543
+witness:
+  id: collated/larendeli_hamdi_leyla_ve_mecnun-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-larendeli_hamdi_leyla_ve_mecnun
+  kind: critical
+  title: Lârendeli Hamdî - Leylâ ve Mecnûn (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/larendeli_hamdi_leyla_ve_mecnun-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78434/larendeli-hamdi----leyla-ve-mecnun.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Lârendeli Hamdî, Leylâ ve Mecnûn (ekitap.ktb.gov.tr
+  TR-78434), records ktb_ekitap:larendeli_hamdi_leyla_ve_mecnun:5418:tr78434 and :5420:tr78434; TEİS ''Hamdî, Lârendeli'').
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy). 949 AH (17 Apr 1542 - 5 Apr 1543 CE), presented
+  to Şehzade Selim (later Selim II) in Karaman. Record 5442 carries ''(939)'' on a separate closing arrival chronogram.'

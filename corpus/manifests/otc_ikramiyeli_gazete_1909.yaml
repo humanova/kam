@@ -1,0 +1,59 @@
+schema: kam-source/1
+id: otc_ikramiyeli_gazete_1909
+title: İKRAMİYELİ GAZETE (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:ikramiyeli-gazete_UNK_1909.txt.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_ikramiyeli_gazete_1909
+  title: İKRAMİYELİ GAZETE
+  composed:
+    as_written: 'OTC line 361: ''Birinci sene 1 Haziran 325 25 Cumade''l Evvel 1327 14 Haziran Efrenci''; line 2280: ''Numero
+      13 28 Eylül  Pazartesi 26 Ramazan Sene 327'' (OTC curation: issue_range)'
+    basis: text_internal
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/ikramiyeli-gazete_UNK_1909.txt.txt
+      note: 'OTC file line 361: ''Birinci sene 1 Haziran 325 25 Cumade''l Evvel 1327 14 Haziran Efrenci'' and line 2280:
+        ''Numero 13 28 Eylül Pazartesi 26 Ramazan Sene 327'''
+    from: 1909
+    to: 1909
+  author: İkramiyeli Gazete; sahib-i imtiyaz ve müdür-i mes’ul Yusuf Sıddık
+witness:
+  id: otc-witness/otc_ikramiyeli_gazete_1909
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1909
+    to: 1909
+    as_written: contemporaneous Ottoman print/issues (1909–1909)
+    basis: text_internal
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/ikramiyeli-gazete_UNK_1909.txt.txt
+      note: 'OTC file line 361: ''Birinci sene 1 Haziran 325 25 Cumade''l Evvel 1327 14 Haziran Efrenci'' and line 2280:
+        ''Numero 13 28 Eylül Pazartesi 26 Ramazan Sene 327'''
+edition:
+  id: ed:otc_ikramiyeli_gazete_1909
+  kind: newspaper
+  title: İKRAMİYELİ GAZETE (BUCOLIN OTC-Corpus)
+  year: 1909
+  of_witness:
+  - otc-witness/otc_ikramiyeli_gazete_1909
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/ikramiyeli-gazete_UNK_1909.txt.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: 'OTC metadata ''1909-1910'' is too wide; the dated mastheads all fall in Jun–Oct 1909. Conversions: 1 Haziran 1325
+  Rumi = 14 Jun 1909 (printed ''14 Haziran Efrenci''; 25 Cemaziyelevvel 1327 ≈ 14 Jun 1909). 15 Haziran 1325 = 28 Jun 1909
+  (line 574). 21 Eylül 1325 = 4 Oct 1909 (no. 12, line 2001). 28 Eylül 1325 = 11 Oct 1909, a Monday (no. 13; 26 Ramazan
+  1327 ≈ 11 Oct 1909). Line 361 gives the office as Dersaadet, Köprübaşı Valide Hanı, while line 360 reads ''Selanik Matbası''.
+  I found no external catalogue record for the paper.'

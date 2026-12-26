@@ -1,0 +1,63 @@
+schema: kam-source/1
+id: otc_sirat_i_mustakim_1908_1923
+title: Sırât-ı Müstakîm (weekly Ottoman journal, İstanbul 1908–1912 & vols. 20–22 1922–1923, OTC)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:sirat-i-mustakim-cild-1_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-20_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-21_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-22_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-2_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-3_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-4_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-5_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-6_UNK_UNK.txt
+  - otc:sirat-i-mustakim-cild-7_UNK_UNK.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:sirat-i-mustakim
+  title: Sırât-ı Müstakîm
+  author: H. Eşref Edib & Ebül'ulâ Mardin (eds.)
+  composed:
+    from: 1908
+    to: 1923
+    as_written: weekly issues 1908–1912 (vols. 1–7) and continuation vols. 20–22 (1922–1923) per Bağcılar Belediyesi / Düzdağ
+      catalogue
+    basis: catalogue
+    stated_in:
+      url: https://katalog.turkiyemaarif.org/
+      note: corpus/curation/otc_dates.csv
+witness:
+  id: print/sirat-i-mustakim-issues
+  holder: İstanbul printed weekly issues (transliterated in Düzdağ 2013–2017 / OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1908
+    to: 1923
+    as_written: printed weekly as issued (1908–1923); check per-volume date_from..date_to in otc_dates.csv
+    basis: catalogue
+    stated_in:
+      url: https://katalog.turkiyemaarif.org/
+      note: corpus/curation/otc_dates.csv
+edition:
+  id: ed:sirat-i-mustakim-otc
+  kind: newspaper
+  title: Sırât-ı Müstakîm (OTC transliteration)
+  year: 1908
+  of_witness:
+  - print/sirat-i-mustakim-issues
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC BUCOLIN)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: 'Covers all 10 OTC volumes of Sırât-ı Müstakîm (vols 1–7: 1908–1912; vols 20–22: 1922–1923). Individual volume ranges
+  are stored in corpus/curation/otc_dates.csv.'

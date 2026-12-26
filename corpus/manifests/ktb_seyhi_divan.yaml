@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_seyhi_divan
+title: Şeyhî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:seyhi_divan
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-seyhi_divan
+  title: Şeyhî Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Şeyhî / Yûsuf Sinâneddîn, b. c. 1371-1376, d. after 832/1429, c. 1431)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-215511/seyhi-divani.html
+      note: Faruk Kadri Timurtaş, 'Şeyhî', TDV İslâm Ansiklopedisi vol. 39, pp. 75-77, https://islamansiklopedisi.org.tr/seyhi;
+        KTB e-kitap TR-215511
+    from: 1371
+    to: 1431
+witness:
+  id: collated/seyhi_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-seyhi_divan
+  kind: critical
+  title: Şeyhî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/seyhi_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-215511/seyhi-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Faruk Kadri Timurtaş, ''Şeyhî'', TDV İslâm Ansiklopedisi
+  vol. 39, pp. 75-77, https://islamansiklopedisi.org.tr/seyhi; KTB e-kitap TR-215511). Because KTB e-kitap collates multiple
+  manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims
+  require caveat: later_copy). Approximate lifespan (c. 1371-1431); both birth and exact death year (after Yakub Bey''s
+  death in 832/1429) are scholarly estimates.'

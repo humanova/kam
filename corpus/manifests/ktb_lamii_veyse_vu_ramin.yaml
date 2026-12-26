@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_lamii_veyse_vu_ramin
+title: Lâmi'î Veyse vü Râmîn (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:lamii_veyse_vu_ramin
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-lamii_veyse_vu_ramin
+  title: Lâmi'î Veyse vü Râmîn
+  composed:
+    as_written: composed c. 1526-1532 (dîbâce dated 936 AH / 1529-1530 CE; completed before Lâmiî Çelebi's death in 938/1532)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-277418/lami39i-veyse-vu-ramin.html
+      note: Günay Kut, 'Lâmiî Çelebi', TDV İslâm Ansiklopedisi vol. 27, pp. 96-97, https://islamansiklopedisi.org.tr/lamii-celebi;
+        TEİS 'Veyse vü Râmîn' (dîbâce 936/1529-30)
+    from: 1526
+    to: 1532
+witness:
+  id: collated/lamii_veyse_vu_ramin-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-lamii_veyse_vu_ramin
+  kind: critical
+  title: Lâmi'î Veyse vü Râmîn (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/lamii_veyse_vu_ramin-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-277418/lami39i-veyse-vu-ramin.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Günay Kut, ''Lâmiî Çelebi'', TDV İslâm Ansiklopedisi
+  vol. 27, pp. 96-97, https://islamansiklopedisi.org.tr/lamii-celebi; TEİS ''Veyse vü Râmîn'' (dîbâce 936/1529-30)). Because
+  KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date =
+  edition; composition-dated claims require caveat: later_copy). Replaces death-only bound (..1532) with composition span
+  1526-1532 (commissioned under Kanunî; dîbâce in Ali Emîrî Manzum 380 dated 936/1529-30).'

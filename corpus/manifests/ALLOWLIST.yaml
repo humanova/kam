@@ -1,0 +1,23 @@
+# Hosts whose items the holding institution digitised and catalogued (design review 2026-12-01). A copy from any
+# other host needs the owner's approval in the pilot; archive.org user uploads, self-deposit repositories and Zenodo
+# are not on this list. Base manifests for sources acquired before the list (archive.org uploads cleared in
+# corpus/curation/RIGHTS.md) warn and are kept.
+hosts:
+  - gallica.bnf.fr
+  - archivesetmanuscrits.bnf.fr
+  - devletarsivleri.gov.tr
+  - portal.yek.gov.tr
+  - ktb.gov.tr
+  - dpul.princeton.edu
+  - catalog.princeton.edu
+  - digital.onb.ac.at
+  - bl.uk
+  - digi.vatlib.it
+  - digital.staatsbibliothek-berlin.de
+  - digitale-sammlungen.de
+  - openaccess.hacettepe.edu.tr
+  - dspace.ankara.edu.tr
+  - acikerisim.ankara.edu.tr
+  - tez.yok.gov.tr
+  - tdk.gov.tr
+  - acikerisim.tbmm.gov.tr

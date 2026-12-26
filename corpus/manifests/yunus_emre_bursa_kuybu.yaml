@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: kuybu2015_yunus_emre_bursa
+title: Yūnus Emre (and Âşık Yûnus), Dīvān, Bursa MS (Bursa İl Halk Kütüphanesi Eski Eserler 882), ed. Ebru Kuybu (MA thesis, Uludağ 2015)
+applies_to: {corpus: base, work_ids: [oa_theses:yunus_emre_bursa]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:yunus-emre-divan-bursa
+  title: Yūnus Emre (and Âşık Yûnus), Dīvān (Bursa MS)
+  author: Yūnus Emre (codex also includes poems attributed to Âşık Yûnus, Şeyyâd Hamza, and Şemsî)
+  composed:
+    from: 1307
+    to: 1450
+    as_written: "composite codex: Yûnus Emre poems (poet alive 707 AH / 1307–08 CE per Risâletü'n-Nushiyye couplet, thesis p. 2; disputed death note 720/1320) alongside 15th-c. Âşık Yûnus poems (thesis p. 14); individual poems undated"
+    basis: attribution
+    stated_in: {record_id: "oa_theses:yunus_emre_bursa:study:p0016", quote: "H. 707 yani 1307-1308 yılları arasında hayatta olduğu anlaşılmaktadır"}
+witness:
+  id: TR-Bursa-IHK/EskiEserler-882
+  holder: Bursa İl Halk Kütüphanesi
+  shelfmark: "Eski Eserler 882"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1401
+    to: 1500
+    as_written: "undated manuscript copy; attributed to the 15th c. on paleographic/linguistic grounds (thesis p. 12: 'İstinsah tarihi ve müstensihi belirsiz olan bir nüshadır. Harekeli nesihle yazılmıştır ve XV. yüzyıla ait olduğu sanılmaktadır.')"
+    basis: hand
+    stated_in: {record_id: "oa_theses:yunus_emre_bursa:study:p0026", quote: "İstinsah tarihi ve müstensihi belirsiz olan bir nüshadır. Harekeli nesihle yazılmıştır ve XV. yüzyıla ait olduğu sanılmaktadır."}
+edition:
+  id: ed:kuybu-2015-yunus-emre-bursa
+  kind: transcription
+  title: "Yûnus Emre Divanı'nın Bursa Nüshası (Giriş-Metin-Dil İncelemesi-Dizin) (MA thesis, Uludağ Üniversitesi Sosyal Bilimler Enstitüsü, Bursa 2015; YÖK Tez No 427347)"
+  editors: [Ebru Kuybu]
+  year: 2015
+  of_witness: [TR-Bursa-IHK/EskiEserler-882]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "CC BY 4.0 (Uludağ Üniversitesi institutional repository) / YÖK Ulusal Tez Merkezi", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+default_role: transcription
+notes: >-
+  The Bursa manuscript (Bursa İl Halk Kütüphanesi, Eski Eserler 882) is undated and anonymous, estimated as 15th c.
+  (vocalised naskh). It is a composite mecmua separating poems with red rubrics ('Yûnus Emre Fermâyed' vs 'Âşık Yûnus
+  Fermâyed') and also containing pieces by Şeyyâd Hamza and Şemsî. Therefore manuscript copy date (15th c., basis: hand)
+  must be kept strictly distinct from Yûnus Emre's lifetime (alive 707/1307–08, d. c. 720/1320): safe attestation date
+  is the 15th-century copy, and any claim attributed to early 14th-c. Yûnus Emre requires the 'later_copy' caveat. The
+  thesis omits ff. 31a–45a and uses legacy diacritic font encoding (stored as extracted).

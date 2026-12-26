@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: ktb_behisti_heft_peyker
+title: Behiştî-Heft Peyker (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:behisti_heft_peyker
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-behisti_heft_peyker
+  title: Behiştî-Heft Peyker
+  composed:
+    as_written: 'completed 913 AH / 1507-1508 CE: dating couplet 1729: ''Çü tokuz yüz on üçe irdi hisâb / Hamse hatm oldı
+      vü ketb oldı kitâb'''
+    basis: text_internal
+    stated_in:
+      record_id: ktb_ekitap:behisti_heft_peyker:1729:tr194283
+      quote: 'Çü tokuz yüz on üçe irdi hisâb Hamse hatm oldı vü ketb '
+    from: 1507
+    to: 1508
+witness:
+  id: collated/behisti_heft_peyker-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-behisti_heft_peyker
+  kind: critical
+  title: Behiştî-Heft Peyker (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/behisti_heft_peyker-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-194283/behisti-heft-peyker.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Behiştî Ahmed Sinan Çelebi, Heft Peyker (ekitap.ktb.gov.tr
+  TR-194283), record ktb_ekitap:behisti_heft_peyker:1729:tr194283). Because KTB e-kitap collates multiple manuscripts without
+  per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require caveat:
+  later_copy). 913 AH (13 May 1507 - 1 May 1508 CE); explicit closing dating couplet marking completion of Behiştî''s Hamse.'

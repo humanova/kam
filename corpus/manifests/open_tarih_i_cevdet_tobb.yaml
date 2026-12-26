@@ -1,0 +1,50 @@
+schema: kam-source/1
+id: open_tarih_i_cevdet_tobb
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:tarih_i_cevdet_tobb
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: tarih_i_cevdet
+  title: Târîh-i Cevdet (12 Cilt)
+  author: Ahmed Cevdet Paşa
+  composed:
+    from: 1854
+    to: 1884
+    as_written: composed & published 1854–1884 (covers 1774–1826)
+    basis: editor_stated
+witness:
+  id: cevdet_tertib_i_cedid
+  holder: Matbaa-i Osmâniyye (Tertîb-i Cedîd, 1309/1891–92)
+  shelfmark: Tertîb-i Cedîd 12 vols.
+  kind: print
+  recension: original
+  copied:
+    from: 1854
+    to: 1892
+    as_written: 1854–1892 Ottoman prints
+    basis: colophon
+edition:
+  id: cevdet_tobb_transkripsiyon
+  kind: transcription
+  title: Târîh-i Cevdet (12 Cilt Tam Transkripsiyon, TOBB)
+  editors:
+  - TOBB yayın kurulu
+  year: 2017
+  of_witness:
+  - cevdet_tertib_i_cedid
+copy:
+  url: https://archive.org/details/tari-h-i-cevdet-12-ci-lt-transkri-psi-yon-tobb
+  landing_url: https://archive.org/details/tari-h-i-cevdet-12-ci-lt-transkri-psi-yon-tobb
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+default_role: transcription
+notes: 12-volume transcription of Ahmed Cevdet Paşa's chronicle covering 1774–1826 and quoting contemporary 18th–early-19th
+  c. Ottoman state decrees and chancery records.

@@ -1,0 +1,101 @@
+# Kam Corpus Public Rights Tiers (Single Source of Truth)
+#
+# Policy (per maintainer directive, 2026-12-25):
+#   - Default tier is `open` (minimal-restriction policy): public-domain scans,
+#     CC/open-licensed datasets, official open-access university/academy
+#     repositories, Turkish-government-cleared Turkish editions/press/archives,
+#     works with explicit author/institution permission, and uncertain legacy
+#     academic works remain `open`.
+#   - Only works unambiguously still in copyright under non-Turkish commercial
+#     or foreign university/academy presses without open redistribution rights
+#     are placed in `restricted`.
+#
+# Enforcement for `restricted` works:
+#   - Bulk downloads (/api/v1/corpus/works/download, packs): 403 / excluded
+#   - Scan crops (/api/v1/corpus/crop.png, kam_page_image): 403
+#   - Anonymous /record & unauthenticated MCP kam_record: fields clamped <= 380 chars, 0 context rows
+#   - Anonymous /browse & unauthenticated MCP kam_browse: seq_start paging -> 403; headword_near <= 120 chars
+#   - Anonymous /search, /fuzzy, /timeline: snippets clamped <= 200 chars
+#   - /quote: clamped / capped <= 400 chars
+
+version: 1
+default_tier: open
+
+limits:
+  public_record_max_chars: 380
+  public_search_max_chars: 200
+  public_browse_preview_max_chars: 120
+  public_browse_max_rows: 10
+  public_quote_max_chars: 400
+  agent_restricted_max_context: 3
+  agent_restricted_browse_max_rows: 15
+
+# Sources where EVERY work/record is unambiguously copyrighted by a foreign publisher
+# or carries an explicit "no redistribution" restriction.
+restricted_sources:
+  clauson_edpt: "Sir Gerard Clauson (d. 1974), EDPT (Oxford University Press, 1972; in copyright until 2045)"
+  dlt_dankoff_kelly: "Dankoff & Kelly, Compendium of the Turkic Dialects (Harvard SOLL, 1982-85)"
+  boeschoten_emt: "Hendrik Boeschoten (d. 2022), A Dictionary of Early Middle Turkic (Brill, 2023)"
+  martirosyan_eda: "Hrach Martirosyan, Etymological Dictionary of the Armenian Inherited Lexicon (Brill, 2010)"
+  doerfer_tmen: "Gerhard Doerfer (d. 2003), TMEN (Franz Steiner Verlag, 1963-75; MENAdoc marks In Copyright)"
+  bailey_khotan: "H. W. Bailey (d. 1996), Dictionary of Khotan Saka (Cambridge University Press, 1979)"
+  mackenzie_pahlavi: "D. N. MacKenzie (d. 2001), A Concise Pahlavi Dictionary (Oxford University Press, 1971)"
+  gharib_sogdian: "B. Gharib (d. 2020), Sogdian Dictionary (Farhangan Publications, Tehran, 1995)"
+  hangin_mn: "Gombojab Hangin (d. 1989), A Modern Mongolian-English Dictionary (Indiana Univ. RIFIAS, 1986)"
+  kahane_tietze: "Kahane, Kahane & Tietze (d. 1992/2003), The Lingua Franca in the Levant (Univ. of Illinois Press, 1958)"
+  dlt_auezova: "Z.-A. M. Auezova, DLT Russian translation (Daik-Press, Almaty, 2005)"
+  dlt_chinese: "DLT Chinese translation (3 vols, China)"
+  dlt_dabirsiyaghi: "M. Dabirsiyaghi, DLT Persian translation (IHCS, Tehran, 1996)"
+  dlt_uyghur: "DLT Modern Uyghur translation (Xinjiang People's Press, 2015)"
+  vatec: "VATEC-Projekt (Goethe Univ. Frankfurt, 2005; explicit 'no republication without consent')"
+  vatec_compiled: "VATEC compiled editions (Goethe Univ. Frankfurt, 2001/2005; explicit 'no republication without consent')"
+  manichaeism_db: "S. N. C. Lieu, Database of Manichaean Texts (explicit 'Private research use only; no redistribution')"
+
+# Specific works inside otherwise open multi-work sources that are unambiguously foreign-copyrighted.
+restricted_works:
+  gronbech_cc:komanisches_wb_1942: "Kaare Gronbech (d. 1957), Komanisches Worterbuch (Munksgaard, Copenhagen, 1942; in copyright through 2027). Leaves TDK's Turkish translation gronbech_cc:kuman_lehcesi_1992 open."
+  reocr_ia:rasanen_vewt_1969: "Martti Rasanen (d. 1976), VEWT (Finno-Ugrian Society, Helsinki, 1969; in copyright until 2047)"
+  reocr_ia:sevortyan_estja1: "E. V. Sevortyan (d. 1978), ESTJa Vol. 1 (Nauka, Moscow, 1974)"
+  reocr_ia:sevortyan_estja2b: "E. V. Sevortyan (d. 1978), ESTJa Vol. 2 (Nauka, Moscow, 1978)"
+  reocr_ia:sevortyan_estja3: "E. V. Sevortyan (d. 1978), ESTJa Vol. 3 (Nauka, Moscow, 1980)"
+  reocr_ia:sevortyan_estja4zhj: "E. V. Sevortyan & L. S. Levitskaya, ESTJa Vol. 4 (Moscow, 1989)"
+  reocr_ia:sevortyan_estja5k: "L. S. Levitskaya, A. V. Dybo & V. I. Rassadin, ESTJa Vol. 5 (Moscow, 1997)"
+  open_chronicles:sevortyan_estja6: "L. S. Levitskaya, A. V. Dybo & V. I. Rassadin, ESTJa Vol. 6 (Moscow, 2000)"
+  open_chronicles:sevortyan_estja7: "G. F. Blagova et al., ESTJa Vol. 7 (Vostochnaya Literatura RAN, Moscow, 2003)"
+
+# Sources whose text remains open (or linked-only) while page images held by foreign institutions
+# are excluded from public /crop.png serving per corpus/curation/RIGHTS.md.
+crop_blocked_sources:
+  - bbaw_dta
+  - gallica
+  - turfan_tt
+
+# Case-insensitive substrings in local PDF paths belonging to restricted foreign editions/collections.
+crop_blocked_pdf_hints:
+  - gallica
+  - bbaw
+  - princeton
+  - harvard
+  - clauson
+  - dankoff
+  - rasanen
+  - sevortyan
+  - estja
+  - bailey
+  - mackenzie
+  - gharib
+  - doerfer_tmen
+  - boeschoten
+  - martirosyan
+  - hangin
+  - kahane
+  - komanisches
+
+# Researched and intentionally kept OPEN (per minimal-restriction policy):
+# - tietze_tettl: TUBA (Turkish Academy of Sciences) edition edited by Semih Tezcan (Turkish institutional clearance)
+# - reocr_ia:doerfer_tezcan_khalaj_1980: co-authored by Semih Tezcan & officially OA on Hungarian Academy REAL-EOD
+# - ronatas_real, ronatas_szeged, edpt_index: official OA Hungarian Academy / Univ. of Szeged repositories
+# - turkicacademy, dts_2016, open_chronicles:dybo_2013_turkic_basic_etym: written Turkic Academy permission (2026-11-27)
+# - cetom (Martin Braun permission), baxter_sagart (user permission + open UMich list)
+# - starling_db, cldf_starostinaltaic, bitig, turfan_tt (text): publicly hosted / uncertain legacy terms -> kept open
+# - All Turkish-cleared editions, public-domain works, and CC/open-licensed works (with licence headers emitted)

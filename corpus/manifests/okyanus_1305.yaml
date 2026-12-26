@@ -1,0 +1,51 @@
+schema: kam-source/1
+id: mutercim_asim_okyanus_1888
+title: Mütercim Âsım, el-Okyânûsu'l-Basît (Kâmûs Tercümesi), İstanbul print 1305/1888 (3 vols.)
+applies_to:
+  corpus: base
+  work_ids:
+  - nis_cited:okyanus_1305
+bucket: dictionaries
+language: Arabic / Ottoman Turkish
+script: Arabic
+work:
+  id: work:kamus-tercumesi-asim
+  title: el-Okyânûsu'l-Basît fî Tercemeti'l-Kâmûsi'l-Muhît
+  author: Mütercim Ahmed Âsım Efendi
+  composed:
+    from: 1805
+    to: 1810
+    as_written: translated 1805–1810; first print 1815–17
+    basis: editor_stated
+    stated_in:
+      url: https://archive.org/details/OkyanusUlBasitTercumetUlKamusUlMuhitCild1
+      note: TDV İA
+witness:
+  id: print/okyanus-1305-1888
+  holder: TBMM Kütüphanesi copy (İstanbul print 1305 AH / 1888 CE)
+  kind: print
+  recension: original
+  copied:
+    from: 1887
+    to: 1888
+    as_written: printed İstanbul 1305 AH / 1887–88 CE
+    basis: colophon
+    stated_in:
+      url: https://archive.org/details/OkyanusUlBasitTercumetUlKamusUlMuhitCild1
+      note: title page
+edition:
+  id: ed:okyanus-1888
+  kind: dictionary
+  title: el-Okyânûsu'l-Basît (İstanbul 1305/1888)
+  year: 1888
+  of_witness:
+  - print/okyanus-1305-1888
+copy:
+  url: https://archive.org/details/OkyanusUlBasitTercumetUlKamusUlMuhitCild1
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain (1888)
+    redistribute: true
+    max_quote_chars: 500
+default_role: text

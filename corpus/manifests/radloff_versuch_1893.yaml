@@ -1,0 +1,70 @@
+schema: kam-source/1
+id: radloff1893_versuch_ia
+title: Opyt slovarja tjurkskix narečij / Versuch eines Wörterbuches der Türk-Dialecte (St. Petersburg 1893–1911, 4 vols.)
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:opytslovariatiu00radlgoog
+  - archiveorg:opytslovariatiu01radlgoog
+  - archiveorg:opytslovariatiu02radlgoog
+  - archiveorg:opytslovariatiu03radlgoog
+bucket: dictionaries
+language: Turkic dialects / Russian / German
+script: Cyrillic + Latin
+work:
+  id: work:radloff1893_versuch_ia
+  title: Opyt slovarja tjurkskix narečij / Versuch eines Wörterbuches der Türk-Dialecte (St. Petersburg 1893–1911, 4 vols.)
+  author: Wilhelm Radloff
+  composed:
+    from: 1893
+    to: 1911
+    as_written: 1893–1911
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/opytslovariatiu00radlgoog
+      note: Opyt slovarja tjurkskix narečij / Versuch eines Wörterbuches der Türk-Dialecte (St. Petersburg 1893–1911, 4
+        vols.)
+witness:
+  id: print/radloff1893_versuch_ia
+  holder: published 1893–1911
+  kind: print
+  recension: original
+  copied:
+    from: 1893
+    to: 1911
+    as_written: published 1893–1911
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/opytslovariatiu00radlgoog
+      note: Opyt slovarja tjurkskix narečij / Versuch eines Wörterbuches der Türk-Dialecte (St. Petersburg 1893–1911, 4
+        vols.)
+edition:
+  id: ed:radloff1893_versuch_ia
+  kind: dictionary
+  title: Opyt slovarja tjurkskix narečij / Versuch eines Wörterbuches der Türk-Dialecte (St. Petersburg 1893–1911, 4 vols.)
+  year: 1911
+  of_witness:
+  - print/radloff1893_versuch_ia
+copy:
+  url: https://archive.org/details/opytslovariatiu00radlgoog
+  text:
+    kind: third_party_ocr
+    ocr_status: broken
+    missing_scripts:
+    - Arabic
+    ocr_note: Archive.org scans have heavily broken OCR (0.0% Arabic; vol. 4 has only 1 page). Prefer clean source_id='radloff_versuch' or inspect scans via kam_browse + kam_page_image.
+    reocr_work_ids:
+    - radloff_versuch:bd1_th1
+    - radloff_versuch:bd1_th2
+    - radloff_versuch:bd2_th1
+    - radloff_versuch:bd2_th2
+    - radloff_versuch:bd3_th1
+    - radloff_versuch:bd3_th2
+    - radloff_versuch:bd4_th1
+    - radloff_versuch:bd4_th2
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Archive.org scans of Radloff's 4-volume comparative dialect dictionary (paired with clean re-OCR source radloff_versuch).

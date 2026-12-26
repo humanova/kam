@@ -1,0 +1,59 @@
+schema: kam-source/1
+id: arat1947_kutadgu_bilig_metin
+title: 'Kutadgu Bilig I: Metin, haz. Reşid Rahmeti Arat (İstanbul: Millî Eğitim Basımevi / TDK, 1947)'
+applies_to:
+  corpus: base
+  work_ids:
+  - arat_kb:metin1947
+bucket: Karakhanid
+language: Karakhanid (Middle) Turkic
+script: Latin
+work:
+  id: work:arat1947_kutadgu_bilig_metin
+  title: 'Kutadgu Bilig I: Metin, haz. Reşid Rahmeti Arat (İstanbul: Millî Eğitim Basımevi / TDK, 1947)'
+  author: Yûsuf Hâs Hâcib
+  composed:
+    from: 1069
+    to: 1070
+    as_written: 1069–1070
+    basis: text_internal
+    stated_in:
+      url: https://archive.org/details/kutadgubilig1metin
+      note: 'Kutadgu Bilig I: Metin, haz. Reşid Rahmeti Arat (İstanbul: Millî Eğitim Basımevi / TDK, 1947)'
+witness:
+  id: collated/arat1947_kutadgu_bilig_metin
+  holder: Vienna/Herat (1439), Cairo & Fergana MSS
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1200
+    to: 1439
+    as_written: surviving MSS Fergana (13th–14th c.), Cairo (undated), Vienna/Herat (1439)
+    basis: editor_stated
+    stated_in:
+      url: https://archive.org/details/kutadgubilig1metin
+      note: Arat 1947 introduction
+edition:
+  id: ed:arat1947_kutadgu_bilig_metin
+  kind: critical
+  title: 'Kutadgu Bilig I: Metin, haz. Reşid Rahmeti Arat (İstanbul: Millî Eğitim Basımevi / TDK, 1947)'
+  year: 1947
+  of_witness:
+  - collated/arat1947_kutadgu_bilig_metin
+copy:
+  url: https://archive.org/details/kutadgubilig1metin
+  text:
+    kind: own_ocr
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+zones:
+- match: ':page:part1:0(?:0[1-9]|1[0-9]|2[0-9])[LR]$'
+  role: front_matter
+- match: ':page:part8:04(?:0R|1[LR])$'
+  role: apparatus
+default_role: transcription
+notes: Arat's critical edition of Kutadgu Bilig (composed 462 AH / 1069–70 CE; surviving MSS Vienna/Herat 1439, Cairo undated,
+  Fergana 13th–14th c.). Part 1 pages 001R–029R are Arat's 1947 Turkish introduction/TOC (Roman pp. I–LIX, zoned front_matter);
+  part 8 pages 040R–041R are errata (Düzeltmeler, zoned apparatus). Copy-layer safe date requires checking individual witness sigla.

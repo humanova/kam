@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: ktb_celili_divan
+title: Celilî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:celili_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-celili_divan
+  title: Celilî Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Hâmidîzâde Bursalı Celîlî, b. 893/1487-88, d. 977/1569-70 or shortly
+      after)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-211944/celili-divani.html
+      note: İsmail Ünver, 'Celîlî, Hâmidîzâde', TDV İslâm Ansiklopedisi vol. 7, pp. 268-269, https://islamansiklopedisi.org.tr/celili-hamidizade;
+        KTB e-kitap TR-211944
+    from: 1487
+    to: 1570
+witness:
+  id: collated/celili_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-celili_divan
+  kind: critical
+  title: Celilî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/celili_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-211944/celili-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (İsmail Ünver, ''Celîlî, Hâmidîzâde'', TDV İslâm Ansiklopedisi
+  vol. 7, pp. 268-269, https://islamansiklopedisi.org.tr/celili-hamidizade; KTB e-kitap TR-211944). Because KTB e-kitap
+  collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated
+  claims require caveat: later_copy). Upper bound 1570 corresponds to 977 AH (1569-70); TDV and KTB intro note he died in
+  1569-70 or shortly thereafter.'

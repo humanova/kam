@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: ktb_behisti_ahmed_iskender_name
+title: Behiştî Ahmed-İskender-nâme (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:behisti_ahmed_iskender_name
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-behisti_ahmed_iskender_name
+  title: Behiştî Ahmed-İskender-nâme
+  composed:
+    as_written: 909 AH / 1503–04 CE (Behiştî Ahmed Sinan, İskender-nâme)
+    basis: text_internal
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-206269/behisti-ahmed-iskender-name.html
+      note: KTB e-kitap (https://ekitap.ktb.gov.tr/TR-206269/behisti-ahmed-iskender-name.html)
+    from: 1503
+    to: 1504
+witness:
+  id: collated/behisti_ahmed_iskender_name-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-behisti_ahmed_iskender_name
+  kind: critical
+  title: Behiştî Ahmed-İskender-nâme (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/behisti_ahmed_iskender_name-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-206269/behisti-ahmed-iskender-name.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (KTB e-kitap (https://ekitap.ktb.gov.tr/TR-206269/behisti-ahmed-iskender-name.html)).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy).'

@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: open_tbmm_tasvir_1862
+applies_to:
+  corpus: base
+  work_ids:
+  - open_press:tbmm_tasvir_i_efkar_1862
+bucket: Ottoman
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: tasvir_i_efkar
+  title: Tasvîr-i Efkâr
+  author: İbrâhim Şinâsî & Nâmık Kemâl
+  composed:
+    from: 1862
+    to: 1863
+    as_written: 1278–1279 AH (1862–1863 CE)
+    basis: colophon
+witness:
+  id: tbmm_tasvir_1862_issues
+  holder: TBMM Kütüphanesi Açık Erişim (TTK collection)
+  shelfmark: DSpace item 892b1492-2b7b-444a-84b2-f3313a450a69
+  kind: print
+  recension: original
+  copied:
+    from: 1862
+    to: 1863
+    as_written: 1278–1279 AH (1862–1863 CE)
+    basis: colophon
+edition:
+  id: tbmm_tasvir_1862_ed
+  kind: newspaper
+  title: Tasvîr-i Efkâr (1278–1279 H. issues)
+  year: 1862
+  of_witness:
+  - tbmm_tasvir_1862_issues
+copy:
+  url: https://acikerisim.tbmm.gov.tr/items/892b1492-2b7b-444a-84b2-f3313a450a69
+  landing_url: https://acikerisim.tbmm.gov.tr/items/892b1492-2b7b-444a-84b2-f3313a450a69
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain (1862–1863 Ottoman print); TBMM Open Access
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: Flagship Tanzimat political & literary newspaper founded by Şinâsî (1862); TBMM Açık Erişim open PDFs.

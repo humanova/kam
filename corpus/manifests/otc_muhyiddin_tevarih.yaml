@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: otc_muhyiddin_tevarih
+title: 'Mehmed Muhyiddin Çelebi: Tevarih-i Al-i Osman (OTC Latin transliteration)'
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:tevarih-i-ali-osman_mehmed-muhyiddin-celebi_1684.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_muhyiddin_tevarih
+  title: 'Mehmed Muhyiddin Çelebi: Tevarih-i Al-i Osman'
+  composed:
+    as_written: 'compiled to early Zilhicce 956/Dec 1549; author d. 957/1550; only the part after 895/1490 is his own (OTC
+      curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tevarih-i-ali-osman_mehmed-muhyiddin-celebi_1684.txt
+      note: Yusuf Küçükdağ, 'Muhyiddin Mehmed Şah', TDV İslâm Ansiklopedisi vol. 31, pp. 84-85, https://islamansiklopedisi.org.tr/muhyiddin-mehmed-sah
+    from: 1549
+    to: 1550
+  author: Muhyiddin Mehmed Şah (Molla Çelebi / Zenbillizâde, d. 957/1550)
+witness:
+  id: otc-witness/otc_muhyiddin_tevarih
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_muhyiddin_tevarih
+  kind: transcription
+  title: 'Mehmed Muhyiddin Çelebi: Tevarih-i Al-i Osman (BUCOLIN OTC-Corpus)'
+  year: 2015
+  of_witness:
+  - otc-witness/otc_muhyiddin_tevarih
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tevarih-i-ali-osman_mehmed-muhyiddin-celebi_1684.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: 'OTC 1684 unsupported. Identification by OTC title only (TDV: Karslızâde Cemâleddin calls the work ''Mehmed Muhyiddin
+  Tarihi''); the OTC excerpt (with ''(eksik)'' lacunae) covers events only up to c.1472, which per TDV is the section taken
+  from earlier anonymous Tevârîh - so the language of this portion may be older than 1549. Edition used by OTC not identified.'

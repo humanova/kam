@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: boeschoten2022_emt
+title: 'A Dictionary of Early Middle Turkic (Leiden–Boston: Brill, 2022)'
+applies_to:
+  corpus: base
+  work_ids:
+  - boeschoten_emt:dict
+bucket: dictionaries
+language: Early Middle Turkic / English
+script: Latin
+work:
+  id: work:boeschoten2022_emt
+  title: 'A Dictionary of Early Middle Turkic (Leiden–Boston: Brill, 2022)'
+  author: Hendrik Boeschoten
+  composed:
+    from: 2022
+    to: 2022
+    as_written: '2022'
+    basis: catalogue
+    stated_in:
+      url: https://brill.com/
+      note: 'A Dictionary of Early Middle Turkic (Leiden–Boston: Brill, 2022)'
+witness:
+  id: print/boeschoten2022_emt
+  holder: published 2022–2022
+  kind: print
+  recension: original
+  copied:
+    from: 2022
+    to: 2022
+    as_written: published 2022
+    basis: catalogue
+    stated_in:
+      url: https://brill.com/
+      note: 'A Dictionary of Early Middle Turkic (Leiden–Boston: Brill, 2022)'
+edition:
+  id: ed:boeschoten2022_emt
+  kind: dictionary
+  title: 'A Dictionary of Early Middle Turkic (Leiden–Boston: Brill, 2022)'
+  year: 2022
+  of_witness:
+  - print/boeschoten2022_emt
+copy:
+  url: https://brill.com/
+  text:
+    kind: born_digital
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: text
+notes: Modern scholarly dictionary synthesizing Karakhanid and Khwarezmian Middle Turkic.

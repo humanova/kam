@@ -1,0 +1,58 @@
+schema: kam-source/1
+id: steingass1892_ia_scan
+title: A Comprehensive Persian-English Dictionary (Archive.org IA scan, London 1892)
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:AComprehensivePersian-EnglishDictionary-FrancisJosephSteingass
+bucket: donor-language sources
+language: Persian / Arabic / English
+script: Arabic + Latin
+work:
+  id: work:steingass1892_persian_english
+  title: A Comprehensive Persian-English Dictionary
+  author: Francis Joseph Steingass
+  composed:
+    from: 1892
+    to: 1892
+    as_written: '1892'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/AComprehensivePersian-EnglishDictionary-FrancisJosephSteingass
+      note: London, W. H. Allen & Co., 1892
+witness:
+  id: print/steingass1892_ia_scan
+  holder: published 1892
+  kind: print
+  recension: original
+  copied:
+    from: 1892
+    to: 1892
+    as_written: published 1892
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/AComprehensivePersian-EnglishDictionary-FrancisJosephSteingass
+      note: London, W. H. Allen & Co., 1892
+edition:
+  id: ed:steingass1892_ia_scan
+  kind: dictionary
+  title: A Comprehensive Persian-English Dictionary (London 1892)
+  year: 1892
+  of_witness:
+  - print/steingass1892_ia_scan
+copy:
+  url: https://archive.org/details/AComprehensivePersian-EnglishDictionary-FrancisJosephSteingass
+  text:
+    kind: third_party_ocr
+    ocr_status: missing_script
+    missing_scripts:
+    - Arabic
+    ocr_note: IA scan drops 100% of Persian/Arabic script (0.0% Arabic across 1,545 pp.). Use clean structured companion steingass_tb:entries (69,888 entries) or inspect scans via kam_page_image.
+    reocr_work_ids:
+    - steingass_tb:entries
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Archive.org scan of Steingass (1892); clean structured TEI edition lives at steingass_tb:entries.

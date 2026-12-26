@@ -1,0 +1,61 @@
+schema: kam-source/1
+id: ipsirli1999_tarih_i_selaniki
+title: Selânikî Mustafa Efendi, Târîh-i Selânikî (971–1008 / 1563–1600), ed. Mehmet İpşirli (TTK 1999, 2 vols.)
+applies_to:
+  corpus: base
+  work_ids:
+  - nis_cited:selaniki_ipsirli
+  - reocr_ia:selaniki_ipsirli
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:tarih-i-selaniki
+  title: Târîh-i Selânikî
+  author: Selânikî Mustafa Efendi (d. c. 1600)
+  composed:
+    from: 1563
+    to: 1600
+    as_written: contemporaneous Ottoman chronicle covering 971–1008 AH / 1563–1600 CE
+    basis: text_internal
+    stated_in:
+      url: https://archive.org/details/selaniki-mustafa-efendi-tarih-i-selaniki-1
+      note: İpşirli 1999 title & intro
+witness:
+  id: collated/selaniki-ipsirli-mss
+  holder: Süleymaniye Es'ad Efendi / Topkapı Revan 1138 / Hamidiye (collated MSS)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:ipsirli-1999-selaniki
+  kind: critical
+  title: Selânikî Mustafa Efendi, Tarih-i Selânikî, haz. Mehmet İpşirli, 2 cilt (TTK, Ankara 1999)
+  editors:
+  - Mehmet İpşirli
+  year: 1999
+  of_witness:
+  - collated/selaniki-ipsirli-mss
+copy:
+  url: https://archive.org/details/selaniki-mustafa-efendi-tarih-i-selaniki-1
+  text:
+    kind: own_ocr
+    ocr_status: degraded
+    ocr_note: Base ClearScan PDF (nis_cited:selaniki_ipsirli) drops diacritics and lines; prefer clean Tesseract companion reocr_ia:selaniki_ipsirli (complete, 536 pp.) or inspect scans via kam_page_image.
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+zones:
+- match: :v1:p([1-9]|1\d|2[0-8])(?::|$)
+  role: editor_prose
+- match: :v2:p([1-9]|1[0-6])(?::|$)
+  role: front_matter
+- match: :v2:p258(?::|$)
+  role: apparatus
+- match: :v2:p259(?::|$)
+  role: glossary
+- match: :v2:p(26\d|27\d|28\d|29[0-2])(?::|$)
+  role: index
+default_role: transcription
+notes: Zones out Vol. 1 Önsöz/Giriş/Fihrist (v1:p1–28), Vol. 2 Fihrist (v2:p1–16), apparatus (v2:p258), glossary (v2:p259),
+  and İndeks (v2:p260–292). Covers both base ClearScan records and clean Tesseract re-OCR overlay records.

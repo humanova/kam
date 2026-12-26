@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: semseddin_sami1899_kamus_i_turki
+title: 'Kâmûs-ı Türkî (İstanbul: İkdâm Matbaası, 1317–1318 / 1899–1901)'
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:kamusu-turki
+bucket: dictionaries
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: work:semseddin_sami1899_kamus_i_turki
+  title: 'Kâmûs-ı Türkî (İstanbul: İkdâm Matbaası, 1317–1318 / 1899–1901)'
+  author: Şemseddin Sâmî
+  composed:
+    from: 1899
+    to: 1901
+    as_written: 1899–1901
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/kamusu-turki
+      note: 'Kâmûs-ı Türkî (İstanbul: İkdâm Matbaası, 1317–1318 / 1899–1901)'
+witness:
+  id: print/semseddin_sami1899_kamus_i_turki
+  holder: published 1899–1901
+  kind: print
+  recension: original
+  copied:
+    from: 1899
+    to: 1901
+    as_written: published 1899–1901
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/kamusu-turki
+      note: 'Kâmûs-ı Türkî (İstanbul: İkdâm Matbaası, 1317–1318 / 1899–1901)'
+edition:
+  id: ed:semseddin_sami1899_kamus_i_turki
+  kind: dictionary
+  title: 'Kâmûs-ı Türkî (İstanbul: İkdâm Matbaası, 1317–1318 / 1899–1901)'
+  year: 1899
+  of_witness:
+  - print/semseddin_sami1899_kamus_i_turki
+copy:
+  url: https://archive.org/details/kamusu-turki
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Landmark monolingual Ottoman Turkish dictionary (1317–18 AH / 1899–1901 CE); re-OCR'd with Tesseract ara+fas.

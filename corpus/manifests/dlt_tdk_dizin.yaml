@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: dlt_tdk_dizin
+applies_to:
+  corpus: base
+  work_ids:
+  - dlt_tdk_dizin:dizin
+bucket: dictionaries
+language: Karakhanid / Turkish
+script: Latin
+work:
+  id: dlt_atalay_dizin
+  title: Divanü Lûgat-it-Türk Dizini (Endeks, Besim Atalay, TDK)
+  author: Besim Atalay
+  composed:
+    from: 1943
+    to: 1943
+    as_written: published 1943 (TDK index to DLT)
+    basis: colophon
+witness:
+  id: tdk_1943_dlt_dizin
+  holder: Türk Dil Kurumu
+  shelfmark: TDK DLT Dizini (1943)
+  kind: print
+  recension: original
+  copied:
+    from: 1943
+    to: 1943
+    as_written: '1943'
+    basis: colophon
+edition:
+  id: atalay_1943_dizin
+  kind: dictionary
+  title: Divanü Lûgat-it-Türk Dizini
+  editors:
+  - Besim Atalay
+  year: 1943
+  of_witness:
+  - tdk_1943_dlt_dizin
+copy:
+  url: https://sozluk.gov.tr/
+  text:
+    kind: born_digital
+  rights:
+    licence: TDK reference index; research use cleared
+    redistribute: false
+    max_quote_chars: 300
+default_role: glossary
+notes: Modern Turkish index/glossary to DLT (Atalay 1943). Zoned as glossary so Turkish glosses never masquerade
+  as 1072 Karakhanid attestations.

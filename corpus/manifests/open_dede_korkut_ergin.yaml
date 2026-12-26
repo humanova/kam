@@ -1,0 +1,57 @@
+schema: kam-source/1
+id: open_dede_korkut_ergin
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:dede_korkut_ergin
+bucket: Old Anatolian
+language: Turkish
+script: Latin
+work:
+  id: kitab_i_dede_korkut
+  title: Kitâb-ı Dede Korkut
+  composed:
+    from: 1400
+    to: 1500
+    as_written: 15th-century Oghuz epic redaction
+    basis: editor_estimate
+witness:
+  id: dede_korkut_ergin_popular
+  holder: Boğaziçi Yayınları (popular modernised edition)
+  shelfmark: Based on Dresden Mscr.Dresd.Ea.86 & Vatican Vat.turc.102 (modernised)
+  kind: print
+  recension: modernised
+  copied:
+    from: 1969
+    to: 1969
+    as_written: first published 1969 (popular modernised ed.)
+    basis: editor_stated
+edition:
+  id: ergin_bogazici_popular
+  kind: modernised
+  title: Dede Korkut Kitabı (Boğaziçi Yayınları)
+  editors:
+  - Muharrem Ergin
+  year: 1969
+  of_witness:
+  - dede_korkut_ergin_popular
+copy:
+  url: https://archive.org/details/muharrem-ergin-dede-korkut-kitabi
+  landing_url: https://archive.org/details/muharrem-ergin-dede-korkut-kitabi
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-11
+  role: editor_prose
+- pages: 12-213
+  role: translation
+- pages: '214'
+  role: front_matter
+default_role: translation
+notes: Boğaziçi Yayınları popular modernised Turkish rendering (NOT the 1958 TDK critical transcription). Use
+  only as a modern finding aid; primary OAT attestations must verify against the Dresden/Vatican MSS or the 1916
+  Kilisli Rifat print.

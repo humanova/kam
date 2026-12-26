@@ -1,0 +1,57 @@
+schema: kam-source/1
+id: vambery1867_cagataische
+title: 'Čagataische Sprachstudien (Leipzig: Brockhaus, 1867)'
+applies_to:
+  corpus: base
+  work_ids:
+  - pd_turkic:10522453bsb
+  - reocr_ia:vambery_1867
+bucket: dictionaries
+language: Chagatai / German
+script: Latin + Arabic
+work:
+  id: work:vambery1867_cagataische
+  title: 'Čagataische Sprachstudien (Leipzig: Brockhaus, 1867)'
+  author: Hermann Vámbéry
+  composed:
+    from: 1867
+    to: 1867
+    as_written: '1867'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/10522453bsb
+      note: 'Čagataische Sprachstudien (Leipzig: Brockhaus, 1867)'
+witness:
+  id: print/vambery1867_cagataische
+  holder: published 1867–1867
+  kind: print
+  recension: original
+  copied:
+    from: 1867
+    to: 1867
+    as_written: published 1867
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/10522453bsb
+      note: 'Čagataische Sprachstudien (Leipzig: Brockhaus, 1867)'
+edition:
+  id: ed:vambery1867_cagataische
+  kind: dictionary
+  title: 'Čagataische Sprachstudien (Leipzig: Brockhaus, 1867)'
+  year: 1867
+  of_witness:
+  - print/vambery1867_cagataische
+copy:
+  url: https://archive.org/details/10522453bsb
+  text:
+    kind: third_party_ocr
+    ocr_status: broken
+    missing_scripts:
+    - Arabic
+    ocr_note: BSB/IA OCR is heavily garbled with 0.0% Arabic script across 374 pp.; 0 hits does not prove absence. Inspect pages via kam_browse + kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Early Chagatai chrestomathy and glossary.

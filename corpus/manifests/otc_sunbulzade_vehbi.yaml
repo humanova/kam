@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: otc_sunbulzade_vehbi
+title: Münâcât (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:munacat_sunbulzade-vehbi_1790.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_sunbulzade_vehbi
+  title: Münâcât
+  composed:
+    as_written: 'Divan: Persian divançe dated 1204/1789-90, other five sections 1205/1790-91 (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/munacat_sunbulzade-vehbi_1790.txt
+      note: Selim Sırrı Kuru, 'Sünbülzâde Vehbî', TDV İslâm Ansiklopedisi vol. 38, pp. 140-141, https://islamansiklopedisi.org.tr/sunbulzade-vehbi
+    from: 1789
+    to: 1791
+  author: Sünbülzâde Vehbî (d. 29 Apr 1809)
+witness:
+  id: otc-witness/otc_sunbulzade_vehbi
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_sunbulzade_vehbi
+  kind: transcription
+  title: Münâcât (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_sunbulzade_vehbi
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/munacat_sunbulzade-vehbi_1790.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: 'OTC 1790 is consistent with the Divan''s compilation date. File (4,935 lines) is the whole Divan, not only a münâcât:
+  sampled lines are kasîdes and gazels with the mahlas Vehbî. Individual poems may be earlier than the compilation.'

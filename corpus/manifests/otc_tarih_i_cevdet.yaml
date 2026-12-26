@@ -1,0 +1,55 @@
+schema: kam-source/1
+id: otc_tarih_i_cevdet
+title: Tarih-i Cevdet (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:tarihi-cevdet_ahmet-cevdet-pasa_1884.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_tarih_i_cevdet
+  title: Tarih-i Cevdet
+  composed:
+    as_written: 'written 14 Muharrem 1270/17 Oct 1853 - early 1300/1882; 1st ed. complete (vol. III 1857); expanded intro
+      in 3rd ed. 1309/1891 (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tarihi-cevdet_ahmet-cevdet-pasa_1884.txt
+      note: Zeki Arıkan, 'Târîh-i Cevdet', TDV İslâm Ansiklopedisi vol. 40, pp. 75-77, https://islamansiklopedisi.org.tr/tarih-i-cevdet
+    from: 1853
+    to: 1882
+  author: Ahmed Cevdet Paşa
+witness:
+  id: otc-witness/otc_tarih_i_cevdet
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1854
+    to: 1884
+    as_written: contemporaneous Ottoman print/issues (1854–1884)
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tarihi-cevdet_ahmet-cevdet-pasa_1884.txt
+      note: Zeki Arıkan, 'Târîh-i Cevdet', TDV İslâm Ansiklopedisi vol. 40, pp. 75-77, https://islamansiklopedisi.org.tr/tarih-i-cevdet
+edition:
+  id: ed:otc_tarih_i_cevdet
+  kind: transcription
+  title: Tarih-i Cevdet (BUCOLIN OTC-Corpus)
+  year: 1884
+  of_witness:
+  - otc-witness/otc_tarih_i_cevdet
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tarihi-cevdet_ahmet-cevdet-pasa_1884.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1884 is neither start nor end (2nd ed. began 1302-1303/1885-86). File is a 91-line excerpt of the introduction;
+  TDV says the 3rd ed. (1309/1891) greatly expanded vol. I's introduction, so this excerpt may represent the later revised
+  text - edition not identified. Text reads 'mebde'i olan bin iki yüz seksen sekiz' (sic, reading kept).

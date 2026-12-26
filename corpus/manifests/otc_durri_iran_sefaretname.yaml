@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: otc_durri_iran_sefaretname
+title: İran Sefaretnamesi (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:iran-sefaretnamesi_ahmet-durri-efendi_1721.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_durri_iran_sefaretname
+  title: İran Sefaretnamesi
+  composed:
+    as_written: 'embassy Aug 1720 - return 15 Safer 1134/5 Dec 1721; report presented after return (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/iran-sefaretnamesi_ahmet-durri-efendi_1721.txt
+      note: Aydın Talay, 'Dürrî Ahmed Efendi', TDV İslâm Ansiklopedisi vol. 10, pp. 34-35, https://islamansiklopedisi.org.tr/durri-ahmed-efendi
+    from: 1721
+    to: 1722
+  author: Dürrî Ahmed Efendi (d. 1135/1722)
+witness:
+  id: otc-witness/otc_durri_iran_sefaretname
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_durri_iran_sefaretname
+  kind: transcription
+  title: İran Sefaretnamesi (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_durri_iran_sefaretname
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/iran-sefaretnamesi_ahmet-durri-efendi_1721.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1721 is consistent (date of return/report). Range = return (Dec 1721) to author's death (Dec 1722); TDV gives
+  no explicit writing date. Text first printed within Râşid Târihi (V, 372-398).

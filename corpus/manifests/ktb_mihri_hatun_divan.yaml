@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: ktb_mihri_hatun_divan
+title: Mihrî Hâtun Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:mihri_hatun_divan
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-mihri_hatun_divan
+  title: Mihrî Hâtun Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Mihrî Hâtun, b. c. 1456-1461, d. after 917/1512)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-208575/mihri-hatun-divani.html
+      note: Günay Kut, 'Mihrî Hatun', TDV İslâm Ansiklopedisi vol. 30, pp. 39-40, https://islamansiklopedisi.org.tr/mihri-hatun
+    from: 1456
+witness:
+  id: collated/mihri_hatun_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-mihri_hatun_divan
+  kind: critical
+  title: Mihrî Hâtun Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/mihri_hatun_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-208575/mihri-hatun-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Günay Kut, ''Mihrî Hatun'', TDV İslâm Ansiklopedisi
+  vol. 30, pp. 39-40, https://islamansiklopedisi.org.tr/mihri-hatun). Because KTB e-kitap collates multiple manuscripts
+  without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require
+  caveat: later_copy). Lower bound only (b. c. 1456-1461); exact death date is unknown (alive after 917/1512), so date_to
+  is left blank rather than inventing an arbitrary terminus ante quem.'

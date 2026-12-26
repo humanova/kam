@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: open_baburnama_v2
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:baburnama_beveridge_v2
+bucket: Khwarezm/Kipchak
+language: Chagatai
+script: Latin
+work:
+  id: baburnama
+  title: Bâbürnâme (Vekâyi-i Bâbürî), Vol. II
+  author: Zahîrüddîn Muhammed Bâbür
+  composed:
+    from: 1494
+    to: 1530
+    as_written: composed c. 1494–1530
+    basis: text_internal
+witness:
+  id: beveridge_1922_v2
+  holder: Luzac & Co., London (1922 Public Domain scholarly English edition from Hyderabad MS)
+  shelfmark: Beveridge 1922 Vol. II
+  kind: print
+  recension: original
+  copied:
+    from: 1922
+    to: 1922
+    as_written: '1922'
+    basis: colophon
+edition:
+  id: beveridge_1922_vol2
+  kind: translation
+  title: The Bābur-nāma in English (Memoirs of Bābur), Vol. II
+  editors:
+  - Annette Susannah Beveridge
+  year: 1922
+  of_witness:
+  - beveridge_1922_v2
+copy:
+  url: https://archive.org/details/baburnamainengli02babuuoft
+  landing_url: https://archive.org/details/baburnamainengli02babuuoft
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain (1922)
+    redistribute: true
+    max_quote_chars: 400
+default_role: translation
+notes: Vol. II of Beveridge (1922), including appendices and full Chagatai/Turki index.

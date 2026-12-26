@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: ahteri_kebir_1847
+title: Ahterî Mustafa b. Şemseddin Karahisârî, Ahterî-i Kebîr (composed 1545; İstanbul print 1263/1847)
+applies_to:
+  corpus: base
+  work_ids:
+  - nis_cited:ahteri_1847
+bucket: dictionaries
+language: Arabic / Ottoman Turkish
+script: Arabic
+work:
+  id: work:ahteri-i-kebir
+  title: Ahterî-i Kebîr
+  author: Ahterî Mustafa b. Şemseddin Karahisârî
+  composed:
+    from: 1545
+    to: 1545
+    as_written: completed 952 AH / 1545 CE (Kütahya)
+    basis: editor_stated
+    stated_in:
+      url: https://archive.org/details/ahteriyikebir00ahte
+      note: TDV İA 'Ahterî'
+witness:
+  id: print/ahteri-1263-1847
+  holder: 'Ohio State University copy (İstanbul: Dârü''t-Tıbâati''l-Âmire, 1263/1847)'
+  kind: print
+  recension: original
+  copied:
+    from: 1847
+    to: 1847
+    as_written: printed 1263 AH / 1847 CE, İstanbul
+    basis: colophon
+    stated_in:
+      url: https://archive.org/details/ahteriyikebir00ahte
+      note: print colophon
+edition:
+  id: ed:ahteri-1847
+  kind: dictionary
+  title: Ahterî-i Kebîr (İstanbul 1263/1847)
+  year: 1847
+  of_witness:
+  - print/ahteri-1263-1847
+copy:
+  url: https://archive.org/details/ahteriyikebir00ahte
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain (1847)
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Composed 1545, but this corpus copy is the 1847 print (safe date 1847; citing 1545 requires later_copy caveat).

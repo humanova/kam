@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: dlt_kabalci_2005
+title: 'Kâşgarlı Mahmud, Dîvânü Lugâti’t-Türk (Kabalcı ed., Seçkin Erdi & Serap Tuğba Yurteser, 2005)'
+applies_to:
+  corpus: base
+  work_ids:
+  - dlt_kabalci:divan
+bucket: Karakhanid
+language: Karakhanid Turkic / Modern Turkish
+script: Latin
+work:
+  id: work:kashgari_dlt
+  title: Dīwān Lughāt al-Turk
+  author: Maḥmūd al-Kāshgharī
+  composed:
+    from: 1072
+    to: 1077
+    as_written: 1072–1077 CE (464–469 AH)
+    basis: text_internal
+witness:
+  id: TR-Millet/AliEmiri-Arabi-4189
+  holder: Millet Yazma Eser Kütüphanesi, İstanbul
+  shelfmark: Ali Emîrî Arabî 4189
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1266
+    to: 1266
+    as_written: 664 AH / 1266 CE (colophon)
+    basis: colophon
+edition:
+  id: ed:kabalci_2005_dlt
+  kind: critical
+  title: "Dîvânü Lugâti't-Türk (İstanbul: Kabalcı Yayınevi, 2005)"
+  year: 2005
+  of_witness:
+  - TR-Millet/AliEmiri-Arabi-4189
+copy:
+  url: https://archive.org/details/divanu-lugatit-turk-kabalci
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+zones:
+- match: ':leaf0(?:0\d\d|1[01]\d|12[0-8])$'
+  role: front_matter
+- match: ':leaf0(?:7[2-9]\d|[89]\d\d)$'
+  role: glossary
+default_role: transcription
+notes: Leaves 1–128 are modern Turkish introductory/grammatical essays (front_matter); leaves 129–719 contain Karakhanid headwords alongside modern Turkish translations (timeline.py also filters translation-only lines); leaves 720+ are the modern linguistic glossary.

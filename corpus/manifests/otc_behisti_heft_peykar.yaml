@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: otc_behisti_heft_peykar
+title: Behişti (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:behişti_heft-peykar_1466.txt
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:otc_behisti_heft_peykar
+  title: Behişti
+  composed:
+    as_written: 'Bayezid II-era poet; no composition date found (author b. c.871/1466-67, d. 917/1511-12 [?]) (OTC curation:
+      author_lifespan)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/behişti_heft-peykar_1466.txt
+      note: Hasan Aksoy, 'Bihiştî Ahmed Sinan Çelebi', TDV İslâm Ansiklopedisi vol. 6, pp. 144-145, https://islamansiklopedisi.org.tr/bihisti-ahmed-sinan-celebi
+    from: 1466
+    to: 1512
+  author: Bihiştî (Behiştî) Ahmed Sinan Çelebi (c.1466-67 - 917/1511-12?)
+witness:
+  id: otc-witness/otc_behisti_heft_peykar
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_behisti_heft_peykar
+  kind: transcription
+  title: Behişti (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_behisti_heft_peykar
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/behişti_heft-peykar_1466.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC title/author swapped (title 'Behişti', author 'Heft Peykar'). OTC 1466 = author's birth year per Ménage (via
+  TDV). Range is the author's lifespan only. TDV lists his hamse without Heft Peyker; Ersen Ersoy (CBÜ SBE Dergisi 9/2,
+  2011, abstract read at arastirmax.com/en/node/26034) lists Heft Peyker in Behiştî's hamse. Text opens 'Yâ Rab eyle dile
+  feyzüñi müdâm' - attribution to this Behiştî not verified against an edition.

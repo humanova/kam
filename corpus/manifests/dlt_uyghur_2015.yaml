@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: dlt_uyghur_2015
+title: 'تۈركىي تىللار دىۋانى — Dīwān Lughāt al-Turk Modern Uyghur Translation & Index (Ürümqi, 2015)'
+applies_to:
+  corpus: base
+  work_ids:
+  - dlt_uyghur:diwan
+bucket: Karakhanid
+language: Karakhanid Turkic (Middle Turkic), Uyghur translation
+script: Arabic / Latin
+work:
+  id: work:kashgari_dlt
+  title: Dīwān Lughāt al-Turk
+  author: Maḥmūd al-Kāshgharī
+  composed:
+    from: 1072
+    to: 1077
+    as_written: 1072–1077 CE (464–469 AH)
+    basis: text_internal
+witness:
+  id: TR-Millet/AliEmiri-Arabi-4189
+  holder: Millet Yazma Eser Kütüphanesi, İstanbul
+  shelfmark: Ali Emîrî Arabî 4189
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1266
+    to: 1266
+    as_written: 664 AH / 1266 CE (colophon)
+    basis: colophon
+edition:
+  id: ed:dlt_uyghur_2015
+  kind: translation
+  title: 'تۈركىي تىللار دىۋانى — 突厥语大词典 维吾尔文全译本 + 索引本'
+  year: 2015
+  of_witness:
+  - TR-Millet/AliEmiri-Arabi-4189
+copy:
+  url: https://archive.org/details/diwan-lughat-al-turk
+  text:
+    kind: third_party_ocr
+    ocr_status: degraded
+    ocr_note: Modern Uyghur translation and index with degraded IA OCR; use dlt_dankoff_kelly or dlt_kabalci for Karakhanid primary citations.
+  rights:
+    licence: Internet Archive open scan; research reference only
+    redistribute: false
+    max_quote_chars: 300
+zones:
+- match: ':index:'
+  role: index
+default_role: translation
+notes: Modern Uyghur full translation (vols. 1–2) and index volume (2015) of Kāshgharī's Dīwān Lughāt al-Turk.
+  Zoned as translation/index so garbled Latin/Arabic OCR does not pollute primary 1072 Karakhanid or Old Uyghur timelines.

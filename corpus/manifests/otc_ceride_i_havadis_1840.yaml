@@ -1,0 +1,58 @@
+schema: kam-source/1
+id: otc_ceride_i_havadis_1840
+title: ceride-i Havadis (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:ceridei-havadis_UNK_1840.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_ceride_i_havadis_1840
+  title: ceride-i Havadis
+  composed:
+    as_written: 'OTC line 14: ''işbu Şaʻbân-ı şerîfin yirmi ikisi olan dünkü Pazar günü … dokuzuncu numero Cerîde-i Havâdis’e
+      ilâve'' (OTC curation: issue_range)'
+    basis: text_internal
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/ceridei-havadis_UNK_1840.txt
+      note: Ziyad Ebüzziyâ, 'Cerîde-i Havâdis', TDV İslâm Ansiklopedisi, https://islamansiklopedisi.org.tr/ceride-i-havadis
+        (first issue 1 Cemâziyelâhir 1256 / 31 July 1840; appeared every ten days at first; ran until 1864)
+    from: 1840
+    to: 1840
+  author: Cerîde-i Havâdis (owner William Churchill)
+witness:
+  id: otc-witness/otc_ceride_i_havadis_1840
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1840
+    to: 1840
+    as_written: contemporaneous Ottoman print/issues (1840–1840)
+    basis: text_internal
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/ceridei-havadis_UNK_1840.txt
+      note: Ziyad Ebüzziyâ, 'Cerîde-i Havâdis', TDV İslâm Ansiklopedisi, https://islamansiklopedisi.org.tr/ceride-i-havadis
+        (first issue 1 Cemâziyelâhir 1256 / 31 July 1840; appeared every ten days at first; ran until 1864)
+edition:
+  id: ed:otc_ceride_i_havadis_1840
+  kind: newspaper
+  title: ceride-i Havadis (BUCOLIN OTC-Corpus)
+  year: 1840
+  of_witness:
+  - otc-witness/otc_ceride_i_havadis_1840
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/ceridei-havadis_UNK_1840.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: 'OTC metadata ''1840'' is correct for the year. The file holds one supplement to issue 9, published two days before
+  the ''dünkü Pazar'' of 22 Şaban [1256], reporting the fall of Beirut. The year is not printed in the file. It follows
+  from the TDV start date (31 Jul 1840) plus ten-day frequency, which puts issue 9 about 80 days later. Conversion: 22 Şaban
+  1256 ≈ Sun 18 Oct 1840 (tabular calendar gives 19 Oct, ±1 day), so the supplement dates to ~19–20 Oct 1840.'

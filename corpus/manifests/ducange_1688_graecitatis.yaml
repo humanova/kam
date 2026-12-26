@@ -1,0 +1,59 @@
+schema: kam-source/1
+id: ducange1688_graecitatis
+title: Glossarium ad scriptores mediae et infimae Graecitatis (Lyon 1688, 2 vols.)
+applies_to:
+  corpus: base
+  work_ids:
+  - ducange_graec:bub_gb_IFNLAAAAcAAJ
+  - ducange_graec:bub_gb_aOhYAAAAcAAJ
+  - reocr_ia:ducange_ifnl
+  - reocr_ia:ducange_aohy
+bucket: donor-language sources
+language: Medieval Greek / Latin
+script: Greek + Latin
+work:
+  id: work:ducange1688_graecitatis
+  title: Glossarium ad scriptores mediae et infimae Graecitatis (Lyon 1688, 2 vols.)
+  author: Charles du Fresne, sieur du Cange
+  composed:
+    from: 1688
+    to: 1688
+    as_written: '1688'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_IFNLAAAAcAAJ
+      note: Glossarium ad scriptores mediae et infimae Graecitatis (Lyon 1688, 2 vols.)
+witness:
+  id: print/ducange1688_graecitatis
+  holder: published 1688–1688
+  kind: print
+  recension: original
+  copied:
+    from: 1688
+    to: 1688
+    as_written: published 1688
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_IFNLAAAAcAAJ
+      note: Glossarium ad scriptores mediae et infimae Graecitatis (Lyon 1688, 2 vols.)
+edition:
+  id: ed:ducange1688_graecitatis
+  kind: dictionary
+  title: Glossarium ad scriptores mediae et infimae Graecitatis (Lyon 1688, 2 vols.)
+  year: 1688
+  of_witness:
+  - print/ducange1688_graecitatis
+copy:
+  url: https://archive.org/details/bub_gb_IFNLAAAAcAAJ
+  text:
+    kind: third_party_ocr
+    ocr_status: missing_script
+    missing_scripts:
+    - Greek
+    ocr_note: Base IA OCR drops 100% of Greek script (0.0% across 1,301 pp.); search live Chandra OCR 2 companions reocr_ia:ducange_ifnl (Vol. 1, 699 pp., α..ν) and reocr_ia:ducange_aohy (Vol. 2, 611 pp., ξ..ω) — 95.8% Greek preserved — or use kam_browse + kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Foundational Byzantine/Medieval Greek donor dictionary (2 vols.). Base IA OCR drops Greek script; live Chandra OCR 2 re-OCR companions reocr_ia:ducange_ifnl and reocr_ia:ducange_aohy ingested in overlay.sqlite.

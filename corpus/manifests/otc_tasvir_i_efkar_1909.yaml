@@ -1,0 +1,60 @@
+schema: kam-source/1
+id: otc_tasvir_i_efkar_1909
+title: Tasvir-i Efkar Gazetesi (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:tasviriefkar_namik-kemal_UNK.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_tasvir_i_efkar_1909
+  title: Tasvir-i Efkar Gazetesi
+  composed:
+    as_written: 'OTC line 1011: ''Yeni Tasvir-i Efkâr gazetesinin 31 Mayıs 1909 25 Kânunuevvel 1910 yılları arasında çıkan
+      451 sayının incelenmesinden oluşmaktadır'' (OTC curation: issue_range)'
+    basis: text_internal
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tasviriefkar_namik-kemal_UNK.txt
+      note: 'OTC file line 1011: ''Bizim çalışmamız Yeni Tasvir-i Efkâr gazetesinin 31 Mayıs 1909 25 Kânunuevvel 1910 yılları
+        arasında çıkan 451 sayının incelenmesinden oluşmaktadır.'''
+    from: 1909
+    to: 1910
+  author: Yeni Tasvîr-i Efkâr (ed. Ebüzziya Tevfik); various contributors. Not Namık Kemal
+witness:
+  id: otc-witness/otc_tasvir_i_efkar_1909
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1909
+    to: 1910
+    as_written: contemporaneous Ottoman print/issues (1909–1910)
+    basis: text_internal
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tasviriefkar_namik-kemal_UNK.txt
+      note: 'OTC file line 1011: ''Bizim çalışmamız Yeni Tasvir-i Efkâr gazetesinin 31 Mayıs 1909 25 Kânunuevvel 1910 yılları
+        arasında çıkan 451 sayının incelenmesinden oluşmaktadır.'''
+edition:
+  id: ed:otc_tasvir_i_efkar_1909
+  kind: newspaper
+  title: Tasvir-i Efkar Gazetesi (BUCOLIN OTC-Corpus)
+  year: 1909
+  of_witness:
+  - otc-witness/otc_tasvir_i_efkar_1909
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tasviriefkar_namik-kemal_UNK.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: 'OTC author ''Namık Kemal'' is WRONG. The articles are from Ebüzziya Tevfik''s Yeni Tasvir-i Efkâr (1909–), not Şinasi''s
+  or Namık Kemal''s Tasvir-i Efkâr (1862–). Namık Kemal (d. 1888) appears only as a subject (''Kemal Bey merhum'', line
+  216). Dated items in the file: line 123 ''Makriköy: 27 Temmuz 325'' (= 9 Aug 1909); line 270 ''2 Ramazan 1327 ve 4 September
+  (Eylül) 1909’da yani bundan on gün mukaddem'' (article written ~14 Sep 1909). Lines 998–1013 are the introduction of a
+  modern study of issues 1–451. A search result attributes such a thesis to Niğde Ömer Halisdemir Üniv. (2014, ''Tasvir-i
+  Efkar gazetesi üzerine bir inceleme (1-451. sayılar)''), but the repository refused connection, so I did not verify it.'

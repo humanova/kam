@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: otc_felatun_bey_1875
+title: Felatun Beyle Rakım Efendi (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:felatun-beyle-rakim-efendi_ahmet-mithat_1860.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_felatun_bey_1875
+  title: Felatun Beyle Rakım Efendi
+  composed:
+    as_written: '1st ed. 1875 (İstanbul 1292); written in exile on Rhodes (OTC curation: first_publication)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/felatun-beyle-rakim-efendi_ahmet-mithat_1860.txt
+      note: M. Orhan Okay, 'Felâtun Bey ile Râkım Efendi', TDV İslâm Ansiklopedisi vol. 12, pp. 302-303, https://islamansiklopedisi.org.tr/felatun-bey-ile-rakim-efendi
+    from: 1875
+    to: 1875
+  author: Ahmed Midhat Efendi
+witness:
+  id: otc-witness/otc_felatun_bey_1875
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1875
+    to: 1875
+    as_written: contemporaneous Ottoman print/issues (1875–1875)
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/felatun-beyle-rakim-efendi_ahmet-mithat_1860.txt
+      note: M. Orhan Okay, 'Felâtun Bey ile Râkım Efendi', TDV İslâm Ansiklopedisi vol. 12, pp. 302-303, https://islamansiklopedisi.org.tr/felatun-bey-ile-rakim-efendi
+edition:
+  id: ed:otc_felatun_bey_1875
+  kind: transcription
+  title: Felatun Beyle Rakım Efendi (BUCOLIN OTC-Corpus)
+  year: 1875
+  of_witness:
+  - otc-witness/otc_felatun_bey_1875
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/felatun-beyle-rakim-efendi_ahmet-mithat_1860.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1860 is wrong (no basis found; author b. 1844). Text matches the novel's opening ('Felâtun Bey'i tanır mısınız?').
+  Modern-script transcription.

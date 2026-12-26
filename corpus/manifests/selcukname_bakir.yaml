@@ -1,0 +1,56 @@
+schema: kam-source/1
+id: bakir2008_selcukname
+title: Yazıcızâde ʿAlī, Tevārīḫ-i Āl-i Selçūḳ (Selçuḳnāme), critical text ed. Abdullah Bakır (PhD thesis, Marmara 2008), base copy Topkapı Revan 1391
+applies_to: {corpus: base, work_ids: [oa_theses:selcukname_bakir]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:yazicizade-ali-selcukname
+  title: Yazıcızâde ʿAlī, Tevārīḫ-i Āl-i Selçūḳ (Selçuḳnāme)
+  author: Yazıcızâde ʿAlī
+  composed:
+    from: 1423
+    to: 1424
+    as_written: "827 AH / 1423–24 CE (ebced chronogram in the work; thesis p. III: '(827/1424)', p. VIII: '827/1423')"
+    basis: text_internal
+    stated_in: {record_id: "oa_theses:selcukname_bakir:study:p0012", quote: "Bu tarih, (827/1424)"}
+witness:
+  id: TR-Topkapi/Revan-1391
+  holder: İstanbul, Topkapı Sarayı Müzesi Kütüphanesi
+  shelfmark: "Revan 1391 (455 folios)"
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1544
+    to: 1544
+    as_written: "951 AH / 1544 CE (colophon reported in thesis p. XXX: 'Eserin son varağında “951” (1544) yılında tamamlandığı ibaresi bulunmaktadır')"
+    basis: editor_stated
+    stated_in: {record_id: "oa_theses:selcukname_bakir:study:p0039", quote: "“951” (1544) yılında tamamlandığı ibaresi bulunmaktadır"}
+edition:
+  id: ed:bakir-2008-selcukname
+  kind: critical
+  title: "Yazıcızâde Ali'nin Selçuk-name İsimli Eserinin Edisyon Kritiği: Giriş–Metin–Dizin (PhD thesis, Marmara Üniversitesi, İstanbul 2008; YÖK Tez No 227370)"
+  editors: [Abdullah Bakır]
+  year: 2008
+  of_witness: [TR-Topkapi/Revan-1391, TR-Topkapi/Revan-1390, DE-Berlin/Selcukname, FR-BnF/Selcukname]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+  - match: ":msp(67[3-9]|68[0-2])/"
+    role: transcription
+    language: Persian
+    bucket: donor-language sources
+default_role: transcription
+notes: >-
+  Base manuscript is Topkapı Revan 1391 (copied 951/1544), explicitly stated in Önsöz (study:p0006) and Kısaltmalar
+  (study:p0056); the works table metadata 'A = Revan 1390' was a transcription error (Revan 1390 is collation copy T,
+  copied after 951 AH). Stored transcription uses a legacy custom diacritic font (decoded by kamcorpus.legacy_font).
+  Pages msp673–682 contain an embedded Persian inşâ chancery letter, zoned here as Persian so Persian lexical items
+  do not masquerade as Turkish attestations; scattered Persian verse couplets also appear elsewhere in the chronicle.

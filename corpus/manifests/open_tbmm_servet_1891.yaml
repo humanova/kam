@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: open_tbmm_servet_1891
+applies_to:
+  corpus: base
+  work_ids:
+  - open_press:tbmm_servet_i_funun_1891
+bucket: Ottoman
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: servet_i_funun
+  title: Servet-i Fünûn
+  author: Ahmed İhsân (Tokgöz) et al.
+  composed:
+    from: 1891
+    to: 1891
+    as_written: 1891 (1307 Rûmî)
+    basis: colophon
+witness:
+  id: tbmm_servet_1891_issues
+  holder: TBMM Kütüphanesi Açık Erişim
+  shelfmark: DSpace item 7f690eca-a788-47cf-a4ab-9f48ddb978a3
+  kind: print
+  recension: original
+  copied:
+    from: 1891
+    to: 1891
+    as_written: '1891'
+    basis: colophon
+edition:
+  id: tbmm_servet_1891_ed
+  kind: newspaper
+  title: Servet-i Fünûn (1891 issues)
+  year: 1891
+  of_witness:
+  - tbmm_servet_1891_issues
+copy:
+  url: https://acikerisim.tbmm.gov.tr/items/7f690eca-a788-47cf-a4ab-9f48ddb978a3
+  landing_url: https://acikerisim.tbmm.gov.tr/items/7f690eca-a788-47cf-a4ab-9f48ddb978a3
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain (1891 Ottoman print); TBMM Open Access
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: Landmark late-Ottoman literary & scientific illustrated journal (founded 1891); TBMM Açık Erişim open PDFs.

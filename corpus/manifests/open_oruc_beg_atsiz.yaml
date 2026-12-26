@@ -1,0 +1,65 @@
+schema: kam-source/1
+id: open_oruc_beg_atsiz
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:oruc_beg_atsiz
+bucket: Old Anatolian
+language: Ottoman Turkish
+script: Latin
+work:
+  id: uc_osmanli_tarihi_atsiz
+  title: 'Üç Osmanlı Tarihi: Oruç Beğ Tarihi, Ahmedî Dâstân ve Tevârîh-i Mülûk-i Âl-i Osman, Şükrullah Behçetü''t-Tevârîh'
+  author: Oruç Beğ / Ahmedî / Şükrullah
+  composed:
+    from: 1390
+    to: 1503
+    as_written: Ahmedî c. 1390–1400; Şükrullah 1459 (Persian); Oruç Beğ to 1503
+    basis: editor_stated
+witness:
+  id: atsiz_uc_tarih
+  holder: H. Nihal Atsız edition (1949 / Ötüken reprint)
+  shelfmark: Atsız 1949
+  kind: print
+  recension: modernised
+  copied:
+    from: 1949
+    to: 1949
+    as_written: '1949'
+    basis: editor_stated
+edition:
+  id: atsiz_1949
+  kind: modernised
+  title: Üç Osmanlı Tarihi
+  editors:
+  - Hüseyin Nihal Atsız
+  year: 1949
+  of_witness:
+  - atsiz_uc_tarih
+copy:
+  url: https://archive.org/details/uc-osmanli-tarihi-huseyin-nihal-atsiz
+  landing_url: https://archive.org/details/uc-osmanli-tarihi-huseyin-nihal-atsiz
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- match: :s00(?:0[1-9]|1[0-4])$
+  role: editor_prose
+- match: :s0(?:01[5-9]|0[2-9][0-9]|10[0-9])$
+  role: translation
+- match: :s01(?:1[0-9]|2[0-4])$
+  role: index
+- match: :s012[5-9]$
+  role: editor_prose
+- match: :s01(?:3[0-9]|4[0-9]|5[0-9]|60)$
+  role: transcription
+- match: :s01(?:6[1-9]|7[0-2])$
+  role: glossary
+- match: :s0(?:17[3-9]|1[89][0-9]|2[0-3][0-9])$
+  role: translation
+default_role: translation
+notes: Oruç Beğ (s0015–s0109) is lightly modernised and Şükrullah (s0173–s0231) is translated from Persian; only
+  Ahmedî's verse Dâstân (s0130–s0160) is zoned as transcription.

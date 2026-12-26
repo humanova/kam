@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: otc_nesri_excerpt
+title: Kitâb-ı Cihânnümâ (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:kitabi-cihannuma_mevlana-mehme-nesri_1481.txt
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:otc_nesri_excerpt
+  title: Kitâb-ı Cihânnümâ
+  composed:
+    as_written: 'composed 890–898 AH (1485–1493 CE), probably presented 898/1493 to Bayezid II (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/kitabi-cihannuma_mevlana-mehme-nesri_1481.txt
+      note: Abdülkadir Özcan, 'Neşrî', TDV İslâm Ansiklopedisi vol. 33, pp. 20-22, https://islamansiklopedisi.org.tr/nesri
+    from: 1485
+    to: 1493
+  author: Mevlânâ Mehmed Neşrî (d. 926/1520 [?])
+witness:
+  id: otc-witness/otc_nesri_excerpt
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_nesri_excerpt
+  kind: transcription
+  title: Kitâb-ı Cihânnümâ (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_nesri_excerpt
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/kitabi-cihannuma_mevlana-mehme-nesri_1481.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1481 (accession of Bayezid II?) is not the composition date. 94-line excerpt; author field typo 'mehme'. Some
+  versions continue to 1512/1516 per TDV.

@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: ktb_celili_husrev_u_sirin
+title: Celîlî - Hüsrev ü Şîrîn (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:celili_husrev_u_sirin
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-celili_husrev_u_sirin
+  title: Celîlî - Hüsrev ü Şîrîn
+  composed:
+    as_written: 'completed 918 AH / 1512-1513 CE: dating couplet 1967: ''Ṭoḳuz yüz on sekiz olmışdı Hicret / Ki pāyān buldı
+      bu ṭūmār-ı miḥnet'''
+    basis: text_internal
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-240981/celili---husrev-u-sirin.html
+      note: Bursalı Celîlî, Hüsrev ü Şîrîn (ekitap.ktb.gov.tr TR-240981), record ktb_ekitap:celili_husrev_u_sirin:1967 [2]:tr240981
+    from: 1512
+    to: 1513
+witness:
+  id: collated/celili_husrev_u_sirin-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-celili_husrev_u_sirin
+  kind: critical
+  title: Celîlî - Hüsrev ü Şîrîn (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/celili_husrev_u_sirin-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-240981/celili---husrev-u-sirin.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Bursalı Celîlî, Hüsrev ü Şîrîn (ekitap.ktb.gov.tr TR-240981),
+  record ktb_ekitap:celili_husrev_u_sirin:1967 [2]:tr240981). Because KTB e-kitap collates multiple manuscripts without
+  per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require caveat:
+  later_copy). 918 AH (19 Mar 1512 - 8 Mar 1513 CE); explicit dating couplet in the poem''s hâtime.'

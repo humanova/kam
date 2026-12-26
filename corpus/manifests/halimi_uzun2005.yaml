@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: uzun2005_lugat_i_halimi
+title: Lutfullah Halîmî, Lügat-i Halîmî, ed. Adem Uzun 2005 (öbek finding)
+applies_to: {corpus: base, work_ids: [nis_cited:halimi_uzun2005]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish (glosses of a Persian–Turkish dictionary)
+script: Latin
+work:
+  id: work:lugat-i-halimi
+  title: Lugat-i Halîmî (Şerh-i Bahri'l-garâib)
+  composed:
+    from: 1477
+    to: 1478
+    as_written: "presented to Mehmed II in 882/1477-78"
+    basis: editor_stated
+    stated_in: {record_id: "nis_cited:halimi_uzun2005:p19", quote: "882/1477-78 yılında Fatih Sultan Mehmet'e takdim"}
+witness:
+  id: TR-Suleymaniye/Laleli-3604
+  holder: İstanbul, Süleymaniye Library
+  shelfmark: Laleli 3604
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1516
+    to: 1517
+    as_written: "hicri 922 (copyist unknown); the edition's base manuscript L"
+    basis: colophon
+    stated_in: {record_id: "nis_cited:halimi_uzun2005:p38", quote: "hicri 922 yılında istinsah edilen"}
+edition:
+  id: ed:uzun-2005
+  kind: critical
+  title: "Lügat-i Halîmî (Şerh-i Bahri'l-garâib) (PhD thesis, Atatürk Üniversitesi, Erzurum)"
+  editors: [Adem Uzun]
+  year: 2005
+  of_witness: [TR-Suleymaniye/Laleli-3604]
+copy:
+  url: https://archive.org/details/lugat-i-halimi
+  text: {kind: third_party_ocr}
+  rights: {licence: "in copyright (unofficial upload; the Public Domain Mark is the uploader's claim); private research only", redistribute: false, max_quote_chars: 200}
+zones:
+  - pages: "1-43"
+    role: editor_prose
+  - pages: "44-343"
+    role: transcription
+  - pages: "344-352"
+    role: editor_prose
+notes: Pages 1–43 are Adem Uzun's modern Turkish introduction and methodology; pp. 44–343 hold the dictionary text (Mukaddime + Bahru'l-garâib); pp. 344–352 hold Sonuç, Bibliyografya, Ekler, and Özgeçmiş.

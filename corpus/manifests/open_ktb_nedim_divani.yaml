@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: open_ktb_nedim_divani
+title: 'Nedîm (1681–1730), Dîvân (KTB eKitap critical edition)'
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:ktb_nedim_divani
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:nedim_divani
+  title: Dîvân-ı Nedîm
+  author: Nedîm
+  composed:
+    from: 1700
+    to: 1730
+    as_written: c. 1700–1730 CE (d. 1730)
+    basis: editor_stated
+witness:
+  id: collated/ktb_nedim_divani
+  holder: Collated critical manuscripts (KTB eKitap)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:ktb_nedim_divani
+  kind: critical
+  title: Nedîm Dîvânı (KTB eKitap)
+  year: 2018
+  of_witness:
+  - collated/ktb_nedim_divani
+copy:
+  url: https://ekitap.ktb.gov.tr/
+  text:
+    kind: born_digital
+  rights:
+    licence: KTB eKitap open access; cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-25
+  role: front_matter
+- pages: 26-284
+  role: transcription
+- pages: 285-320
+  role: translation
+default_role: transcription
+notes: Editor front matter (pp. 1–25) and Persian poems with modern Turkish prose translations (pp. 285–320) are separated from primary Ottoman poetry (pp. 26–284).

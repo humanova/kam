@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: bitig_tonyukuk_720
+applies_to:
+  corpus: base
+  work_ids:
+  - bitig:oid17
+bucket: Old Turkic runic
+language: Old Turkic
+script: Old Turkic runic
+work:
+  id: orkhon_tonyukuk
+  title: Tonyukuk Inscriptions I–II (Bain Tsokto)
+  author: Bilge Tonyukuk
+  composed:
+    from: 716
+    to: 726
+    as_written: erected c. 716–726 CE
+    basis: editor_stated
+witness:
+  id: stele_tonyukuk_bain_tsokto
+  holder: Bain Tsokto / Nalaikh (Töv Province, Mongolia)
+  shelfmark: Tonyukuk stelae I–II (c. 716–726 CE)
+  kind: inscription
+  recension: original
+  copied:
+    from: 716
+    to: 726
+    as_written: engraved c. 716–726 CE on original stone stelae
+    basis: editor_stated
+edition:
+  id: bitig_oid17
+  kind: transcription
+  title: 'TÜRIK BITIG: Tonyukuk Inscription (oid17)'
+  year: 2010
+  of_witness:
+  - stele_tonyukuk_bain_tsokto
+copy:
+  url: https://bitig.kz/?lang=e&mod=1&tid=1&oid=17&m=1
+  text:
+    kind: born_digital
+  rights:
+    licence: Open academic database (bitig.kz)
+    redistribute: false
+    max_quote_chars: 400
+default_role: transcription

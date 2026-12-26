@@ -1,0 +1,51 @@
+schema: kam-source/1
+id: vambery1870_uigurische
+title: 'Hermann Vámbéry, Uigurische Sprachmonumente und das Kudatku Bilik (Innsbruck, 1870)'
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:uigurischesprach00vmuoft
+  - reocr_ia:vambery_1870
+bucket: Karakhanid
+language: Karakhanid (Kutadgu Bilig) / German
+script: Latin / Uyghur
+work:
+  id: work:kutadgu_bilig
+  title: Kutadgu Bilig
+  author: Yûsuf Hâs Hâcib
+  composed:
+    from: 1069
+    to: 1070
+    as_written: 1069–1070 CE (462 AH)
+    basis: text_internal
+witness:
+  id: AT-ONB/AF-13
+  holder: Österreichische Nationalbibliothek, Vienna
+  shelfmark: A. F. 13 (Herat/Vienna MS, 1439)
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1439
+    to: 1439
+    as_written: 843 AH / 1439 CE (colophon, Herat)
+    basis: colophon
+edition:
+  id: ed:vambery1870_uigurische
+  kind: study
+  title: 'Uigurische Sprachmonumente und das Kudatku Bilik (Innsbruck: Wagner, 1870)'
+  year: 1870
+  of_witness:
+  - AT-ONB/AF-13
+copy:
+  url: https://archive.org/details/uigurischesprach00vmuoft
+  text:
+    kind: third_party_ocr
+    ocr_status: degraded
+    ocr_note: Heavily degraded 19th-c. IA DjVu OCR over Uyghur-script lithograph + German translation & glossary; use ktb_kutadgu:kutadgu_bilig_kacalin or arat_kb:metin1947 for Kutadgu Bilig primary readings.
+  rights:
+    licence: Public domain (1870)
+    redistribute: true
+    max_quote_chars: 400
+default_role: editor_prose
+notes: Vámbéry's 1870 pioneering study, German translation, and glossary of the Vienna Kutadgu Bilig MS.
+  Zoned as editor_prose/study (tier=scholarship) because IA DjVu OCR produces heavy false-positive fragments (e.g. 'fici', 'soluk') dated 1069; clean critical editions ktb_kutadgu and arat_kb provide the primary Karakhanid text.

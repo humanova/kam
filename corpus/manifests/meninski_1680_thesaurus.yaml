@@ -1,0 +1,70 @@
+schema: kam-source/1
+id: meninski1680_thesaurus
+title: Thesaurus linguarum orientalium Turcicae, Arabicae, Persicae (Vienna 1680, 4 vols. + Linguarum orientalium
+  institutiones)
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:bub_gb_7MBIAAAAcAAJ
+  - archiveorg:bub_gb_F8-pWoQVyNEC
+  - archiveorg:bub_gb_I6dIP4-vQFoC_3
+  - archiveorg:bub_gb_JUTLyotW8RkC
+  - archiveorg:bub_gb_kqRERAItCz0C
+  - reocr_ia:meninski_thes1
+  - reocr_ia:meninski_thes2
+  - reocr_ia:meninski_thes3
+  - reocr_ia:meninski_thes4
+  - reocr_ia:meninski_gram
+bucket: dictionaries
+language: Ottoman Turkish / Latin / German / Italian / French / Polish
+script: Arabic + Latin
+work:
+  id: work:meninski1680_thesaurus
+  title: Thesaurus linguarum orientalium Turcicae, Arabicae, Persicae (Vienna 1680, 4 vols. + Linguarum orientalium
+    institutiones)
+  author: Franciscus à Mesgnien Meninski
+  composed:
+    from: 1680
+    to: 1680
+    as_written: '1680'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_7MBIAAAAcAAJ
+      note: Thesaurus linguarum orientalium Turcicae, Arabicae, Persicae (Vienna 1680, 4 vols. + Linguarum orientalium
+        institutiones)
+witness:
+  id: print/meninski1680_thesaurus
+  holder: published 1680–1680
+  kind: print
+  recension: original
+  copied:
+    from: 1680
+    to: 1680
+    as_written: published 1680
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_7MBIAAAAcAAJ
+      note: Thesaurus linguarum orientalium Turcicae, Arabicae, Persicae (Vienna 1680, 4 vols. + Linguarum orientalium
+        institutiones)
+edition:
+  id: ed:meninski1680_thesaurus
+  kind: dictionary
+  title: Thesaurus linguarum orientalium Turcicae, Arabicae, Persicae (Vienna 1680, 4 vols. + Linguarum orientalium
+    institutiones)
+  year: 1680
+  of_witness:
+  - print/meninski1680_thesaurus
+copy:
+  url: https://archive.org/details/bub_gb_7MBIAAAAcAAJ
+  text:
+    kind: third_party_ocr
+    ocr_status: missing_script
+    missing_scripts:
+    - Arabic
+    ocr_note: Base IA OCR drops 100% of Arabic script (0.0% across 4,054 pp.); search the Chandra OCR 2 companions reocr_ia:meninski_thes1 and reocr_ia:meninski_gram. In vols. 2-4 (reocr_ia:meninski_thes2..4) the OCR model looped or invented text on 1,988 of 2,331 pages; those pages were quarantined on 2026-12-23 and the rest are unverified, so read vols. 2-4 on the scan (kam_browse + kam_page_image).
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Canonical 1680 Vienna trilingual Ottoman lexicon + grammar (5 volumes). Public domain; Chandra OCR 2 multi-script re-OCR companions in overlay.sqlite (vol. 1 and grammar; vols. 2-4 mostly quarantined, awaiting a new OCR run).

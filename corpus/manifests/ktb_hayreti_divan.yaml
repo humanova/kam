@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: ktb_hayreti_divan
+title: Hayretî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:hayreti_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-hayreti_divan
+  title: Hayretî Dîvânı
+  composed:
+    as_written: composed before the poet's death (Hayretî, d. 941/1534-35; birth year unknown)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-356054/hayreti-divani.html
+      note: Mehmed Çavuşoğlu, 'Hayretî', TDV İslâm Ansiklopedisi vol. 17, pp. 62-63, https://islamansiklopedisi.org.tr/hayreti
+    to: 1535
+witness:
+  id: collated/hayreti_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-hayreti_divan
+  kind: critical
+  title: Hayretî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/hayreti_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-356054/hayreti-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Mehmed Çavuşoğlu, ''Hayretî'', TDV İslâm Ansiklopedisi
+  vol. 17, pp. 62-63, https://islamansiklopedisi.org.tr/hayreti). Because KTB e-kitap collates multiple manuscripts without
+  per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require caveat:
+  later_copy). Upper bound only (poet''s death 941/1534-35 in Yenice-i Vardar); birth year unknown.'

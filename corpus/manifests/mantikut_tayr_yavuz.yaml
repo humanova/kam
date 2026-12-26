@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: yavuz2008_mantikut_tayr
+title: Gülşehrî, Manṭıḳu'ṭ-Ṭayr (Gülşen-nâme), text ed. Kemal Yavuz, KTB e-book 2008
+applies_to: {corpus: base, work_ids: [ktb_ekitap:mantikut_tayr]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:gulsehri-mantikut-tayr
+  title: Gülşehrî, Manṭıḳu'ṭ-Ṭayr (Gülşen-nâme)
+  author: Gülşehrî
+  composed:
+    from: 1317
+    to: 1318
+    as_written: "717 AH (the poet's dating couplet 4403: 'Yidi yüz on yidi yıl olmış-ıdı / Hicrete kim bu gül açılmış-ıdı'); the editor: 1317"
+    basis: text_internal
+    place: Kırşehir
+    stated_in: {record_id: "ktb_ekitap:mantikut_tayr:4403", quote: "Yidi yüz on yidi yıl olmış-ıdı"}
+witness:
+  id: unidentified/mantikut-tayr-yavuz-base
+  holder: "not named in this e-book; the introduction lists six copies (İstanbul Arkeoloji Müzesi 236 and 1360, TDK A/120 and B/6, the TDK 1957 facsimile, Süleymaniye Fatih 2557) without dates"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "not stated: the e-book names no base copy and gives no copy dates"
+    basis: unknown
+    stated_in: {page: "giriş.pdf PDF p. 6 (raw/ktb_ekitap/e1070d0f80_Eklenti__10685_girispdf.pdf__0)", quote: "eserin bilinen altı"}
+edition:
+  id: ed:yavuz-2008-mantikut-tayr
+  kind: transcription
+  title: "Gülşehri'nin Mantıku't-Tayrı (Gülşen-nâme): Metin ve Aktarma, haz. Kemal Yavuz (T.C. Kültür ve Turizm Bakanlığı, Kültür Eserleri 414; e-book)"
+  editors: [Kemal Yavuz]
+  year: 2008
+  of_witness: [unidentified/mantikut-tayr-yavuz-base]
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78427/gulsehri---mantikut-tayr.html
+  text: {kind: born_digital}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+default_role: transcription
+notes: >-
+  Only metin.pdf (the couplets) is ingested; the seven-page introduction (giriş.pdf) is raw and says only 'Gülşehri
+  eserini 1317 yılında yazmıştır' (PDF p. 6) and lists six copies. Which copy (or which mix) the text follows, and when
+  it was copied, is not in the corpus, so the copy is undated and the safe date falls back to the edition (2008). A form
+  here is 'composition-dated (1317), copy unknown'. Yavuz's comparative edition of the work (outside the corpus) should
+  name the base; until it is read, do not date a form to 1317 without the caveat. The four closing lines after couplet
+  4438 ('Fâtiha ihsân ide kâtibine') are a scribe's, of unknown date.

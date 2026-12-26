@@ -1,0 +1,51 @@
+schema: kam-source/1
+id: ktb_aski_heft_peyker
+title: Aşkî-Heft Peyker (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:aski_heft_peyker
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-aski_heft_peyker
+  title: Aşkî-Heft Peyker
+  composed:
+    as_written: 'completed 861 AH / 1456-1457 CE: dating couplet 5034: ''Heşt śad u şeśt u yek olmışdı tamām / Kim bu nāme
+      nažmda buldı nižām'''
+    basis: text_internal
+    stated_in:
+      record_id: ktb_ekitap:aski_heft_peyker:7.5034:tr191380
+      quote: 'Heşt śad u şeśt u yek olmışdı tamām Kim bu nāme nažmda '
+    from: 1456
+    to: 1457
+witness:
+  id: collated/aski_heft_peyker-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-aski_heft_peyker
+  kind: critical
+  title: Aşkî-Heft Peyker (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/aski_heft_peyker-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-191380/aski-heft-peyker.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+zones:
+- match: ':(?:after )?[2-6][.:]'
+  role: editor_prose
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Aslı Aytaç (haz.), Aşkî, Heft Peyker (ekitap.ktb.gov.tr
+  TR-191380), record ktb_ekitap:aski_heft_peyker:7.5034:tr191380; TEİS ''Heft Peyker (Aşkî)''). Because KTB e-kitap collates
+  multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated
+  claims require caveat: later_copy). 861 AH (29 Nov 1456 - 18 Nov 1457 CE), stated in Persian numerals in the hâtime; oldest
+  surviving Anatolian Turkish translation of Nizâmî''s Heft Peyker (sole witness British Library).'

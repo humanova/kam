@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: ktb_lamii_ferhad_ile_sirin
+title: Lâmiî Çelebi-Ferhâd ile Şîrîn (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:lamii_ferhad_ile_sirin
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-lamii_ferhad_ile_sirin
+  title: Lâmiî Çelebi-Ferhâd ile Şîrîn
+  composed:
+    as_written: composed 918 AH / 1512-1513 CE (Lâmiî Çelebi, presented to Selim I)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-195825/lamii-celebi-ferhad-ile-sirin.html
+      note: Günay Kut, 'Lâmiî Çelebi', TDV İslâm Ansiklopedisi vol. 27, pp. 96-97, https://islamansiklopedisi.org.tr/lamii-celebi;
+        TEİS
+    from: 1512
+    to: 1513
+witness:
+  id: collated/lamii_ferhad_ile_sirin-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-lamii_ferhad_ile_sirin
+  kind: critical
+  title: Lâmiî Çelebi-Ferhâd ile Şîrîn (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/lamii_ferhad_ile_sirin-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-195825/lamii-celebi-ferhad-ile-sirin.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Günay Kut, ''Lâmiî Çelebi'', TDV İslâm Ansiklopedisi
+  vol. 27, pp. 96-97, https://islamansiklopedisi.org.tr/lamii-celebi; TEİS). Because KTB e-kitap collates multiple manuscripts
+  without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require
+  caveat: later_copy). 918 AH (1512-1513 CE), presented to Yavuz Sultan Selim.'

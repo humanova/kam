@@ -1,0 +1,52 @@
+schema: kam-source/1
+id: toparli2026_durretul_mudiyye
+title: Ed-Dürretü'l-Mudiyye fi'l-Lügati't-Türkiyye (14th-c. Mamluk Kipchak glossary), ed. Recep Toparlı (TDK 2026)
+applies_to:
+  corpus: base
+  work_ids:
+  - tdk_ekitap:durretul_mudiyye
+bucket: Khwarezm/Kipchak
+language: Mamluk Kipchak
+script: Latin
+work:
+  id: work:ed-durretul-mudiyye
+  title: ed-Dürretü'l-Muḍiyye fi'l-Luġati't-Türkiyye
+  composed:
+    from: 1300
+    to: 1400
+    as_written: 14th-c. Mamluk Kipchak–Arabic glossary (anonymous)
+    basis: editor_estimate
+    stated_in:
+      url: https://tdk.gov.tr/wp-content/uploads/2022/05/Ed-Durretul-Mudiyye-Fil-Lugatit-Turkiyye-_e-kitap.pdf
+      note: Toparlı TDK introduction
+witness:
+  id: IT-Firenze-Laurenziana/Or-130
+  holder: Florence, Biblioteca Medicea Laurenziana
+  shelfmark: Or. 130 (unicum MS, undated)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:toparli-2026-durre
+  kind: critical
+  title: Ed-Dürretü'l-Mudiyye fi'l-Lügati't-Türkiyye, haz. Recep Toparlı (TDK 836, 2026)
+  editors:
+  - Recep Toparlı
+  year: 2026
+  of_witness:
+  - IT-Firenze-Laurenziana/Or-130
+copy:
+  url: https://tdk.gov.tr/wp-content/uploads/2022/05/Ed-Durretul-Mudiyye-Fil-Lugatit-Turkiyye-_e-kitap.pdf
+  text:
+    kind: born_digital
+  rights:
+    licence: TDK e-book free download; cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+zones:
+- pages: 1-14
+  role: front_matter
+- pages: 15-108
+  role: transcription
+- pages: 109-250
+  role: glossary
+default_role: transcription

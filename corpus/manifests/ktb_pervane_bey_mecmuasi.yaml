@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_pervane_bey_mecmuasi
+title: Pervâne Bey Mecmûası (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:pervane_bey_mecmuasi
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-pervane_bey_mecmuasi
+  title: Pervâne Bey Mecmûası
+  composed:
+    as_written: compiled 968 AH / 1560-1561 CE (Pervâne b. Abdullah's nazire anthology presented to Kanunî Sultan Süleyman;
+      sole witness Topkapı Bağdat 406)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-194492/pervane-bey-mecmuasi.html
+      note: Ömer Zülfe, 'Pervâne Bey Mecmuası', TDV İslâm Ansiklopedisi vol. 34, pp. 244-245, https://islamansiklopedisi.org.tr/pervane-bey-mecmuasi
+    from: 1560
+    to: 1561
+witness:
+  id: collated/pervane_bey_mecmuasi-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-pervane_bey_mecmuasi
+  kind: critical
+  title: Pervâne Bey Mecmûası (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/pervane_bey_mecmuasi-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-194492/pervane-bey-mecmuasi.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Ömer Zülfe, ''Pervâne Bey Mecmuası'', TDV İslâm Ansiklopedisi
+  vol. 34, pp. 244-245, https://islamansiklopedisi.org.tr/pervane-bey-mecmuasi). Because KTB e-kitap collates multiple manuscripts
+  without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require
+  caveat: later_copy). Compilation date of the anthology (968/1560-61); individual poems collected in the mecmua span ~525
+  poets from the 14th to mid-16th c.'

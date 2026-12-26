@@ -1,0 +1,51 @@
+schema: kam-source/1
+id: open_kieffer_bianchi_1835
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:kieffer_bianchi_1835
+bucket: dictionaries
+language: Ottoman Turkish
+script: Latin
+work:
+  id: kieffer_bianchi_1835
+  title: Dictionnaire turc-français, Tome I
+  author: Jean-Daniel Kieffer & Thomas-Xavier Bianchi
+  composed:
+    from: 1835
+    to: 1835
+    as_written: '1835'
+    basis: colophon
+witness:
+  id: kieffer_bianchi_paris_1835
+  holder: Imprimerie Royale, Paris
+  shelfmark: Tome I (1835)
+  kind: print
+  recension: original
+  copied:
+    from: 1835
+    to: 1835
+    as_written: '1835'
+    basis: colophon
+edition:
+  id: kieffer_bianchi_1835_ed
+  kind: dictionary
+  title: Dictionnaire turc-français, Tome I
+  editors:
+  - J.-D. Kieffer
+  - T.-X. Bianchi
+  year: 1835
+  of_witness:
+  - kieffer_bianchi_paris_1835
+copy:
+  url: https://archive.org/details/bub_gb_2gAUAAAAYAAJ
+  landing_url: https://archive.org/details/bub_gb_2gAUAAAAYAAJ
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain (1835)
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: Landmark 1835 Ottoman Turkish–French dictionary bridging Meninski (1680) and Redhouse (1890); requested
+  during the Kam marathon by marathon_ottoman_legal (src_sub_695e6c25).

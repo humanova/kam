@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: ktb_ibn_i_bali_hikmet_name
+title: İbrahim İbn-i Bâlî-Hikmet-Nâme (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:ibn_i_bali_hikmet_name
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-ibn_i_bali_hikmet_name
+  title: İbrahim İbn-i Bâlî-Hikmet-Nâme
+  composed:
+    as_written: 'completed 893 AH / 1487-1488 CE: dating couplet 6421: ''Sekiz yüz toksan üçinde zamânuñ / İrişdi ihtitâmı
+      dâstânuñ'''
+    basis: text_internal
+    stated_in:
+      record_id: ktb_ekitap:ibn_i_bali_hikmet_name:9.6421:tr194369
+      quote: Sekiz yüz toksan üçinde zamânuñ İrişdi ihtitâmı dâstânu
+    from: 1487
+    to: 1488
+witness:
+  id: collated/ibn_i_bali_hikmet_name-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-ibn_i_bali_hikmet_name
+  kind: critical
+  title: İbrahim İbn-i Bâlî-Hikmet-Nâme (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/ibn_i_bali_hikmet_name-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-194369/ibrahim-ibn-i-bali-hikmet-name.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (İbrahim İbn-i Bâlî, Hikmet-nâme (ekitap.ktb.gov.tr TR-194369),
+  record ktb_ekitap:ibn_i_bali_hikmet_name:9.6421:tr194369). Because KTB e-kitap collates multiple manuscripts without per-line
+  copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require caveat: later_copy).
+  893 AH (17 Dec 1487 - 4 Dec 1488 CE); explicit completion couplet in the poem''s epilogue.'

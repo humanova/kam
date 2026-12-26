@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_nevi_munazara_i_tuti_vu_zag
+title: Nev‘î - Münâzara-i Tûtî vü Zâg (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:nevi_munazara_i_tuti_vu_zag
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-nevi_munazara_i_tuti_vu_zag
+  title: Nev‘î - Münâzara-i Tûtî vü Zâg
+  composed:
+    as_written: composed during the poet's lifetime (Nev'î Yahyâ b. Pîr Ali, b. 940/1533, d. 1007/1599)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-78439/nevi---munazara-i-tuti-vu-zag.html
+      note: Kâzım Yetiş, 'Nev'î', TDV İslâm Ansiklopedisi vol. 33, pp. 54-56, https://islamansiklopedisi.org.tr/nevi; KTB
+        e-kitap TR-78439
+    from: 1533
+    to: 1599
+witness:
+  id: collated/nevi_munazara_i_tuti_vu_zag-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-nevi_munazara_i_tuti_vu_zag
+  kind: critical
+  title: Nev‘î - Münâzara-i Tûtî vü Zâg (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/nevi_munazara_i_tuti_vu_zag-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78439/nevi---munazara-i-tuti-vu-zag.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Kâzım Yetiş, ''Nev''î'', TDV İslâm Ansiklopedisi vol.
+  33, pp. 54-56, https://islamansiklopedisi.org.tr/nevi; KTB e-kitap TR-78439). Because KTB e-kitap collates multiple manuscripts
+  without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims require
+  caveat: later_copy). No dating couplet in the stored text; TEİS cites ''996/1558-59'' (internally inconsistent: 996 AH
+  = 1587-88 CE, 966 AH = 1558-59 CE), so conservatively dated by Nev''î''s lifetime (1533-1599).'

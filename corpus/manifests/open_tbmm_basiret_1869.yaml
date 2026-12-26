@@ -1,0 +1,47 @@
+schema: kam-source/1
+id: open_tbmm_basiret_1869
+applies_to:
+  corpus: base
+  work_ids:
+  - open_press:tbmm_basiret_1869
+bucket: Ottoman
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: basiret
+  title: Basîret
+  author: Basîretçi Ali Efendi
+  composed:
+    from: 1869
+    to: 1870
+    as_written: 1285–1286 Rûmî (1869–1870 CE)
+    basis: colophon
+witness:
+  id: tbmm_basiret_1869_issues
+  holder: TBMM Kütüphanesi Açık Erişim
+  shelfmark: DSpace item 7e35dd81-e0bb-46dc-829e-27f264501867
+  kind: print
+  recension: original
+  copied:
+    from: 1869
+    to: 1870
+    as_written: 1869–1870
+    basis: colophon
+edition:
+  id: tbmm_basiret_1869_ed
+  kind: newspaper
+  title: Basîret (1869–1870 issues)
+  year: 1869
+  of_witness:
+  - tbmm_basiret_1869_issues
+copy:
+  url: https://acikerisim.tbmm.gov.tr/items/7e35dd81-e0bb-46dc-829e-27f264501867
+  landing_url: https://acikerisim.tbmm.gov.tr/items/7e35dd81-e0bb-46dc-829e-27f264501867
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain (1869–1870 Ottoman print); TBMM Open Access
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: Major late-Tanzimat Istanbul daily newspaper; TBMM Açık Erişim open PDFs.

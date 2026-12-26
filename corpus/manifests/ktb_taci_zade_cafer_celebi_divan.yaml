@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: ktb_taci_zade_cafer_celebi_divan
+title: Tâcî-Zâde Ca‘fer Çelebi Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:taci_zade_cafer_celebi_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-taci_zade_cafer_celebi_divan
+  title: Tâcî-Zâde Ca‘fer Çelebi Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Tâcîzâde Ca'fer Çelebi, b. 856/1452, d. 921/1515)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-211662/taci-zade-cafer-celebi-divani.html
+      note: İsmail E. Erünsal, 'Ca'fer Çelebi, Tâcîzâde', TDV İslâm Ansiklopedisi vol. 6, pp. 556-558, https://islamansiklopedisi.org.tr/cafer-celebi-tacizade
+    from: 1452
+    to: 1515
+witness:
+  id: collated/taci_zade_cafer_celebi_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-taci_zade_cafer_celebi_divan
+  kind: critical
+  title: Tâcî-Zâde Ca‘fer Çelebi Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/taci_zade_cafer_celebi_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-211662/taci-zade-cafer-celebi-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (İsmail E. Erünsal, ''Ca''fer Çelebi, Tâcîzâde'', TDV
+  İslâm Ansiklopedisi vol. 6, pp. 556-558, https://islamansiklopedisi.org.tr/cafer-celebi-tacizade). Because KTB e-kitap
+  collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated
+  claims require caveat: later_copy). Poet''s lifespan (1452-1515; executed under Selim I in 1515).'

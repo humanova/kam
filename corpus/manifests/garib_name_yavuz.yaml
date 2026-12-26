@@ -1,0 +1,57 @@
+schema: kam-source/1
+id: yavuz2000_garib_name
+title: Âşık Paşa, Garîb-nâme, comparative text ed. Kemal Yavuz (2000; KTB e-book 2010), base copy Süleymaniye Lâleli 1752
+applies_to: {corpus: base, work_ids: [ktb_ekitap:garib_name]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:asik-pasa-garib-name
+  title: Âşık Paşa, Garîb-nâme
+  author: Âşık Paşa
+  composed:
+    from: 1329
+    to: 1330
+    as_written: "730 AH (dating couplet 10586: 'Yidiyüz otuz yılında hicretüñ / Sözi irdi hatmine bu fikretüñ'); the editor: 730/1330"
+    basis: text_internal
+    place: Kırşehir
+    stated_in: {record_id: "ktb_ekitap:garib_name:10586", quote: "Yidiyüz otuz yılında hicretüñ"}
+witness:
+  id: TR-Suleymaniye/Laleli-1752
+  holder: İstanbul, Süleymaniye Library
+  shelfmark: "Lâleli 1752 (2 vols)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1477
+    to: 1478
+    as_written: "882 AH: the colophon printed at the end of the edition ('… fî-seneti isneynî ve semânîne ve semâni mi'e'); the editor's description: '882 H.'; written for the Mamluk devâdâr Yaşbek"
+    basis: colophon
+    stated_in: {record_id: "ktb_ekitap:garib_name:after 10597:heading2", quote: "VE SEMÂNİNE VE SEMÂNİ Mİ’E"}
+edition:
+  id: ed:yavuz-2000-garib-name
+  kind: critical
+  title: "Âşık Paşa, Garib-nâme I/1–2, haz. Kemal Yavuz (İstanbul 2000; e-book, T.C. Kültür ve Turizm Bakanlığı)"
+  editors: [Kemal Yavuz]
+  year: 2000
+  of_witness: [TR-Suleymaniye/Laleli-1752, DE-Tuebingen/Depot-Staatsbibliothek-1684, TR-Konya/Koyunoglu-13634, TR-Kayseri/RasidEfendi-9344]
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78417/asik-pasa---garib-name.html
+  text: {kind: born_digital}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+default_role: transcription
+zones:
+- match: ':after 5641:'
+  role: editor_prose
+notes: >-
+  The introduction (PDF pp. 6–16) is not ingested as records; it is quoted here from the raw PDF. Ön söz (PDF p. 6): the
+  text is a comparative edition of four copies, L = Süleymaniye Lâleli 1752, A = Tübingen Depot der Staatsbibliothek
+  1684, K = Konya Koyunoğlu 13634, R = Kayseri Raşid Efendi 9344. L is the copy first chosen ('en güzel nüshasını'),
+  its folios are cited in the introduction (II-238a), and its colophon closes the edition, so L is taken as the base.
+  Copy dates from the editor's descriptions (PDF pp. 15–16): L '882 H.' (1477–78); A '850 H.' (1446–47), copyist Ahmed
+  bin Pir Hasan el-Konevî el-Mevlevî; R '1060 H.' (1650), copyist Abdülhasen bin Pîr Hacı; K undated. A reading taken
+  from R into the text could be as late as 1650; check the apparatus before dating a form by L. The editor also
+  reports the oldest known copy, Konya Adnan Ötüken İl Halk Kütüphanesi 320, '830/1427' (not used in this edition).
+  The editor's note on L ('Sultan Gavri zamanında yaşayan Yaş Bek') sits badly with 882/1477 (Qansuh al-Ghawri
+  reigned 1501–16); the colophon's 882 is kept. Couplets 10595–10597 combine L's and A's closing lines. Edition year
+  from the title page (İstanbul 2000); the e-book PDF is dated 2010-12-07.

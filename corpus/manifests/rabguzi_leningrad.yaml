@@ -1,0 +1,44 @@
+schema: kam-source/1
+id: aytekin2018_rabguzi_leningrad
+title: Rabġūzī, Ḳıṣaṣü'l-Enbiyā, 'Leningrad' copy (a St Petersburg lithograph), ed. Aytekin 2018 (şevket finding)
+applies_to: {corpus: base, work_ids: [oa_theses:rabguzi_leningrad]}
+bucket: Khwarezm/Kipchak
+language: Khwarezm Turkic (modernised recension)
+script: Latin
+work:
+  id: work:rabguzi-qisas
+  title: Rabġūzī, Ḳıṣaṣü'l-Enbiyā
+  composed:
+    from: 1310
+    to: 1310
+    as_written: "begun 709, completed 710/1310 (dating verse of the London copy)"
+    basis: text_internal
+    stated_in: {record_id: "oa_theses:rabguzi_leningrad:study:p0011", quote: "1109 senesini hicri kabul edersek"}
+witness:
+  id: RU-StPetersburg/lithograph-1899
+  holder: St Petersburg (printed lithograph; the thesis's 'Leningrad copy')
+  shelfmark: "Tipo-litografiya Portzev, 1899–1900"
+  kind: lithograph
+  recension: modernised
+  copied:
+    from: 1899
+    to: 1900
+    as_written: "censor's permission 23 Oct 1899; colophon 24 Rebîʿü's-sânî 1318 (11 Aug 1900); translation colophon 1109/1697"
+    basis: colophon
+    stated_in: {record_id: "oa_theses:rabguzi_leningrad:study:p0011", quote: "23 Ekim 1899"}
+edition:
+  id: ed:aytekin-2018
+  kind: transcription
+  title: "Rabguzi'nin Kısasu'l-Enbiya'sı (Leningrad nüshası/146-279): inceleme, metin, dizin (MA thesis, Ankara)"
+  editors: [Musa Aytekin]
+  year: 2018
+  of_witness: [RU-StPetersburg/lithograph-1899]
+copy:
+  url: https://dspace.ankara.edu.tr/
+  text: {kind: born_digital}
+  rights: {licence: "open access thesis, author's non-exclusive licence; private research use only", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+default_role: transcription
+notes: "Boeschoten (1995) groups this text with the modernised copies (REGROUNDING.md); the recension is not stated in the corpus."

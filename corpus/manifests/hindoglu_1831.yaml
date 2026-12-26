@@ -1,0 +1,57 @@
+schema: kam-source/1
+id: hindoglu1831_fr_turc
+title: 'Dictionnaire abrégé français-turc (Vienna: Fr. Beck, 1831)'
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:dictionnaireabr00hinduoft
+  - reocr_ia:hindoglu_1831
+bucket: dictionaries
+language: French / Ottoman Turkish
+script: Latin + Arabic
+work:
+  id: work:hindoglu1831_fr_turc
+  title: 'Dictionnaire abrégé français-turc (Vienna: Fr. Beck, 1831)'
+  author: Artin Hindoglu
+  composed:
+    from: 1831
+    to: 1831
+    as_written: '1831'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dictionnaireabr00hinduoft
+      note: 'Dictionnaire abrégé français-turc (Vienna: Fr. Beck, 1831)'
+witness:
+  id: print/hindoglu1831_fr_turc
+  holder: published 1831–1831
+  kind: print
+  recension: original
+  copied:
+    from: 1831
+    to: 1831
+    as_written: published 1831
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dictionnaireabr00hinduoft
+      note: 'Dictionnaire abrégé français-turc (Vienna: Fr. Beck, 1831)'
+edition:
+  id: ed:hindoglu1831_fr_turc
+  kind: dictionary
+  title: 'Dictionnaire abrégé français-turc (Vienna: Fr. Beck, 1831)'
+  year: 1831
+  of_witness:
+  - print/hindoglu1831_fr_turc
+copy:
+  url: https://archive.org/details/dictionnaireabr00hinduoft
+  text:
+    kind: third_party_ocr
+    ocr_status: missing_script
+    missing_scripts:
+    - Arabic
+    ocr_note: Base IA OCR drops 100% of Arabic script (0.0% across 576 pp.); search live Chandra OCR 2 companion reocr_ia:hindoglu_1831 (580 pp.), or use kam_browse + kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Pre-Tanzimat French–Ottoman dictionary with phonetic Latin transcription.

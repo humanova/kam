@@ -1,0 +1,55 @@
+schema: kam-source/1
+id: clauson1972_edpt
+title: 'An Etymological Dictionary of Pre-Thirteenth-Century Turkish (Oxford: Clarendon Press, 1972)'
+applies_to:
+  corpus: base
+  work_ids:
+  - clauson_edpt:edpt
+bucket: dictionaries
+language: Old & Middle Turkic / English
+script: Latin
+work:
+  id: work:clauson1972_edpt
+  title: 'An Etymological Dictionary of Pre-Thirteenth-Century Turkish (Oxford: Clarendon Press, 1972)'
+  author: Sir Gerard Clauson
+  composed:
+    from: 1972
+    to: 1972
+    as_written: '1972'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/clauson-edpt
+      note: 'An Etymological Dictionary of Pre-Thirteenth-Century Turkish (Oxford: Clarendon Press, 1972)'
+witness:
+  id: print/clauson1972_edpt
+  holder: published 1972–1972
+  kind: print
+  recension: original
+  copied:
+    from: 1972
+    to: 1972
+    as_written: published 1972
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/clauson-edpt
+      note: 'An Etymological Dictionary of Pre-Thirteenth-Century Turkish (Oxford: Clarendon Press, 1972)'
+edition:
+  id: ed:clauson1972_edpt
+  kind: dictionary
+  title: 'An Etymological Dictionary of Pre-Thirteenth-Century Turkish (Oxford: Clarendon Press, 1972)'
+  year: 1972
+  of_witness:
+  - print/clauson1972_edpt
+copy:
+  url: https://archive.org/details/clauson-edpt
+  text:
+    kind: own_ocr
+    ocr_status: degraded
+    ocr_note: PDF scans pdf0600–pdf0603 (printed pp. 555–558, incl. ta:ş, ti:ş) are rotated 180° in the source PDF and missing/damaged in OCR; verify p. 555–558 entries externally.
+  rights:
+    licence: cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: text
+notes: 'Primary historical-etymological authority for Pre-13th-c. Turkic. NOTE: PDF scans pdf0600..pdf0603 (printed pp.
+  555–558, incl. ta:ş, ti:ş) are rotated 180° in the source PDF and require visual/rotated reading.'

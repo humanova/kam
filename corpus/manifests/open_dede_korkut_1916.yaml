@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: open_dede_korkut_1916
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:dede_korkut_1916
+  - reocr_ia:dede_korkut_1916
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Arabic
+work:
+  id: kitab_i_dede_korkut
+  title: Kitâb-ı Dede Korkud alâ Lisân-ı Tâife-i Oğuzân
+  composed:
+    from: 1400
+    to: 1500
+    as_written: 15th-century Oghuz epic redaction
+    basis: editor_estimate
+witness:
+  id: kilisli_rifat_1916_print
+  holder: Matbaa-i Âmire (Istanbul, 1332 AH / 1916 CE; from Dresden MS copy)
+  shelfmark: Matbaa-i Âmire 1332 H.
+  kind: print
+  recension: original
+  copied:
+    from: 1916
+    to: 1916
+    as_written: 1332 AH / 1916 CE
+    basis: colophon
+edition:
+  id: kilisli_rifat_1916
+  kind: critical
+  title: Kitâb-ı Dede Korkud alâ Lisân-ı Tâife-i Oğuzân
+  editors:
+  - Kilisli Muallim Rifat (Bilge)
+  year: 1916
+  of_witness:
+  - kilisli_rifat_1916_print
+copy:
+  url: https://archive.org/details/kitabidedekorkud00bilg
+  landing_url: https://archive.org/details/kitabidedekorkud00bilg
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain (1916)
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: First printed Ottoman-script edition of Dede Korkut (1916, Public Domain), routed through Chandra OCR 2.

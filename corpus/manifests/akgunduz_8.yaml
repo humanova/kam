@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: akgunduz1994_v8
+title: 'Ahmed Akgündüz, Osmanlı Kanunnâmeleri ve Hukukî Tahlilleri, 8. Kitap: II. Selim ve III. Murad Devri Kanunnâmeleri'
+applies_to:
+  corpus: base
+  work_ids:
+  - ia_cleared:akgunduz_8
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:akgunduz-kanunnameler-v8
+  title: Osmanlı Kanunnâmeleri (II. Selim ve III. Murad Devri Kanunnâmeleri)
+  composed:
+    from: 1566
+    to: 1595
+    as_written: reign-span collection (1566–1595); individual kanunnâmes carry specific Hijri/CE dates on their section
+      headers
+    basis: editor_stated
+    stated_in:
+      url: https://archive.org/details/ahmet-akgunduz-osmanli-kanunnameleri-08-ii.-selim-ve-iii.-murad-devri
+      note: Akgündüz vol. 8 (1994)
+witness:
+  id: collated/akgunduz-v8-registers
+  holder: BOA / TKGM / Topkapı / BnF archival registers & kanunnâme copies (varies per document)
+  kind: register
+  recension: original
+edition:
+  id: ed:akgunduz-1994-v8
+  kind: transcription
+  title: 'Osmanlı Kanunnâmeleri ve Hukukî Tahlilleri, 8. Kitap: II. Selim ve III. Murad Devri Kanunnâmeleri'
+  editors:
+  - Ahmed Akgündüz
+  year: 1994
+  of_witness:
+  - collated/akgunduz-v8-registers
+copy:
+  url: https://archive.org/details/ahmet-akgunduz-osmanli-kanunnameleri-08-ii.-selim-ve-iii.-murad-devri
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: in copyright; cleared for Kam research (corpus/curation/RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+zones:
+- pages: 1-21
+  role: editor_prose
+- pages: 666-734
+  role: index
+default_role: transcription
+notes: Volume-level manifest blocking modern front matter (pp. 1-21) and back-of-book Umumî İndeks/Fihrist (pp. 666-734)
+  from surfacing as primary text. Individual kanunnâmes inside the volume still contain short modern Turkish editorial introductions
+  and footnotes; always verify document date headers and PNG scans before claiming document-level dates.

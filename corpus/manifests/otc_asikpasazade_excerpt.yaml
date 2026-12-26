@@ -1,0 +1,44 @@
+schema: kam-source/1
+id: otc_asikpasazade_excerpt
+title: Tevârîh-i Âl-i Osmân (Aşıkpaşazâde) (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:tevarih-i-ali-osman_asikpasazade_1480.txt
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:otc_asikpasazade_excerpt
+  title: Tevârîh-i Âl-i Osmân (Aşıkpaşazâde)
+  composed:
+    as_written: 'completed 889/1484; some manuscripts extend to 1492 (Giese) or 1502 (Âlî Bey ed.) (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tevarih-i-ali-osman_asikpasazade_1480.txt
+      note: Abdülkadir Özcan, 'Âşıkpaşazâde', TDV İslâm Ansiklopedisi vol. 4, pp. 6-7, https://islamansiklopedisi.org.tr/asikpasazade
+    from: 1484
+    to: 1502
+  author: Âşıkpaşazâde (b. c.803/1400, d. after 889/1484)
+witness:
+  id: otc-witness/otc_asikpasazade_excerpt
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_asikpasazade_excerpt
+  kind: transcription
+  title: Tevârîh-i Âl-i Osmân (Aşıkpaşazâde) (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_asikpasazade_excerpt
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tevarih-i-ali-osman_asikpasazade_1480.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1480 ~ close but composition completed 1484. date_to reflects later continuations in some manuscripts.

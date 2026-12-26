@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: open_ktb_bahti_ahmed_divani
+title: 'Bahtî / Sultan I. Ahmed (1590–1617), Dîvân (KTB eKitap critical edition)'
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:ktb_bahti_ahmed_divani
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:bahti_divani
+  title: Dîvân-ı Bahtî
+  author: Sultan I. Ahmed (Bahtî)
+  composed:
+    from: 1603
+    to: 1617
+    as_written: 1603–1617 CE (reign/lifetime)
+    basis: editor_stated
+witness:
+  id: collated/ktb_bahti_divani
+  holder: Collated critical manuscripts (KTB eKitap)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:ktb_bahti_divani
+  kind: critical
+  title: Bahtî Dîvânı (KTB eKitap)
+  year: 2018
+  of_witness:
+  - collated/ktb_bahti_divani
+copy:
+  url: https://ekitap.ktb.gov.tr/
+  text:
+    kind: born_digital
+  rights:
+    licence: KTB eKitap open access; cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-10
+  role: front_matter
+- pages: 11-90
+  role: transcription
+default_role: transcription
+notes: Editor introduction (pp. 1–10) is zoned front_matter.

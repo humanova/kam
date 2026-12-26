@@ -1,0 +1,59 @@
+schema: kam-source/1
+id: redhouse1890_lexicon
+title: 'A Turkish and English Lexicon (Constantinople: A. H. Boyajian, 1890)'
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:redhouse-a-turkish-and-english-lexicon-1890
+  - reocr_ia:redhouse1
+  - reocr_ia:redhouse2
+bucket: dictionaries
+language: Ottoman Turkish / English
+script: Arabic + Latin
+work:
+  id: work:redhouse1890_lexicon
+  title: 'A Turkish and English Lexicon (Constantinople: A. H. Boyajian, 1890)'
+  author: Sir James W. Redhouse
+  composed:
+    from: 1890
+    to: 1890
+    as_written: '1890'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890
+      note: 'A Turkish and English Lexicon (Constantinople: A. H. Boyajian, 1890)'
+witness:
+  id: print/redhouse1890_lexicon
+  holder: published 1890–1890
+  kind: print
+  recension: original
+  copied:
+    from: 1890
+    to: 1890
+    as_written: published 1890
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890
+      note: 'A Turkish and English Lexicon (Constantinople: A. H. Boyajian, 1890)'
+edition:
+  id: ed:redhouse1890_lexicon
+  kind: dictionary
+  title: 'A Turkish and English Lexicon (Constantinople: A. H. Boyajian, 1890)'
+  year: 1890
+  of_witness:
+  - print/redhouse1890_lexicon
+copy:
+  url: https://archive.org/details/redhouse-a-turkish-and-english-lexicon-1890
+  text:
+    kind: third_party_ocr
+    ocr_status: degraded
+    missing_scripts:
+    - Arabic
+    ocr_note: Base IA OCR retains only 2.1% Arabic script across 2,246 pp.; search live Chandra OCR 2 companions reocr_ia:redhouse1 (1,024 pp., 98.1% Arabic) and reocr_ia:redhouse2 (1,242 pp., 98.7% Arabic), or use kam_browse + kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Standard late-Ottoman dictionary (2,224 pp. in 2 PDFs); romanised headwords and English definitions clean,
+  Arabic script sparse in IA OCR.

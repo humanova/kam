@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: onler1981_muntahab_i_sifa
+title: Celâlüddîn Ḫıżır (Ḥacı Paşa), Müntaḫab-ı Şifā, ed. Zafer Önler (PhD thesis, Fırat Üniv. 1981), base copy Malatya 1196/2 (1547)
+applies_to: {corpus: base, work_ids: [oa_theses:muntahab_sifa_onler1981]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:muntahab-i-sifa
+  title: Celâlüddîn Ḫıżır (Ḥacı Paşa), Müntaḫab-ı Şifā
+  author: Celâlüddîn Ḫıżır (Ḥacı Paşa), d. 1417 in Birgi
+  composed:
+    from: 1369
+    to: 1417
+    as_written: >-
+      not dated in the work ('Eserde, yazılış yılı ve yazar konusunda herhangi bir kayıt yoktur', thesis p. 12); the
+      author's career runs from his Kitâbü't-ta'lîm (1369–70, Egypt) to his death in Birgi in 1417; his Turkish works
+      were written under Aydınoğlu İsa Bey; Ünver dates both its abridgement Teshîl and the Arabic Kitâbü's-sa'âde (of
+      which Adıvar calls it a translation) 1408
+    basis: editor_estimate
+    stated_in: {page: "thesis p. 12 = corpus/derived/ocr/onler1981_tur/p00014.txt", quote: "Eserde,yazılış yılı ve yazar konusunda"}
+witness:
+  id: TR-Malatya/GenelKtp-1196-2
+  holder: Malatya İl Genel Kütüphanesi
+  shelfmark: "1196/2 (bound after Edviye-i Müfrede, ff. 78–263)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1547
+    to: 1547
+    as_written: "1547 (both works in the codex copied by one scribe, name garbled in the OCR); the editor gives the year only"
+    basis: editor_stated
+    stated_in: {page: "thesis p. 13 = corpus/derived/ocr/onler1981_tur/p00015.txt", quote: "adlı bir kiçi tarafından 1547"}
+edition:
+  id: ed:onler-1981
+  kind: critical
+  title: "Celalüddin Hızır (Hacı Paşa), Müntahab-ı Şifa: inceleme – metin – dizinler (PhD thesis, Fırat Üniversitesi, Elazığ 1981; YÖK Tez No 371080)"
+  editors: [Zafer Önler]
+  year: 1981
+  of_witness: [TR-Malatya/GenelKtp-1196-2, FR-BnF/Turc-AF-170]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: own_ocr}
+  rights: {licence: "© the thesis author; public on YÖK Ulusal Tez Merkezi by the author's permission; private research use only", redistribute: false, max_quote_chars: 300}
+default_role: transcription
+notes: >-
+  Only the text pages (PDF pp. 32–426) are records; the introduction and indices are kept as OCR in
+  corpus/derived/ocr/onler1981_tur/ (quoted here from that OCR, which is poor). Önsöz (p00003): the text is built from
+  the Malatya copy and the Paris copy, with line and page numbers after Malatya ('Satır ve sayfa numaralarını …
+  Malatya nüshasına göre verdik'); so Malatya is the base. Paris, Bibliothèque nationale, Turc A.F. 170 (shelfmark as
+  far as the OCR can be read) was copied 16 Zi'l-ka'de 900 (8 Aug 1495), copyist unknown, and fills Malatya's gaps
+  (p00016: '900 (8 ağustos 1495) tarihinde'); it is the oldest dated copy. A form in the text is attested by 1547, or
+  by 1495 where it comes from Paris (the thesis's apparatus shows which). Composition-dated claims need the 'later
+  copy' caveat (130+ years).

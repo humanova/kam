@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: otc_evliya_seyahatname
+title: Seyahatname (OTC Latin transliteration)
+applies_to:
+  corpus: none
+  # Reference manifest (legacy corpus/ledger/mendirek.json tests the pre-manifest path on otc:seyahatname_evliya-celebi_1611.txt)
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_evliya_seyahatname
+  title: Seyahatname
+  composed:
+    as_written: 'travels described from 1640 (first journey, to Bursa) to 1092/1681; final text written down in Egypt in
+      his last years (d. 1095/1684?). OTC 1611 = birth year. Per-volume years: otc_evliya_volumes.csv (OTC curation: composition_span)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/seyahatname_evliya-celebi_1611.txt
+      note: Mücteba İlgürel, 'Evliyâ Çelebi', TDV İslâm Ansiklopedisi vol. 11 (1995), pp. 529-533, https://islamansiklopedisi.org.tr/evliya-celebi
+    from: 1640
+    to: 1684
+  author: Evliya Çelebi (b. 10 Muharrem 1020/25 Mar 1611, d. 1095/1684 [?])
+witness:
+  id: otc-witness/otc_evliya_seyahatname
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_evliya_seyahatname
+  kind: critical
+  title: Seyahatname (BUCOLIN OTC-Corpus)
+  year: 2010
+  of_witness:
+  - otc-witness/otc_evliya_seyahatname
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/seyahatname_evliya-celebi_1611.txt
+  text:
+    kind: typed
+    ocr_status: degraded
+    coverage_work_ids:
+    - otc:seyahatname_evliya-celebi_1611.txt
+    reocr_work_ids:
+    - open_chronicles:ia_evliya_celebi_v1
+    ocr_note: OTC Seyahatname omits Vol. II (Trabzon/Erzurum almost unattested) and normalises Ottoman orthography; 0 hits does not prove absence in Evliyâ Çelebi (1896 print queued as open_chronicles:ia_evliya_celebi_v1).
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1611 is Evliya's birth year. The OTC file does not mark volumes; vol. I ends at line 12217 and a new volume (III,
+  the 1058/1648 journey Üsküdar-Şam) starts at line 12218; vol. II appears to be absent (Trabzon/Erzurum almost unattested).
+  Line 969 of vol. I already mentions events of 1073/1663, so volume travel years are not writing dates. Tezcan (TDV 37:16-19)
+  says the work was written in Egypt in his last years.

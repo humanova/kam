@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: ktb_celili_leyla_vu_mecnun
+title: Celilî-Leylâ vü Mecnûn (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:celili_leyla_vu_mecnun
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-celili_leyla_vu_mecnun
+  title: Celilî-Leylâ vü Mecnûn
+  composed:
+    as_written: 919 AH / 1513–14 CE (Hamîdîzâde Celîlî, Leylâ vü Mecnûn)
+    basis: text_internal
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-209759/celili-leyla-vu-mecnun.html
+      note: KTB e-kitap (https://ekitap.ktb.gov.tr/TR-209759/celili-leyla-vu-mecnun.html)
+    from: 1513
+    to: 1514
+witness:
+  id: collated/celili_leyla_vu_mecnun-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-celili_leyla_vu_mecnun
+  kind: critical
+  title: Celilî-Leylâ vü Mecnûn (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/celili_leyla_vu_mecnun-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-209759/celili-leyla-vu-mecnun.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (KTB e-kitap (https://ekitap.ktb.gov.tr/TR-209759/celili-leyla-vu-mecnun.html)).
+  Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe
+  date = edition; composition-dated claims require caveat: later_copy).'

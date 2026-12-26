@@ -1,0 +1,63 @@
+schema: kam-source/1
+id: aldemir2020_kitabul_idrak
+title: Ebū Ḥayyān el-Endelüsî, Kitābu'l-İdrāk li-Lisāni'l-Atrāk (712/1312), ed. Ünal Aldemir (PhD thesis, Marmara 2020), base copy Beyazıt Veliyyüddin 2896
+applies_to: {corpus: base, work_ids: [oa_theses:idrak_aldemir]}
+bucket: Khwarezm/Kipchak
+language: Mamluk Kipchak
+script: Latin
+work:
+  id: work:ebu-hayyan-kitabul-idrak
+  title: Ebū Ḥayyān el-Endelüsî, Kitābu'l-İdrāk li-Lisāni'l-Atrāk
+  author: Ebū Ḥayyān Muḥammed b. Yūsuf el-Endelüsî (d. 1344)
+  composed:
+    from: 1312
+    to: 1312
+    day: "1312-12-18"
+    place: Cairo
+    as_written: "20 Ramaḍān 712 AH / 18 December 1312 CE in Cairo (thesis p. V: 'Ebu Hayyân tarafından, Mısır'ın Kahire şehrinde 20 Ramazan 712 (18 Aralık 1312) Perşembe günü tamamlanan Kitâbu'l-İdrâk')"
+    basis: text_internal
+    stated_in: {record_id: "oa_theses:idrak_aldemir:study:p0017", quote: "20 Ramazan 712 (18 Aralık 1312) Perşembe günü tamamlanan"}
+witness:
+  id: TR-Beyazit/Veliyyuddin-2896
+  holder: İstanbul, Beyazıt Yazma Eserler Kütüphanesi
+  shelfmark: "Veliyyüddin Efendi 2896 (MS V; 32 ff. lexicon + 33 ff. grammar)"
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1335
+    to: 1335
+    as_written: "15 Şaʿbān 735 AH / 1335 CE (thesis p. 13 reports '15 Şaban 735 (13 Şubat 1335) tarihinde istinsah edilmiştir', following Caferoğlu 1931; note 15 Şaʿbān 735 AH converts to 10 April 1335 CE)"
+    basis: editor_stated
+    stated_in: {record_id: "oa_theses:idrak_aldemir:study:p0037", quote: "15 Şaban 735 (13 Şubat 1335) tarihinde istinsah edilmiştir"}
+edition:
+  id: ed:aldemir-2020-kitabul-idrak
+  kind: critical
+  title: "Yabancılara Türkçe Öğretiminde Kaynak Eserler (Kitâbu'l-İdrâk li-Lisâni'l-Atrâk Örneği) (PhD thesis, Marmara Üniversitesi Eğitim Bilimleri Enstitüsü, İstanbul 2020; YÖK Tez No 642768)"
+  editors: [Ünal Aldemir]
+  year: 2020
+  of_witness: [TR-Beyazit/Veliyyuddin-2896, TR-IU/Arapca-3856, EG-Cairo/Darul-Kutub-Idrak]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+  - match: ":grammar_tr:"
+    role: translation
+  - match: ":arabic_script:"
+    role: text
+    language: Arabic
+    bucket: donor-language sources
+default_role: transcription
+notes: >-
+  The autograph is lost; Aldemir collates three copies: V = Beyazıt Veliyyüddin Efendi 2896 (copied 15 Şaʿbān 735 / 1335,
+  only 23 years after composition, with later marginal glosses/hâşiye), D = İstanbul Üniversitesi Arapça Yazmalar 3856
+  (copied 4 Cemâziyelevvel 805 / 30 Nov 1402 in Latakia), and K = Cairo Dârü'l-Kütüb (undated, lexicon incomplete).
+  Forms attested only in D or K or in V's later marginalia may be later than 1335; check witness sigla [V:], [D:], [K:].
+  FONT CAVEAT: The transliterated dictionary entries in the PDF text layer use the custom TuerkDilleri font family, where
+  diacritic glyphs sit on plain Latin codepoints (flagged in extra.font_runs); raw extracted strings lose diacritics on
+  emphatics, long vowels, and Turkic consonants (ŋ, ġ, ḳ) and must be verified against the PDF/Arabic script before
+  citing exact orthography.

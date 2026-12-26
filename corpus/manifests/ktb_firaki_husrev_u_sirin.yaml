@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: ktb_firaki_husrev_u_sirin
+title: Firakî-Hüsrev ü Şîrîn (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:firaki_husrev_u_sirin
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-firaki_husrev_u_sirin
+  title: Firakî-Hüsrev ü Şîrîn
+  composed:
+    as_written: 16th c. (Firâkî Abdurrahman Çelebi, 16th-century Ottoman poet; no composition year stated in text)
+    basis: editor_estimate
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-194284/firaki-husrev-u-sirin.html
+      note: TEİS 'Firâkî, Abdurrahman Çelebi' (yesevi.edu.tr); KTB e-kitap TR-194284
+    from: 1501
+    to: 1600
+witness:
+  id: collated/firaki_husrev_u_sirin-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-firaki_husrev_u_sirin
+  kind: critical
+  title: Firakî-Hüsrev ü Şîrîn (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/firaki_husrev_u_sirin-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-194284/firaki-husrev-u-sirin.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (TEİS ''Firâkî, Abdurrahman Çelebi'' (yesevi.edu.tr);
+  KTB e-kitap TR-194284). Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied
+  is left undated (safe date = edition; composition-dated claims require caveat: later_copy). Century-level dating only;
+  no composition year or exact poet birth/death years established.'

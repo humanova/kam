@@ -1,0 +1,45 @@
+schema: kam-source/1
+id: bitig_bilge_kagan_735
+applies_to:
+  corpus: base
+  work_ids:
+  - bitig:oid16
+bucket: Old Turkic runic
+language: Old Turkic
+script: Old Turkic runic
+work:
+  id: orkhon_bilge_kagan
+  title: Bilge Kağan Inscription (Orkhon Valley)
+  author: Yollıg Tigin
+  composed:
+    from: 735
+    to: 735
+    as_written: erected 735 CE
+    basis: text_internal
+witness:
+  id: stele_bilge_kagan_khoshoo_tsaidam
+  holder: Khöshöö Tsaidam Museum (Arkhangai, Mongolia)
+  shelfmark: Bilge Kağan stele (735 CE)
+  kind: inscription
+  recension: original
+  copied:
+    from: 735
+    to: 735
+    as_written: engraved 735 CE on original stone stele
+    basis: colophon
+edition:
+  id: bitig_oid16
+  kind: transcription
+  title: 'TÜRIK BITIG: Bilge Kağan Inscription (oid16)'
+  year: 2010
+  of_witness:
+  - stele_bilge_kagan_khoshoo_tsaidam
+copy:
+  url: https://bitig.kz/?lang=e&mod=1&tid=1&oid=16&m=1
+  text:
+    kind: born_digital
+  rights:
+    licence: Open academic database (bitig.kz)
+    redistribute: false
+    max_quote_chars: 400
+default_role: transcription

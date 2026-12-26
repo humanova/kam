@@ -1,0 +1,50 @@
+schema: kam-source/1
+id: open_piri_reis_bahriye
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:piri_reis_bahriye_senemoglu
+bucket: Ottoman
+language: Turkish
+script: Latin
+work:
+  id: piri_reis_bahriye
+  title: Kitâb-ı Bahriye
+  author: Pîrî Reis
+  composed:
+    from: 1521
+    to: 1526
+    as_written: 1st redaction 1521, 2nd redaction 1526
+    basis: editor_stated
+witness:
+  id: senemoglu_1973_modernised
+  holder: Tercüman 1001 Temel Eser (1973 modernised Turkish)
+  shelfmark: Senemoğlu 1973 (modernised)
+  kind: print
+  recension: modernised
+  copied:
+    from: 1973
+    to: 1973
+    as_written: '1973'
+    basis: editor_stated
+edition:
+  id: senemoglu_1973
+  kind: modernised
+  title: Kitab-ı Bahriye (Denizcilik Kitabı)
+  editors:
+  - Yavuz Senemoğlu
+  year: 1973
+  of_witness:
+  - senemoglu_1973_modernised
+copy:
+  url: https://archive.org/details/kitabi-behriyye-denizchilik-kitabi-piri-reis-yasiyan-yavuz-senemoghlu-1973-396s
+  landing_url: https://archive.org/details/kitabi-behriyye-denizchilik-kitabi-piri-reis-yasiyan-yavuz-senemoghlu-1973-396s
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+default_role: translation
+notes: Modernised 1973 Turkish rendering of Kitâb-ı Bahriye. Safe date is 1973; use to locate Mediterranean nautical
+  passages for verification against a 1521/1526 manuscript facsimile.

@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: open_anonim_tevarih
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:anonim_tevarih_1487
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: anonim_tevarih_iu3976
+  title: Anonim Tevârîh-i Âl-i Osmân (Kuruluştan 892/1487'ye kadar, İÜ TY 3976)
+  composed:
+    from: 1657
+    to: 1750
+    as_written: post-1657 compilation (draws on Hoca Sadeddin d. 1599 and Solak-zâde d. 1657; covers events to
+      892/1487)
+    basis: text_internal
+witness:
+  id: iu_ty_3976
+  holder: İstanbul Üniversitesi Nadir Eserler Kütüphanesi
+  shelfmark: TY 3976
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1657
+    to: 1800
+    as_written: undated ta'līq MS (post-1657)
+    basis: editor_estimate
+edition:
+  id: cimen_2006
+  kind: transcription
+  title: Anonim Tevârîh-i Âl-i Osmân (Kuruluştan 892/1487'ye kadar)
+  editors:
+  - Cihan Çimen
+  year: 2006
+  of_witness:
+  - iu_ty_3976
+copy:
+  url: https://archive.org/details/AnonimTevarih-iAl-iOsmanKurulustan8921487yeKadar
+  landing_url: https://archive.org/details/AnonimTevarih-iAl-iOsmanKurulustan8921487yeKadar
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- match: :s00(?:0[1-9]|[12][0-9]|3[0-9])$
+  role: editor_prose
+default_role: transcription
+notes: 'CRITICAL DATING NOTE: Despite covering events to 892/1487, editor Cihan Çimen (s0027–s0035) demonstrates
+  this chronicle (İÜ TY 3976) draws verbatim on Hoca Sadeddin''s Tâcü''t-Tevârih (d. 1599) and Solak-zâde Tarihi
+  (d. 1657). Never cite as 15th-century evidence!'

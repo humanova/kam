@@ -1,0 +1,51 @@
+schema: kam-source/1
+id: ktb_dede_omer_ruseni_divan
+title: Dede Ömer Rûşenî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:dede_omer_ruseni_divan
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:ktb-dede_omer_ruseni_divan
+  title: Dede Ömer Rûşenî Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Dede Ömer Rûşenî, b. c. 1417, d. 892/1487)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-265524/dede-omer-ruseni-divani.html
+      note: Mustafa Uzun, 'Ömer Rûşenî', TDV İslâm Ansiklopedisi vol. 34, pp. 81-83, https://islamansiklopedisi.org.tr/omer-ruseni;
+        KTB e-kitap TR-265524 introduction (b. 1417)
+    from: 1417
+    to: 1487
+witness:
+  id: collated/dede_omer_ruseni_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-dede_omer_ruseni_divan
+  kind: critical
+  title: Dede Ömer Rûşenî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/dede_omer_ruseni_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-265524/dede-omer-ruseni-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+zones:
+- match: ':(?:after )?109[.:]'
+  role: editor_prose
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Mustafa Uzun, ''Ömer Rûşenî'', TDV İslâm Ansiklopedisi
+  vol. 34, pp. 81-83, https://islamansiklopedisi.org.tr/omer-ruseni; KTB e-kitap TR-265524 introduction (b. 1417)). Because
+  KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied is left undated (safe date =
+  edition; composition-dated claims require caveat: later_copy). Combines birth year stated in KTB e-kitap intro (1417)
+  with TDV death year (892/1487, Tabriz).'

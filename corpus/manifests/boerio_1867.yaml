@@ -1,0 +1,56 @@
+schema: kam-source/1
+id: boerio1867_veneziano_ed3
+title: 'Dizionario del dialetto veneziano, 2nd/3rd augmented ed. (Venice: Cecchini, 1856/1867)'
+applies_to:
+  corpus: base
+  work_ids:
+  - boerio:dizionariodeldi00boergoog
+  - reocr_ia:boerio_1867
+bucket: donor-language sources
+language: Venetian / Italian
+script: Latin
+work:
+  id: work:boerio1867_veneziano_ed3
+  title: 'Dizionario del dialetto veneziano, 2nd/3rd augmented ed. (Venice: Cecchini, 1856/1867)'
+  author: Giuseppe Boerio
+  composed:
+    from: 1856
+    to: 1867
+    as_written: 1856–1867
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dizionariodeldi00boergoog
+      note: 'Dizionario del dialetto veneziano, 2nd/3rd augmented ed. (Venice: Cecchini, 1856/1867)'
+witness:
+  id: print/boerio1867_veneziano_ed3
+  holder: published 1856–1867
+  kind: print
+  recension: original
+  copied:
+    from: 1856
+    to: 1867
+    as_written: published 1856–1867
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/dizionariodeldi00boergoog
+      note: 'Dizionario del dialetto veneziano, 2nd/3rd augmented ed. (Venice: Cecchini, 1856/1867)'
+edition:
+  id: ed:boerio1867_veneziano_ed3
+  kind: dictionary
+  title: 'Dizionario del dialetto veneziano, 2nd/3rd augmented ed. (Venice: Cecchini, 1856/1867)'
+  year: 1867
+  of_witness:
+  - print/boerio1867_veneziano_ed3
+copy:
+  url: https://archive.org/details/dizionariodeldi00boergoog
+  text:
+    kind: own_ocr
+    ocr_status: degraded
+    ocr_note: Base Google/IA scan (boerio:dizionariodeldi00boergoog) has degraded 2-column OCR; prefer clean Tesseract companion reocr_ia:boerio_1867 (complete, 981 pp.) or inspect via kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: Expanded Venetian dictionary (981 pp.). Key donor lexicon for Ottoman maritime/commercial loans. Re-OCR'd
+  with Tesseract ita.

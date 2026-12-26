@@ -1,0 +1,49 @@
+schema: kam-source/1
+id: manyas_gulistan_iu_necty03010
+title: Maḥmūd b. Ḳāḍī-i Manyās, Manzum Gülistān Tercümesi (833/1430), İÜ NE NECTY03010 (ff. 1b–100b ed. Anaçoğlu 2019; ff. 101a–190a ed. Kuru 2021)
+applies_to: {corpus: base, work_ids: [oa_theses:gulistan_manyas_1b_100b, oa_theses:gulistan_manyas_101a_190a]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:manyas-gulistan-1430
+  title: Maḥmūd b. Ḳāḍī-i Manyās, Gülistān Tercümesi
+  author: Maḥmūd b. Ḳāḍī-i Manyās
+  composed:
+    from: 1430
+    to: 1430
+    as_written: "13 Şaʿbān 833 AH = 7 May 1430 CE (translator's dating couplets ff. 8b/6–7: 'Bil sekiz yüz otuz ücünci-y-di yıl / Hem on üç gün-idi şa‘bÀn ayına')"
+    basis: text_internal
+    stated_in: {record_id: "oa_theses:gulistan_manyas_1b_100b:8b/6", quote: "Bil sekiz yüz otuz ücünci-y-di yıl"}
+witness:
+  id: TR-IU-NE/NECTY03010
+  holder: İstanbul Üniversitesi Nadir Eserler Kütüphanesi
+  shelfmark: "NECTY03010 (ff. 1b–190a)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "undated manuscript copy"
+    basis: unknown
+edition:
+  id: ed:anacoglu2019-kuru2021-gulistan
+  kind: transcription
+  title: "Maḥmūd b. Ḳāḍī-i Manyās, Manzum Gülistān Tercümesi (ff. 1b–100b: Ebru Özpehlivan Anaçoğlu, MA thesis, İstanbul 2019, YÖK 587657; ff. 101a–190a: Elif Kuru, MA thesis, İstanbul Kültür 2021, YÖK 681644)"
+  editors: [Ebru Özpehlivan Anaçoğlu, Elif Kuru]
+  year: 2021
+  of_witness: [TR-IU-NE/NECTY03010]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access theses; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+default_role: transcription
+notes: >-
+  Two YÖK MA theses jointly cover the complete undated manuscript İÜ NE NECTY03010 (1b–100b and 101a–190a). Both use
+  legacy diacritic font encoding (decoded by kamcorpus.legacy_font). Because the manuscript copy is undated, all forms
+  dated to 1430 carry the 'later_copy' caveat ('composition-dated, copy undated').

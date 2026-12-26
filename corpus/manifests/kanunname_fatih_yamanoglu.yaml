@@ -1,0 +1,163 @@
+schema: kam-source/1
+id: yamanoglu2019_kanunname_fatih
+title: Fatih-period central and general kanunnâmes (Texts I–VI), ed. Neşe Yamanoğlu (MA thesis, Fırat 2019)
+applies_to: {corpus: base, work_ids: [oa_theses:kanunname_fatih]}
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:fatih-merkezi-kanunnameleri
+  title: Fatih-period central and general kanunnâmes (Texts I–VI)
+  composed:
+    from: 1451
+    to: 1481
+    as_written: "Fatih Sultan Mehmed (Mehmed II) reign, 855–886 AH / 1451–1481 CE (thesis p. 1: '15. yüzyılda yazılan bu metinler'; Texts V and VI have individual dates)"
+    basis: attribution
+    stated_in: {record_id: "oa_theses:kanunname_fatih:study:p0012", quote: "15. yüzyılda yazılan bu metinler"}
+witness:
+  id: TR-Multi/Fatih-Kanunnames-I-VI
+  holder: Multiple repositories (Bosnalı Hüseyin Bedâyiü'l-Vekâyi; Vienna ÖNB A.F. 554; Topkapı Revan 1935; BnF Turc 39)
+  shelfmark: "Texts I–VI (per-text witnesses zoned below)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "six kanunnâmes from four distinct witnesses; per-text witnesses and copy dates are specified in zones"
+    basis: unknown
+edition:
+  id: ed:yamanoglu-2019-kanunname-fatih
+  kind: transcription
+  title: "Fatih Dönemi Merkezî ve Umumi Kanunnamelerin Dili Üzerine Bir İnceleme (MA thesis, Fırat Üniversitesi Sosyal Bilimler Enstitüsü, Elazığ 2019; YÖK Tez No 586121)"
+  editors: [Neşe Yamanoğlu]
+  year: 2019
+  of_witness: [RU-SPb/Bedayiul-Vekayi-Huseyin, AT-ONB/AF-554, TR-Topkapi/Revan-1935, FR-BnF/Turc-39]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+  - match: "^oa_theses:kanunname_fatih:I "
+    role: transcription
+    work:
+      id: work:fatih-teskilat-kanunnamesi
+      title: "Kânûnnâme-i Âl-i Osmân (Fatih'in Teşkilât Kanunnâmesi)"
+    witness:
+      id: RU-SPb/Bedayiul-Vekayi-Huseyin
+      holder: Bosnalı Koca Müverrih Hüseyin Efendi, Bedâyiü'l-Vekâyi (reproduced in Akgündüz 1990 vol. 1)
+      shelfmark: "Bedâyiü'l-Vekâyi copy"
+      kind: manuscript
+      recension: unknown
+      copied:
+        from: 1645
+        to: 1645
+        as_written: "c. 1054 AH / 1645 CE (thesis p. 2: 'muhtemelen 1054/1645 yıllarında kaleme aldığı Bedâyiü’l-Vekâyi adlı tarihine koyduğu nüshadır')"
+        basis: editor_estimate
+        stated_in: {record_id: "oa_theses:kanunname_fatih:study:p0013", quote: "muhtemelen 1054/1645 yıllarında kaleme aldığı Bedâyiü’l-Vekâyi adlı tarihine koyduğu nüshadır"}
+  - match: "^oa_theses:kanunname_fatih:II "
+    role: transcription
+    work:
+      id: work:fatih-kanun-i-padisahi
+      title: "Kânûn-ı Pâdişâhî (Umumî Kânûn-ı Osmânî)"
+    witness:
+      id: AT-ONB/AF-554
+      holder: Wien, Österreichische Nationalbibliothek
+      shelfmark: "A.F. 554 (Flügel 1814), ff. 2b ff."
+      kind: manuscript
+      recension: unknown
+      copied:
+        from: null
+        to: null
+        as_written: "undated manuscript copy (thesis p. 2 cites Vienna ÖNB A.F. 554 without copy date)"
+        basis: unknown
+  - match: "^oa_theses:kanunname_fatih:III "
+    role: transcription
+    work:
+      id: work:fatih-tapu-kanunu
+      title: "Kânûnnâme-i Kitâbet-i Vilâyet (Tapu Kanunu)"
+    witness:
+      id: TR-Topkapi/Revan-Tapu
+      holder: İstanbul, Topkapı Sarayı Müzesi Kütüphanesi
+      shelfmark: "Revan (ff. 81b–85a; thesis p. 3 omits shelfmark number)"
+      kind: manuscript
+      recension: unknown
+      copied:
+        from: null
+        to: null
+        as_written: "undated manuscript copy (thesis p. 3 gives no copy date)"
+        basis: unknown
+  - match: "^oa_theses:kanunname_fatih:IV "
+    role: transcription
+    work:
+      id: work:fatih-ihtisab-kanunnamesi
+      title: "İhtisâb Kanunnâmesi"
+    witness:
+      id: TR-Topkapi/Revan-1935
+      holder: İstanbul, Topkapı Sarayı Müzesi Kütüphanesi
+      shelfmark: "Revan 1935, f. 96a"
+      kind: manuscript
+      recension: unknown
+      copied:
+        from: null
+        to: null
+        as_written: "undated manuscript copy (thesis p. 3 gives no copy date)"
+        basis: unknown
+  - match: "^oa_theses:kanunname_fatih:V "
+    role: transcription
+    work:
+      id: work:fatih-gumruk-kanunnamesi
+      title: "Gümrük Kanunnâmesi"
+      composed:
+        from: 1481
+        to: 1481
+        as_written: "Recep 886 AH / 1481 CE per thesis pp. 2–3 ('886/1481 yılının Recep ayında kaleme alınan'); note text heading V 1b/1 reads 'Fį Sene-i Sitte Ve Sittįn Ve Ŝemānemiǿe' = 866 AH / 1461–62 CE"
+        basis: editor_stated
+        stated_in: {record_id: "oa_theses:kanunname_fatih:study:p0014", quote: "886/1481 yılının Recep ayında kaleme alınan"}
+    witness:
+      id: FR-BnF/Turc-39
+      holder: Paris, Bibliothèque nationale de France
+      shelfmark: "Turc 39, ff. 140b–142b (thesis p. 3 prints '140/b-14/b')"
+      kind: manuscript
+      recension: original
+      catalogue_url: https://gallica.bnf.fr/ark:/12148/btv1b10083824t
+      copied:
+        from: 1500
+        to: 1600
+        as_written: "undated; 16th c. by its hand (matching akgunduz1990_v1_bakir_yasagi)"
+        basis: hand
+        stated_in: {url: "https://gallica.bnf.fr/ark:/12148/btv1b10083824t/f51", note: "16th-c. hand of BnF Turc 39 per akgunduz1990_v1_bakir_yasagi"}
+  - match: "^oa_theses:kanunname_fatih:VI "
+    role: transcription
+    work:
+      id: work:fatih-darphane-kanunnamesi
+      title: "Darphane Kanunnâmesi"
+      composed:
+        from: 1470
+        to: 1471
+        as_written: "1470–1471 CE (thesis p. 2: 'VI Daphane Kanunnamesi (1470-1471)')"
+        basis: editor_stated
+        stated_in: {record_id: "oa_theses:kanunname_fatih:study:p0013", quote: "VI Daphane Kanunnamesi (1470-1471)"}
+    witness:
+      id: FR-BnF/Turc-39
+      holder: Paris, Bibliothèque nationale de France
+      shelfmark: "Turc 39, ff. 33a–34b"
+      kind: manuscript
+      recension: original
+      catalogue_url: https://gallica.bnf.fr/ark:/12148/btv1b10083824t
+      copied:
+        from: 1500
+        to: 1600
+        as_written: "undated; 16th c. by its hand (matching akgunduz1990_v1_bakir_yasagi)"
+        basis: hand
+        stated_in: {url: "https://gallica.bnf.fr/ark:/12148/btv1b10083824t/f51", note: "16th-c. hand of BnF Turc 39 per akgunduz1990_v1_bakir_yasagi"}
+default_role: transcription
+notes: >-
+  Re-reads Texts I–VI of Akgündüz, Osmanlı Kanunnâmeleri vol. 1 (1990) from their Arabic-script reproductions. Note the
+  crucial witness-date gap: Text I (Fatih's Teşkilât Kanunnâmesi) is transcribed from Hüseyin Efendi's c. 1054/1645 copy
+  in Bedâyiü'l-Vekâyi (~165+ years after Fatih), and Texts V–VI come from BnF Turc 39 (16th-c. hand). On Text V, the
+  thesis heading states Recep 886/1481 while the transcribed heading line V 1b/1 reads 'Fį Sene-i Sitte Ve Sittįn Ve
+  Ŝemānemiǿe' (= 866/1461–62); verify against BnF Turc 39 f. 140b before dating a form narrowly.

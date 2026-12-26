@@ -1,0 +1,66 @@
+schema: kam-source/1
+id: otc_sebilurresad_1912_1925
+title: Sebîlürreşâd (weekly Ottoman journal, continuation of Sırât-ı Müstakîm, vols. 8–25, 1912–1925, OTC)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:sebilurresad-cild-10_UNK_UNK.txt
+  - otc:sebilurresad-cild-11_UNK_UNK.txt
+  - otc:sebilurresad-cild-12_UNK_UNK.txt
+  - otc:sebilurresad-cild-13_UNK_UNK.txt
+  - otc:sebilurresad-cild-14_UNK_UNK.txt
+  - otc:sebilurresad-cild-15_UNK_UNK.txt
+  - otc:sebilurresad-cild-16_UNK_UNK.txt
+  - otc:sebilurresad-cild-17_UNK_UNK.txt
+  - otc:sebilurresad-cild-18_UNK_UNK.txt
+  - otc:sebilurresad-cild-19_UNK_UNK.txt
+  - otc:sebilurresad-cild-23_UNK_UNK.txt
+  - otc:sebilurresad-cild-24_UNK_UNK.txt
+  - otc:sebilurresad-cild-25_UNK_UNK.txt
+  - otc:sebilurresad-cild-8_UNK_UNK.txt
+  - otc:sebilurresad-cild-9_UNK_UNK.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:sebilurresad
+  title: Sebîlürreşâd
+  author: H. Eşref Edib (ed.)
+  composed:
+    from: 1912
+    to: 1925
+    as_written: weekly issues 1912–1925 (vols. 8–19, 23–25) per Bağcılar Belediyesi / Düzdağ catalogue
+    basis: catalogue
+    stated_in:
+      url: https://katalog.turkiyemaarif.org/
+      note: corpus/curation/otc_dates.csv
+witness:
+  id: print/sebilurresad-issues
+  holder: İstanbul / Kastamonu / Ankara printed weekly issues (transliterated in Düzdağ 2013–2017 / OTC)
+  kind: print
+  recension: original
+  copied:
+    from: 1912
+    to: 1925
+    as_written: printed weekly as issued (1912–1925); check per-volume date_from..date_to in otc_dates.csv
+    basis: catalogue
+    stated_in:
+      url: https://katalog.turkiyemaarif.org/
+      note: corpus/curation/otc_dates.csv
+edition:
+  id: ed:sebilurresad-otc
+  kind: newspaper
+  title: Sebîlürreşâd (OTC transliteration)
+  year: 1912
+  of_witness:
+  - print/sebilurresad-issues
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC BUCOLIN)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: Covers all 15 OTC volumes of Sebîlürreşâd (1912–1925). Individual volume date ranges are recorded in corpus/curation/otc_dates.csv.

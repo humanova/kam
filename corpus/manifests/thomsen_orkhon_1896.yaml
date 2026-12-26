@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: thomsen1896_inscriptions_orkhon
+title: 'Inscriptions de l''Orkhon déchiffrées (Helsingfors: Finno-Ugrian Society, 1896)'
+applies_to:
+  corpus: base
+  work_ids:
+  - pd_turkic:inscriptionsdel00thomgoog
+bucket: Old Turkic runic
+language: French / Old Turkic
+script: Latin
+work:
+  id: work:thomsen1896_inscriptions_orkhon
+  title: 'Inscriptions de l''Orkhon déchiffrées (Helsingfors: Finno-Ugrian Society, 1896)'
+  author: Vilhelm Thomsen
+  composed:
+    from: 1896
+    to: 1896
+    as_written: '1896'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/inscriptionsdel00thomgoog
+      note: 'Inscriptions de l''Orkhon déchiffrées (Helsingfors: Finno-Ugrian Society, 1896)'
+witness:
+  id: print/thomsen1896_inscriptions_orkhon
+  holder: published 1896–1896
+  kind: print
+  recension: original
+  copied:
+    from: 1896
+    to: 1896
+    as_written: published 1896
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/inscriptionsdel00thomgoog
+      note: 'Inscriptions de l''Orkhon déchiffrées (Helsingfors: Finno-Ugrian Society, 1896)'
+edition:
+  id: ed:thomsen1896_inscriptions_orkhon
+  kind: study
+  title: 'Inscriptions de l''Orkhon déchiffrées (Helsingfors: Finno-Ugrian Society, 1896)'
+  year: 1896
+  of_witness:
+  - print/thomsen1896_inscriptions_orkhon
+copy:
+  url: https://archive.org/details/inscriptionsdel00thomgoog
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: editor_prose
+notes: Landmark 1896 French decipherment study — default_role=editor_prose (scholarship) to prevent French prose from leaking
+  as 8th-c. primary Turkic; cite primary Orkhon inscriptions from bitig.

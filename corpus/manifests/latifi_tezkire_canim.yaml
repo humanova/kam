@@ -1,0 +1,54 @@
+schema: kam-source/1
+id: canim2018_latifi_tezkire
+title: Laṭîfî, Tezkiretü'ş-Şuʿarâ ve Tabṣıratü'n-Nuẓamâ, critical text ed. Rıdvan Canım (KTB 2018), base copy N = Nuruosmaniye 3725 (982/1574)
+applies_to: {corpus: base, work_ids: [ktb_prose:latifi_tezkire]}
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:latifi-tezkire
+  title: Laṭîfî, Tezkiretü'ş-Şuʿarâ ve Tabṣıratü'n-Nuẓamâ
+  author: Laṭîfî (Abdüllatîf Çelebi of Kastamonu, d. 990/1582)
+  composed:
+    from: 1546
+    to: 1547
+    as_written: "completed 953 AH, stated in the Ḫâtime in words (195b/6–7: 'sene [s̱ülüs̱, OCR 'åülüå'] ve ḫamsîn ve tisʿa-miʾeden … itmâm u iḫtitâm buldı'); the editor: 953/m.1546"
+    basis: text_internal
+    stated_in: {record_id: "ktb_prose:latifi_tezkire:195b/7", quote: "tisʿa-miʾeden tefâvüt ve tecâvüz itmedin itmâm u iḫtitâm buldı"}
+witness:
+  id: TR-Nuruosmaniye/3725
+  holder: İstanbul, Nuruosmaniye Library
+  shelfmark: "3725 (Canım's N)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1574
+    to: 1574
+    as_written: "mid-Rebîʿülâhir 982 (Aug 1574), by Derviş Muhammed bin Murâd; ferâġ kaydı on f. 199a: '… fî evâsıtı Rebîʿi'l-âhir li-seneti isnâ ve semânîne ve tisʿa-miʾe'"
+    basis: colophon
+    stated_in: {page: "edition PDF p. 30 (printed p. 29), raw/ktb_prose/fbab34c630_…pdf__0", quote: "İst. Ta: h. 982 Müst: Derviş Muhammed bin Murad"}
+edition:
+  id: ed:canim-2018-latifi
+  kind: critical
+  title: "Latîfî, Tezkiretü'ş-Şu'arâ ve Tabsıratü'n-Nuzamâ (Tenkitli Metin), haz. Rıdvan Canım (T.C. Kültür ve Turizm Bakanlığı, Kültür Eserleri 604, Ankara 2018; e-book)"
+  editors: [Rıdvan Canım]
+  year: 2018
+  of_witness: [TR-Nuruosmaniye/3725, TR-Kayseri/RasidEfendi-1160, TR-IstanbulUniv/TY-2646, TR-Suleymaniye/Fatih-4255, TR-Suleymaniye/KilicAliPasa-780-1]
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-479964/latifi-tezkiretus-suara-ve-tabsiratun-nuzama.html
+  text: {kind: born_digital}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":apparatus:"
+    role: apparatus
+default_role: transcription
+notes: >-
+  Only the text (ms_line records, located by folio/line of N) and the footnote apparatus are records; the introduction
+  (PDF pp. 1–40) is quoted from the raw PDF. Canım (PDF p. 30): N 'tenkitli metnin hazırlanmasında esas alınmıştır'.
+  The other four collated copies, with the editor's dates: K = Kayseri Raşid Efendi 1160, 957 AH (1550; the oldest
+  dated copy); Ü = İstanbul Üniv. TY 2646, 1006 AH (1597–98); S1 = Süleymaniye Fatih 4255, 9 Muharrem 1015 (1606),
+  Buda; S2 = Süleymaniye Kılıç Ali Paşa 780/1, Rebîʿülevvel 1016 (1607). Canım (PDF p. 37) argues that N, copied 'about
+  8 years before Lâtîfî's death', was revised by the author himself (it alone has his own biography and 333 poets
+  against the Ḫâtime's 300): so N's text may be later than 953/1546, and a form in N is safely dated by the copy (1574),
+  not by the completion. Some ms_line records keep undecoded legacy-font characters (e.g. 14b/19 'åelâse ve òamsîn',
+  195b/6 'åülüå'), so a search on them can miss.

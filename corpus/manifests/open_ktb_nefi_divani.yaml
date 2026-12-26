@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: open_ktb_nefi_divani
+title: "Nef'î (1572–1635), Dîvân (KTB eKitap critical edition)"
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:ktb_nefi_divani
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:nefi_divani
+  title: Dîvân-ı Nef'î
+  author: Nef'î
+  composed:
+    from: 1600
+    to: 1635
+    as_written: c. 1600–1635 CE (poet's lifetime, d. 1635)
+    basis: editor_stated
+witness:
+  id: collated/ktb_nefi_divani
+  holder: Collated critical manuscripts (KTB eKitap)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:ktb_nefi_divani
+  kind: critical
+  title: Nef'î Dîvânı (KTB eKitap)
+  year: 2018
+  of_witness:
+  - collated/ktb_nefi_divani
+copy:
+  url: https://ekitap.ktb.gov.tr/
+  text:
+    kind: born_digital
+  rights:
+    licence: KTB eKitap open access; cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: 1-26
+  role: front_matter
+- pages: 27-310
+  role: transcription
+default_role: transcription
+notes: Front matter and modern Turkish bibliography/introduction (pp. 1–26) are zoned front_matter so modern Turkish editor prose cannot match as 1600 Ottoman text.

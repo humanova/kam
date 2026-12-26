@@ -1,0 +1,55 @@
+schema: kam-source/1
+id: dogan2026_kabusname_seyhoglu
+title: Keykâvus b. İskender, Ḳābūs-nāme, tr. Şeyhoğlu Sadru'd-dîn Mustafâ, ed. Enfel Doğan (TDK, Ankara 2026), Cairo National Library MS (863/1459)
+applies_to: {corpus: base, work_ids: [tdk_ekitap:kabusname_seyhoglu]}
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: work:seyhoglu-kabusname
+  title: Şeyhoğlu Mustafâ, Ḳābūs-nāme Tercümesi
+  author: Şeyhoğlu Sadru'd-dîn Mustafâ
+  composed:
+    from: 1387
+    to: 1388
+    as_written: "H. 789 / M. 1387–88 (commissioned by Germiyanid Süleyman Şah, who died 789/1387–88; presented to Yıldırım Bayezid)"
+    basis: editor_stated
+    stated_in: {record_id: "tdk_ekitap:kabusname_seyhoglu:p0039", quote: "Süleyman Şah’ın H. 789/M. 1387-88 tarihinde vefat etmesi üzerine"}
+witness:
+  id: EG-Cairo-DarAlKutub/Kabusname-1459
+  holder: Cairo, Egyptian National Library (Kahire Millî Kütüphanesi)
+  shelfmark: "Sole known MS (107 folios, vocalised naskh)"
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1459
+    to: 1459
+    as_written: "early Dhu'l-Qa'da 863 AH / 1459 CE (colophon translated on p0191: 'Bu kitabın istinsah kaydı h. 863 yılının zilkade ayının başıdır'; preface p0019/p0039: '1459 yılında istinsah')"
+    basis: colophon
+    stated_in: {record_id: "tdk_ekitap:kabusname_seyhoglu:p0191", quote: "Bu kitabın istinsah kaydı h. 863 yılının zilkade ayının başıdır."}
+edition:
+  id: ed:dogan-2026-kabusname
+  kind: critical
+  title: "Keykâvus bin İskender, Ḳābūs-nāme (Giriş–Notlar–Metin–Sözlük/Dizin–Tıpkıbaskı), haz. Enfel Doğan (Türk Dil Kurumu Yayınları, Ankara 2026)"
+  editors: [Enfel Doğan]
+  year: 2026
+  of_witness: [EG-Cairo-DarAlKutub/Kabusname-1459]
+copy:
+  url: https://tdk.gov.tr/wp-content/uploads/2022/05/Kabus-name_e-KITAP_2026-.pdf
+  text: {kind: born_digital}
+  rights: {licence: "© Türk Dil Kurumu e-book; free download; research & short quotation cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - pages: "1-84"
+    role: editor_prose
+  - pages: "85-192"
+    role: transcription
+  - pages: "193-568"
+    role: glossary
+default_role: editor_prose
+notes: >-
+  Pages p0001–p0084 are front matter, study, and transcription alphabet; p0085–p0192 carry the vocalised transcription
+  of the Cairo MS (ff. 1b–107a, colophon 863 AH / 1459 CE on p0191); p0193–p0568 are the glossary/index and facsimile.
+  Caution inside the transcription zone (p0085–p0192): bottom-of-page editorial footnotes translate embedded Persian
+  verses (Ebyāt-ı Fārisi) into modern Turkish and occasionally wrap across page breaks without repeating the footnote
+  number (e.g., footnote 129 wrapping onto p0104 containing modern Turkish 'ciddiyet'). Always check line position
+  and preceding page before citing a word from a page footer.

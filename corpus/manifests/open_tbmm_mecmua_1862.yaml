@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: open_tbmm_mecmua_1862
+applies_to:
+  corpus: base
+  work_ids:
+  - open_press:tbmm_mecmua_i_funun_1862
+bucket: Ottoman
+language: Ottoman Turkish
+script: Arabic
+work:
+  id: mecmua_i_funun
+  title: Mecmûa-i Fünûn
+  author: Cemiyyet-i İlmiyye-i Osmâniyye (ed. Münif Paşa)
+  composed:
+    from: 1862
+    to: 1863
+    as_written: 1279 AH (1862–1863 CE)
+    basis: colophon
+witness:
+  id: tbmm_mecmua_1862_issues
+  holder: TBMM Kütüphanesi Açık Erişim (TTK collection)
+  shelfmark: DSpace item 2524aee9-2ebc-437e-8e87-f6be2a2822ff
+  kind: print
+  recension: original
+  copied:
+    from: 1862
+    to: 1863
+    as_written: 1279 AH (1862–1863 CE)
+    basis: colophon
+edition:
+  id: tbmm_mecmua_1862_ed
+  kind: newspaper
+  title: Mecmûa-i Fünûn (1279 H. issues)
+  year: 1862
+  of_witness:
+  - tbmm_mecmua_1862_issues
+copy:
+  url: https://acikerisim.tbmm.gov.tr/items/2524aee9-2ebc-437e-8e87-f6be2a2822ff
+  landing_url: https://acikerisim.tbmm.gov.tr/items/2524aee9-2ebc-437e-8e87-f6be2a2822ff
+  text:
+    kind: own_ocr
+  rights:
+    licence: Public Domain (1862–1863 Ottoman print); TBMM Open Access
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: First Ottoman Turkish scientific & encyclopedic periodical (1862); crucial witness for Tanzimat scientific/political
+  neologisms.

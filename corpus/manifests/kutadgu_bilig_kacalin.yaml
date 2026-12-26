@@ -1,0 +1,72 @@
+schema: kam-source/1
+id: kacalin2008_kutadgu_bilig
+title: Yūsuf Ḫāṣṣ Ḥājib, Kutadgu Bilig, critical text (after Arat 1947) revised by M. S. Kaçalın, KTB e-book 2008
+applies_to: {corpus: base, work_ids: [ktb_kutadgu:kutadgu_bilig_kacalin]}
+bucket: Karakhanid
+language: Karakhanid Turkic
+script: Latin
+work:
+  id: work:kutadgu-bilig
+  title: Yūsuf Ḫāṣṣ Ḥājib, Kutadgu Bilig
+  author: Yūsuf Ḫāṣṣ Ḥājib (Yusuf of Balasagun)
+  composed:
+    from: 1069
+    to: 1070
+    as_written: "462 AH (the poet's dating couplet, 6495: 'yıl altmış iki erdi tört yüz altmış iki bile'); finished in Kashgar"
+    basis: text_internal
+    place: Kashgar
+    stated_in: {record_id: "ktb_kutadgu:kutadgu_bilig_kacalin:6495:kacalin2008", quote: "tört yüz altmış iki bile"}
+witness:
+  # No single base manuscript: Arat (1947) built an eclectic text from all three copies and Kaçalın revises Arat's
+  # text without naming a base. The "witness" here is the group; its copy date is the span of the three copies.
+  id: KB-three-mss(Herat-Vienna+Fergana+Cairo)
+  holder: "three copies: Herat copy (Uyghur script, Vienna); Fergana/Namangan copy (Arabic script, Tashkent); Cairo copy (Arabic script)"
+  shelfmark: "Arat's sigla A (Herat/Vienna), B (Fergana), C (Cairo/Mısır)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1200
+    to: 1439
+    as_written: >-
+      Herat copy finished 4 Muḥarram 843 (17 June 1439) in Herat (colophon, Arat 1947 p. XXXIV); Cairo copy undated,
+      owned by the Mamluk emir Aydemir ed-Devâdâr, who died 762/1361 or 776/1374 (so copied before c. 1374); Fergana
+      copy acephalous and undated, 'only an estimate' (Moritz: perhaps 7th c. AH, i.e. 13th c.). The span is from the
+      earliest estimate to the one dated colophon.
+    basis: editor_estimate
+    stated_in: {record_id: "arat_kb:metin1947:page:part1:018R", quote: "gimiz de yalnız tahminden ibârettir"}
+edition:
+  id: ed:kacalin-2008
+  kind: critical
+  title: "Yûsuf Hâs Hâcib, Kutadğu Bilig: Metin, haz. Mustafa S. Kaçalin (T.C. Kültür ve Turizm Bakanlığı, Kültür Eserleri 420; e-book)"
+  editors: [Mustafa S. Kaçalın]
+  year: 2008
+  of_witness: [AT-Vienna/Herat-copy-1439, UZ-Tashkent/Fergana-copy, EG-Cairo/Misir-copy]
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-78447/yusuf-has-hacib---kutadgu-bilig.html
+  text: {kind: born_digital}
+  rights: {licence: "© T.C. Kültür ve Turizm Bakanlığı (no open licence); free e-book download; private research use only", redistribute: false, max_quote_chars: 300}
+zones:
+  # A = prose preface, B = verse prologue (77 couplets), C = fihrist of chapters. Arat 1947 (p. XXII): these were added
+  # later, outside Kashgar ('sonradan eklenmiş olan manzûm ve mensûr mukaddimeler'); they stand in the Herat and Cairo
+  # copies (the Fergana copy has the prose preface and fihrist only), so they are older than the Cairo copy.
+  - match: ":(A|B|C):"
+    role: transcription
+    work:
+      composed:
+        from: 1070
+        to: 1374
+        as_written: "later prefaces and table of chapters, not by Yūsuf; author and date unknown; present in the Cairo copy (before c. 1374)"
+        basis: editor_estimate
+        stated_in: {record_id: "arat_kb:metin1947:page:part1:011L", quote: "sonradan eklenmiş olan manzün"}
+default_role: transcription
+notes: >-
+  The editor's one-page note 'Metin hakkında' (PDF p. 4, not ingested as a record) names no base: 'Fergana, Kâhire ve
+  Viyana yazmaları ayrı ayrı yayımlanmalıdır' — the copies still need separate editions. Arat 1947 (Ön söz, record
+  arat_kb:metin1947:page:part1:002R) says none of the three could be taken as the base ('hiç birini esâs kabül etmek
+  imkânını verme-[mektedir]') and that the forms were chosen to suit 'the original' by grammar. So a form in this text
+  cannot be dated by one copy: it is attested by 1439 at the latest only if it is in the Herat copy; a reading taken
+  from the Cairo copy is older than c. 1374; one from the Fergana copy is undated (13th–14th c. by estimate). A form
+  may also be Arat's normalisation and in no copy at all. Check Arat's apparatus (arat_kb:metin1947) before dating a
+  form; the safe date here (1200–1439) is only the envelope. The of_witness ids are descriptive, not shelfmarks (the
+  shelfmarks are not stated in the corpus). Edition year from the PDF metadata (2008-07-16) and the copyright page
+  'Bu kitap internet ortamında ilk kez yayımlanmaktadır'.

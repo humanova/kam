@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: otc_katip_celebi_tuhfe
+title: TUHFETÜ’L-KİBÂR FÎ ESFÂR’İL-BİHÂR (OTC Latin transliteration)
+applies_to:
+  corpus: base
+  work_ids:
+  - otc:tuhfetul-kibar-fi-esfaril-bihar_katip-celebi_1656.txt
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:otc_katip_celebi_tuhfe
+  title: TUHFETÜ’L-KİBÂR FÎ ESFÂR’İL-BİHÂR
+  composed:
+    as_written: 'written in connection with the Cretan war; covers naval events to 1656; 1st printed Müteferrika 1141/1729
+      (OTC curation: composition)'
+    basis: editor_stated
+    stated_in:
+      url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tuhfetul-kibar-fi-esfaril-bihar_katip-celebi_1656.txt
+      note: Orhan Şaik Gökyay, 'Kâtib Çelebi', TDV İslâm Ansiklopedisi vol. 25, pp. 36-40, https://islamansiklopedisi.org.tr/katib-celebi
+    from: 1656
+    to: 1656
+  author: Kâtib Çelebi
+witness:
+  id: otc-witness/otc_katip_celebi_tuhfe
+  holder: BUCOLIN OTC-Corpus Latin transliteration (underlying Ottoman print/MS not individually named by OTC)
+  kind: manuscript
+  recension: original
+edition:
+  id: ed:otc_katip_celebi_tuhfe
+  kind: transcription
+  title: TUHFETÜ’L-KİBÂR FÎ ESFÂR’İL-BİHÂR (BUCOLIN OTC-Corpus)
+  year: 2015
+  of_witness:
+  - otc-witness/otc_katip_celebi_tuhfe
+copy:
+  url: https://huggingface.co/datasets/BUCOLIN/OTC-Corpus/blob/main/tuhfetul-kibar-fi-esfaril-bihar_katip-celebi_1656.txt
+  text:
+    kind: typed
+  rights:
+    licence: CC BY-NC 4.0 (OTC, Boğaziçi University BUCOLIN); cleared for Kam (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 500
+default_role: transcription
+notes: OTC 1656 consistent (end of narrated events). Composed after the 1656 events; author died 1657 (well known, not checked
+  in this source). Printed 1141/1729.

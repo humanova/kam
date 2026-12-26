@@ -1,0 +1,48 @@
+schema: kam-source/1
+id: ktb_revani_divan
+title: Revânî Dîvânı (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:revani_divan
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-revani_divan
+  title: Revânî Dîvânı
+  composed:
+    as_written: composed during the poet's lifetime (Revânî İlyas Şücâ Çelebi, b. c. 1475, d. 930/1523-1524)
+    basis: editor_stated
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-196374/revani-divani.html
+      note: Ziya Avşar, 'Revânî', TDV İslâm Ansiklopedisi vol. 35, pp. 25-26, https://islamansiklopedisi.org.tr/revani;
+        KTB e-kitap TR-196374
+    from: 1475
+    to: 1524
+witness:
+  id: collated/revani_divan-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-revani_divan
+  kind: critical
+  title: Revânî Dîvânı (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/revani_divan-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-196374/revani-divani.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (Ziya Avşar, ''Revânî'', TDV İslâm Ansiklopedisi vol.
+  35, pp. 25-26, https://islamansiklopedisi.org.tr/revani; KTB e-kitap TR-196374). Because KTB e-kitap collates multiple
+  manuscripts without per-line copy-date tags, witness.copied is left undated (safe date = edition; composition-dated claims
+  require caveat: later_copy). Replaces death-only bound (..1523) with approximate lifespan (c. 1475-1524; 930 AH = Nov
+  1523 - Oct 1524).'

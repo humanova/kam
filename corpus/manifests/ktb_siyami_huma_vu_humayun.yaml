@@ -1,0 +1,46 @@
+schema: kam-source/1
+id: ktb_siyami_huma_vu_humayun
+title: Sıyâmî-Hümâ vü Hümâyûn (KTB e-kitap critical edition; copy date collated/undated)
+applies_to:
+  corpus: base
+  work_ids:
+  - ktb_ekitap:siyami_huma_vu_humayun
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:ktb-siyami_huma_vu_humayun
+  title: Sıyâmî-Hümâ vü Hümâyûn
+  composed:
+    as_written: 16th c. (Galatalı Sıyâmî, 16th-century Ottoman poet; no composition year stated in text)
+    basis: editor_estimate
+    stated_in:
+      url: https://ekitap.ktb.gov.tr/TR-395314/siyami-huma-vu-humayun.html
+      note: TEİS / DergiPark studies on Galatalı Sıyâmî (16th c.); KTB e-kitap TR-395314
+    from: 1501
+    to: 1600
+witness:
+  id: collated/siyami_huma_vu_humayun-ktb
+  holder: collated critical edition (multiple MSS; individual witness copy dates not mapped to lines in KTB e-kitap)
+  kind: manuscript
+  recension: unknown
+edition:
+  id: ed:ktb-siyami_huma_vu_humayun
+  kind: critical
+  title: Sıyâmî-Hümâ vü Hümâyûn (Kültür ve Turizm Bakanlığı e-kitap)
+  year: 2018
+  of_witness:
+  - collated/siyami_huma_vu_humayun-ktb
+copy:
+  url: https://ekitap.ktb.gov.tr/TR-395314/siyami-huma-vu-humayun.html
+  text:
+    kind: born_digital
+  rights:
+    licence: T.C. Kültür ve Turizm Bakanlığı e-kitap open publication; research & quotation cleared (RIGHTS.md)
+    redistribute: false
+    max_quote_chars: 300
+default_role: transcription
+notes: 'Composition date from corpus/curation/ktb_ekitap_dates.csv (TEİS / DergiPark studies on Galatalı Sıyâmî (16th c.);
+  KTB e-kitap TR-395314). Because KTB e-kitap collates multiple manuscripts without per-line copy-date tags, witness.copied
+  is left undated (safe date = edition; composition-dated claims require caveat: later_copy). Century-level dating only;
+  no composition year or exact poet birth/death years established.'

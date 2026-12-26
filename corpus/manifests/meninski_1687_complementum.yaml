@@ -1,0 +1,62 @@
+schema: kam-source/1
+id: meninski1687_complementum
+title: Complementum Thesauri linguarum orientalium, seu Onomasticum Latino-Turcico-Arabico-Persicum (Vienna 1687)
+applies_to:
+  corpus: base
+  work_ids:
+  - archiveorg:bub_gb_DntufU_-iWQC
+  - reocr_ia:meninski_comp
+bucket: dictionaries
+language: Latin / Ottoman Turkish / German / Italian
+script: Latin + Arabic
+work:
+  id: work:meninski1687_complementum
+  title: Complementum Thesauri linguarum orientalium, seu Onomasticum Latino-Turcico-Arabico-Persicum (Vienna
+    1687)
+  author: Franciscus à Mesgnien Meninski
+  composed:
+    from: 1687
+    to: 1687
+    as_written: '1687'
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_DntufU_-iWQC
+      note: Complementum Thesauri linguarum orientalium, seu Onomasticum Latino-Turcico-Arabico-Persicum (Vienna
+        1687)
+witness:
+  id: print/meninski1687_complementum
+  holder: published 1687–1687
+  kind: print
+  recension: original
+  copied:
+    from: 1687
+    to: 1687
+    as_written: published 1687
+    basis: catalogue
+    stated_in:
+      url: https://archive.org/details/bub_gb_DntufU_-iWQC
+      note: Complementum Thesauri linguarum orientalium, seu Onomasticum Latino-Turcico-Arabico-Persicum (Vienna
+        1687)
+edition:
+  id: ed:meninski1687_complementum
+  kind: dictionary
+  title: Complementum Thesauri linguarum orientalium, seu Onomasticum Latino-Turcico-Arabico-Persicum (Vienna
+    1687)
+  year: 1687
+  of_witness:
+  - print/meninski1687_complementum
+copy:
+  url: https://archive.org/details/bub_gb_DntufU_-iWQC
+  text:
+    kind: third_party_ocr
+    ocr_status: broken
+    missing_scripts:
+    - Arabic
+    - Latin
+    ocr_note: IA OCR is 59.6% Cyrillic noise with 0.0% Arabic script; virtually unusable for FTS. Search companion reocr_ia:meninski_comp or inspect pages via kam_browse + kam_page_image.
+  rights:
+    licence: Public Domain
+    redistribute: true
+    max_quote_chars: 500
+default_role: text
+notes: 1687 Vienna Latin-to-Ottoman Complementum. Base IA OCR is Cyrillic noise; live Chandra OCR 2 companion reocr_ia:meninski_comp ingested in overlay.sqlite.

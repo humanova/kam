@@ -1,0 +1,95 @@
+schema: kam-source/1
+id: yildirim2021_kanunname_kanuni
+title: Kanunî-period central and general kanunnâmes (Texts I–XXVIII), ed. Onur Yıldırım (PhD thesis, Fırat 2021)
+applies_to: {corpus: base, work_ids: [oa_theses:kanunname_kanuni]}
+bucket: Ottoman
+language: Ottoman Turkish
+script: Latin
+work:
+  id: work:kanuni-merkezi-kanunnameleri
+  title: Kanunî-period central and general kanunnâmes (Texts I–XXVIII)
+  composed:
+    from: 1520
+    to: 1566
+    as_written: "Kanunî Sultan Süleyman (Süleyman I) reign, 926–974 AH / 1520–1566 CE (Akgündüz 1992 vol. 4 'Kânûnî Devri Kânûnnâmeleri'; Texts I, XIV, XV, and XXI have specific dates zoned below)"
+    basis: attribution
+    stated_in: {record_id: "oa_theses:kanunname_kanuni:study:p0015", quote: "Kânûnî Devri Kânûnnâmeleri, 1. Kısım Merkezî Ve Umumî Kânûnnâmeler"}
+witness:
+  id: TR-Multi/Akgunduz-v4-Kanuni-Kanunnames
+  holder: Multiple repositories (Süleymaniye, Âtıf Efendi, Topkapı Sarayı Arşivi, Beyazıt Veliyyüddin — via Akgündüz 1992 vol. 4)
+  shelfmark: "28 kanunnâmes (Texts I–XXVIII)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: null
+    to: null
+    as_written: "multiple manuscripts across Texts I–XXVIII; individual witness copy dates are not reported in the thesis"
+    basis: unknown
+edition:
+  id: ed:yildirim-2021-kanunname-kanuni
+  kind: transcription
+  title: "Kânûnî'nin Merkezî ve Umumî Kânûnnâmeleri Üzerine Bir Dil İncelemesi (PhD thesis, Fırat Üniversitesi Sosyal Bilimler Enstitüsü, Elazığ 2021; YÖK Tez No 703806)"
+  editors: [Onur Yıldırım]
+  year: 2021
+  of_witness: [TR-Multi/Akgunduz-v4-Kanuni-Kanunnames]
+copy:
+  url: https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp
+  text: {kind: born_digital}
+  rights: {licence: "YÖK Ulusal Tez Merkezi open-access thesis; private research use; short quotations cleared", redistribute: false, max_quote_chars: 300}
+zones:
+  - match: ":study:"
+    role: editor_prose
+  - match: ":apparatus:"
+    role: apparatus
+  - match: "^oa_theses:kanunname_kanuni:(?:after )?I "
+    role: transcription
+    work:
+      id: work:ebussuud-maruzat
+      title: "Maʿrûzât-ı Ebüssuûd (Text I)"
+      composed:
+        from: null
+        to: null
+        as_written: "compiled posthumously after Ebüssuûd Efendi's death (982/1574); thesis p. 3 quoting Akgündüz: 'Belki EbussuǾūd’un vefatından sonra ... arz edilmiş'; no exact year stated"
+        basis: unknown
+        stated_in: {record_id: "oa_theses:kanunname_kanuni:study:p0015", quote: "Belki EbussuǾūd’un vefatından sonra"}
+  - match: "^oa_theses:kanunname_kanuni:(?:after )?XIV "
+    role: transcription
+    work:
+      id: work:kanuni-timar-kanunnamesi-937
+      title: "937/1530 Tarihli Tımar Verilmesi Alakalı Kânûnnâme (Text XIV)"
+      composed:
+        from: 1530
+        to: 1531
+        as_written: "937 AH / 1530–31 CE (thesis p. 8: 'XIV. metin 937/1530 Tarihli Tımar Verilmesi Alakalı Kânûnnâme’dir')"
+        basis: editor_stated
+        stated_in: {record_id: "oa_theses:kanunname_kanuni:study:p0020", quote: "XIV. metin 937/1530 Tarihli Tımar Verilmesi Alakalı Kânûnnâme’dir"}
+  - match: "^oa_theses:kanunname_kanuni:(?:after )?XV "
+    role: transcription
+    work:
+      id: work:kanuni-timar-intikal-943
+      title: "943/1536 Tarihli Tımar İntikal ve Tevzi’ Kânûnnâmesi (Text XV)"
+      composed:
+        from: 1536
+        to: 1537
+        as_written: "943 AH / 1536–37 CE (thesis p. 8: '943/1536 Tarihli Tımar İntikal ve Tevzi’ Kânûnnâmesi XV')"
+        basis: editor_stated
+        stated_in: {record_id: "oa_theses:kanunname_kanuni:study:p0020", quote: "943/1536 Tarihli Tımar İntikal ve Tevzi’ Kânûnnâmesi XV"}
+  - match: "^oa_theses:kanunname_kanuni:(?:after )?XXI "
+    role: transcription
+    work:
+      id: work:kanuni-butce-kanunnamesi-933-934
+      title: "933–934/1527–1528 Mâlî Yılına Ait Osmanlı Bütçe Kânûnnâmesi (Text XXI)"
+      composed:
+        from: 1527
+        to: 1528
+        as_written: "933–934 AH / 1527–1528 CE (thesis p. 6: '933-934/1527-1528 Mâlȋ Yılına Ait Osmanlı Bütçe Kanunnamesi'; Topkapı Sarayı Arşivi 3442)"
+        basis: editor_stated
+        stated_in: {record_id: "oa_theses:kanunname_kanuni:study:p0018", quote: "933-934/1527-1528 Mâlȋ Yılına Ait Osmanlı Bütçe Kanunnamesi"}
+default_role: transcription
+notes: >-
+  Phonetic transcription of the 28 central and general kanunnâmes in Akgündüz, Osmanlı Kânûnnâmeleri ve Hukukî Tahlilleri
+  vol. 4 (1992), checked directly against the Arabic-script texts reproduced there (divergences footnoted as apparatus).
+  Because witness copy dates are not stated in the thesis (many copies are later Ottoman mecmuas such as Süleymaniye Esad
+  Efendi 2362, Âtıf Efendi 1734, Veliyyüddin 1969), witness.copied is left undated so any claim dated to Kanunî's reign
+  (1520–1566) or to a specific kanunnâme year carries the 'later_copy' caveat. Text I (Ebüssuûd's Maʿrûzât) was compiled
+  posthumously after 1574 and is zoned with composed: null.

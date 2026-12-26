@@ -1,0 +1,80 @@
+schema: kam-source/1
+id: arat1951_atabetul_hakayik
+title: Edib Aḥmed Yüknekī, ʿAtabetü'l-Ḥaḳāyıḳ, critical text ed. R. R. Arat (TDK 1951; 3rd printing 2006), best copy A = Samarkand 848/1444
+applies_to: {corpus: base, work_ids: [ia_cleared:arat_atabet]}
+bucket: Karakhanid
+language: Karakhanid (Middle) Turkic
+script: Latin
+work:
+  id: work:atabetul-hakayik
+  title: Edib Aḥmed b. Maḥmūd Yüknekī, ʿAtabetü'l-Ḥaḳāyıḳ
+  author: Edib Aḥmed b. Maḥmūd Yüknekī
+  composed:
+    from: 1200
+    to: 1250
+    as_written: "'XIII. asrın ilk yarısında kaleme alınmış olduğunu söyleyebileceğimiz bu eser' (Arat, Ön söz); Necib Âsım had proposed the end of the 6th c. AH (late 12th c.)"
+    basis: editor_estimate
+    stated_in: {record_id: "ia_cleared:arat_atabet:p0006", quote: "asrın  ilk  yansında  kaleme  alınmış"}
+witness:
+  id: TR-Suleymaniye/Ayasofya-4012
+  holder: İstanbul, Süleymaniye Library
+  shelfmark: "Ayasofya 4012 (Arat's A, 'Semerkand nüshası'; Uyghur script)"
+  kind: manuscript
+  recension: unknown
+  copied:
+    from: 1444
+    to: 1444
+    as_written: "Cemâziyelâhir 848 (Sept.–Oct. 1444), Samarkand, by Zeynülâbidin b. Sultan-Baht Cürcânî Hüseynî (ketebe on ff. 122a–123a)"
+    basis: colophon
+    place: Samarkand
+    stated_in: {record_id: "ia_cleared:arat_atabet:p0026", quote: "Cemâziyelâhır  848  hicri  senesinde  yazdım"}
+edition:
+  id: ed:arat-1951-atabet
+  kind: critical
+  title: "Edib Ahmed b. Mahmud Yükneki, Atebetü'l-Hakayık, haz. Reşid Rahmeti Arat (Türk Dil Kurumu Yayınları 142; 1st printing 1951, 3rd printing Ankara 2006)"
+  editors: [Reşid Rahmeti Arat]
+  year: 1951
+  of_witness: [TR-Suleymaniye/Ayasofya-4012, TR-Suleymaniye/Ayasofya-4757, TR-Topkapi/Hazine-35552, TR-Ankara/SeyidAli-D]
+copy:
+  url: https://archive.org/details/atebetul-hakayik-edib-ahmed-b.-mahmud-yukneki
+  text: {kind: third_party_ocr}
+  rights: {licence: "in copyright (TDK); cleared for private research (corpus/curation/RIGHTS.md)", redistribute: false, max_quote_chars: 300}
+zones:
+  # Verse records (ia_cleared:arat_atabet:N) are the text. Lines 485-512 are the 'ilâve parçalar' (part B: pieces
+  # about Edib Ahmed by an unknown author, by Emir Arslan Hoca Tarhan and others), added in the re-editing of the
+  # work in the late 14th / early 15th c.
+  - match: "^ia_cleared:arat_atabet:(48[5-9]|49\\d|50\\d|51[0-2])$"
+    role: transcription
+    work:
+      composed:
+        from: 1370
+        to: 1444
+        as_written: "added when the work was 'XIV. asrın sonları veya XV. asrın başlarında … yeniden tanzim edilmiştir', before copy A (1444)"
+        basis: editor_estimate
+        stated_in: {record_id: "ia_cleared:arat_atabet:p0006", quote: "XIV.  asnn  sonlan  veya  XV.  asrın  başla"}
+  - pages: "1-43"             # contents, Ön söz, Giriş (incl. VI. the copies, printed pp. 20-39)
+    role: editor_prose
+  - pages: "44-84"            # critical text pages: text with sigla and variant apparatus (the verse records hold the text)
+    role: apparatus
+  - pages: "85-104"           # Tercüme
+    role: translation
+  - pages: "105-166"          # Not ve izahlar
+    role: editor_prose
+  - pages: "167-243"          # Tahlilî fihrist (glossary/index, pp. I-LXXVI)
+    role: glossary
+  - pages: "244-248"          # Düzeltmeler
+    role: apparatus
+  - pages: "249-422"          # facsimiles of copies A-F (OCR noise)
+    role: unclassified
+default_role: transcription
+notes: >-
+  Arat's text is critical (Ön söz, p. 3): the existing copies are 'eserin yazıldığı zamandan oldukça sonraki' and all
+  descend from the late 14th / early 15th c. re-arrangement associated with Arslan Hoca Tarhan; the oldest dated one,
+  A (1444), is called the most correct, and is taken here as the witness. Other copies: B = Ayasofya 4757, Uyghur with
+  Arabic-script interlinear, a mecmua compiled by Şeyh-zâde Abdürrezzak Bahşı in İstanbul, 17 Zilkade 884 (30 Jan
+  1480) (record p0030: '17  Zilkâde  8S4  (30  Kânun  11.  1480)'); C = Topkapı Sarayı, Hazine (kayıt nr. 35552), undated
+  (Mehmed II or Bayezid II era by its seal); D = Seyid Ali mecmua (Uzunköprü/Ankara), one page used; E, F fragments
+  (facsimiles only). So a form is attested by 1444 if it is A's reading; a reading from B or C dates to c. 1480; Arat's
+  apparatus (pages 44-84) shows which. The forms are those of the re-edited text, about two centuries after the
+  composition: a form dated by the composition needs the 'later copy' caveat. Edition year: 'Birinci Baskı : 1951'
+  (p0002); our copy is the 3rd printing, 2006.

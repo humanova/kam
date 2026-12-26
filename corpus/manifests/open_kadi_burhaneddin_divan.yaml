@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: open_kadi_burhaneddin_divan
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:kadi_burhaneddin_divan
+bucket: Old Anatolian
+language: Old Anatolian Turkish
+script: Latin
+work:
+  id: kadi_burhaneddin_divan
+  title: Kadı Burhaneddin Dîvânı
+  author: Kadı Burhaneddin Ahmed (1345–1398)
+  composed:
+    from: 1370
+    to: 1393
+    as_written: before AH 796 / 1393–94
+    basis: colophon
+witness:
+  id: bl_or_4126
+  holder: British Library
+  shelfmark: Or. 4126
+  kind: manuscript
+  recension: original
+  copied:
+    from: 1393
+    to: 1394
+    as_written: AH 796 (1393–1394 CE, copied during author's lifetime)
+    basis: colophon
+edition:
+  id: ergin_1980_burhaneddin
+  kind: transcription
+  title: Kadı Burhaneddin Divanı
+  editors:
+  - Muharrem Ergin
+  year: 1980
+  of_witness:
+  - bl_or_4126
+copy:
+  url: https://archive.org/details/KadBurhaneddinDivan
+  landing_url: https://archive.org/details/KadBurhaneddinDivan
+  text:
+    kind: born_digital
+  rights:
+    licence: cleared per corpus/curation/RIGHTS.md
+    redistribute: false
+    max_quote_chars: 400
+zones:
+- pages: '1'
+  role: front_matter
+default_role: transcription
+notes: 'Gold-standard copy_dated Old Anatolian Turkish witness: sole manuscript BL Or. 4126 copied in AH 796 (1393–94
+  CE) during Kadı Burhaneddin''s own lifetime in Sivas.'

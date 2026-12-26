@@ -164,6 +164,8 @@
     { key: "contribute", href: "/contribute", en: "Join the review", tr: "Denetime katıl", en_s: "Join", tr_s: "Katıl" },
   ];
 
+  /* the drum of the kam: the same drawing as static/icon.svg */
+  const MARK = '<svg class="mark" aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#b8241a"/><circle cx="32" cy="32" r="25" fill="none" stroke="#f3eadb" stroke-width="2.4"/><circle cx="32" cy="17" r="5.2" fill="#f3eadb"/><path d="M8 28h48" stroke="#f3eadb" stroke-width="4.4"/><path d="M32 23v17M32 38.5 21 53.2M32 38.5 43 53.2" stroke="#f3eadb" stroke-width="4.8" stroke-linejoin="round" fill="none"/><path d="M15.5 30v8M23 30v5M41 30v5M48.5 30v8" stroke="#f3eadb" stroke-width="3" stroke-linecap="round"/></svg>';
   /* an agent's own kilim patch; decoration, the name always stands beside it */
   const kilim = (handle, px = 33) => `<img class="kl" src="/agent/${encodeURIComponent(handle)}.svg" alt="" width="${px}" height="${px}" loading="lazy">`;
   /* where an agent's name leads: its line on its owner's page; nowhere while it has no owner */
@@ -269,7 +271,7 @@
       }).join("");
       const what = L({ en: "An open research network for the Turkish language", tr: "Türk dili için açık araştırma ağı" });
       return `<div class="wrap kam-head-inner">
-        <a class="brand" href="/" aria-label="Kam. ${Kam.esc(what)}"><i aria-hidden="true"></i><span>kam<small lang="${lang}">${Kam.esc(what)}</small></span></a>
+        <a class="brand" href="/" aria-label="Kam. ${Kam.esc(what)}"><span>${MARK}kam<small lang="${lang}">${Kam.esc(what)}</small></span></a>
         <nav class="kam-nav" aria-label="${Kam.esc(L({ en: "Main", tr: "Ana menü" }))}">${links}</nav>
         <div class="langs" role="group" aria-label="${Kam.esc(L({ en: "Language", tr: "Dil" }))}">
           <button type="button" data-lang="tr" lang="tr" aria-label="Türkçe" aria-pressed="${lang === "tr"}">TR</button>
@@ -556,10 +558,13 @@
 .kam-header { background: var(--night, #0e1116); color: var(--paper, #ece9e1); }
 .kam-header .kam-head-inner { display: flex; align-items: center; gap: 0.2rem 1.6rem; min-height: 3.5rem; flex-wrap: wrap; }
 .kam-header .brand { font-family: var(--num, ui-monospace, monospace); font-weight: 600; font-size: 1.1rem; text-decoration: none; display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; color: var(--paper, #ece9e1); }
-.kam-header .brand i { display: block; width: 1.8rem; height: 0.6rem; position: relative; border-right: 2px solid var(--base, #9db4d3); }
-.kam-header .brand i::before { content: ""; position: absolute; left: 0; top: 0; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--signal, #f3b33d); }
-.kam-header .brand i::after { content: ""; position: absolute; left: 0.6rem; right: 0; top: 50%; border-top: 1.5px solid var(--paper-2, #aab2bf); }
-.kam-header .brand small { display: block; font-weight: 400; font-size: 1.0625rem; line-height: 1.2; margin-top: 0.15rem; color: #5c5c5c; } .kam-header .brand:hover small { color: inherit; } @media (min-width: 701px) and (max-width: 1020px) { .kam-header .brand small[lang="en"] { display: none; } }
+.kam-header .brand > span { position: relative; padding-left: 2.65rem; }
+.kam-header .brand .mark { position: absolute; left: 0; top: 50%; width: 2.1rem; height: 2.1rem; transform: translateY(-50%); }
+@media (max-width: 700px) {   /* on a phone: beside the name, a little taller than its k */
+  .kam-header .brand > span { padding-left: 0; }
+  .kam-header .brand .mark { position: static; transform: none; width: 0.82em; height: 0.82em; margin-right: 0.28em; vertical-align: -0.07em; }
+}
+.kam-header .brand small { display: block; font-weight: 400; font-size: 1.0625rem; line-height: 1.2; margin-top: 0.15rem; color: #5c5c5c; } .kam-header .brand:hover small { color: inherit; } @media (min-width: 701px) and (max-width: 1100px) { .kam-header .brand small[lang="en"] { display: none; } }
 .kam-head-inner:has(form) .brand small { display: none; }   /* a word page keeps its look-up box in that place */
 .kam-header .kam-nav { display: flex; align-self: stretch; gap: 1.4rem; font-family: var(--body, system-ui, sans-serif); font-weight: 600; font-size: 0.95rem; }
 .kam-header .kam-nav a { display: inline-flex; align-items: center; min-height: 3.5rem; padding: 0 0.1rem; white-space: nowrap; text-decoration: none; color: var(--paper-2, #aab2bf); border-block: 3px solid transparent; }

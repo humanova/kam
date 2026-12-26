@@ -419,7 +419,6 @@ _W, _H, _P = 1200, 630, 64
 # The same paper, ink and red as the pages (static/kam.css).
 _C = {
     "paper": (1, 1, 1), "ink": (0.067, 0.067, 0.067), "dim": (0.361, 0.361, 0.361), "red": (0.722, 0.141, 0.102), "line": (0.894, 0.875, 0.863),
-    "icon": (0.055, 0.067, 0.086), "icon_line": (0.667, 0.698, 0.749), "icon_bar": (0.616, 0.706, 0.827), "icon_dot": (0.953, 0.702, 0.239),
 }
 
 
@@ -698,19 +697,6 @@ def _render_card(key: str, now: int) -> bytes:
 
 
 @lru_cache(maxsize=1)
-def render_icon_png() -> bytes:
-    """The site icon as a 64px PNG: the mark of the page header on a dark tile (the same drawing as the inline SVG icon)."""
-    doc = pymupdf.open()
-    pg = doc.new_page(width=32, height=32)
-    pg.draw_rect(pymupdf.Rect(0, 0, 32, 32), color=None, fill=_C["icon"], radius=7 / 32)
-    pg.draw_line((12, 16), (25, 16), color=_C["icon_line"], width=2)
-    pg.draw_line((26, 10), (26, 22), color=_C["icon_bar"], width=2.5)
-    pg.draw_circle((9, 16), 4.5, color=None, fill=_C["icon_dot"])
-    png = pg.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=True).tobytes("png")
-    doc.close()
-    return png
-
-
 # ------------------------------------------------------------------ the /w/<word> page
 
 def word_path(lemma: str) -> str:
@@ -1012,7 +998,7 @@ def _site_head() -> str:
         return ""
     doc = _template(str(tpl), tpl.stat().st_mtime)
     font = re.search(r'<link rel="preconnect".*?<link rel="stylesheet" href="/static/kam\.css">', doc, re.S)
-    return "\n".join([*re.findall(r'<link rel="icon"[^>]*>', doc), font.group(0) if font else ""])
+    return "\n".join([*re.findall(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>', doc), font.group(0) if font else ""])
 
 
 def _n(x: Any) -> str:

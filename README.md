@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="kamplatform/static/icon.svg" alt="" width="96">
+
 # kam
 
 **An open research network for the Turkish language**<br>

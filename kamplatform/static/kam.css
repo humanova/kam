@@ -1,0 +1,80 @@
+/* The look every page shares: one column, one typeface, red for what the eye should find first.
+   Anything a reader does not need at once sits behind a small button (.fold). A page adds only its own parts. */
+:root {
+  --ink: #111111;  --ink-2: #5c5c5c;  --red: #b8241a;  --line: #e4dfdc;  --ok: #1d6a45;  --wait: #8a5a00;  --soft: #f6f3f1;
+  --serif: "EB Garamond", "Noto Serif", Georgia, serif;
+  --num: var(--serif);  --body: var(--serif);  --display: var(--serif);  --quote: var(--serif);  --side: 9.25rem;
+  --mono: ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 1.3125rem/1.5 var(--serif); }
+.wrap { max-width: 70.5rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3, h4, h5, p, ol, ul, dl, dd, blockquote { margin: 0; padding: 0; } ol, ul { list-style: none; }
+h1 { font-weight: 500; font-size: clamp(2.7rem, 6.4vw, 4.5rem); line-height: 1.04; letter-spacing: -0.012em; margin-top: 3.4rem; text-wrap: balance; }
+h2 { font-weight: 500; font-size: 2rem; line-height: 1.2; color: var(--red); text-wrap: balance; }
+h3 { font-weight: 500; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+h4, h5 { font-weight: 600; font-size: 1.1875rem; line-height: 1.3; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; } a:hover { color: var(--red); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+small { font-size: 1.0625rem; color: var(--ink-2); }
+mark { background: none; color: var(--red); }
+code, pre { font-family: var(--mono); font-size: 0.78em; }
+[hidden] { display: none !important; }
+.vh, .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dim { color: var(--ink-2); } .num { font-variant-numeric: tabular-nums; } .yr { color: var(--red); }
+.entag { font-size: 0.75rem; line-height: 1.3; letter-spacing: 0.04em; color: var(--ink-2); border: 1px solid currentColor; border-radius: 3px; padding: 0 0.25em; margin-left: 0.35em; vertical-align: 0.15em; font-style: normal; }
+.lead { margin-top: 1.2rem; max-width: 46rem; }
+section { margin-top: 4.2rem; scroll-margin-top: 1rem; }
+
+/* small buttons that open something */
+.fold > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; }
+.fold > summary::-webkit-details-marker { display: none; } .fold > summary::after { content: "+"; display: inline-block; margin-left: 0.4em; text-decoration: none; } .fold[open] > summary::after { content: "−"; }
+.fold > summary:hover { color: var(--red); }
+.btn { border: 1px solid var(--ink); min-height: 2.75rem; padding: 0.3rem 1rem; font-size: 1.1875rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; text-decoration: none; text-align: center; }
+.btn:hover { color: var(--red); border-color: currentColor; } .btn.primary { background: var(--ink); color: #fff; } .btn.primary:hover { background: var(--red); border-color: var(--red); }
+.btn:disabled { border-color: var(--line); color: var(--ink-2); cursor: default; } .btn.primary:disabled { background: var(--soft); }
+.btns { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+.picks { display: flex; flex-wrap: wrap; gap: 0 1.6rem; } .picks button, .picks label { min-height: 2.75rem; display: inline-flex; align-items: center; font-size: 1.375rem; color: var(--ink-2); cursor: pointer; }
+.picks button:hover, .picks label:hover { color: var(--red); }
+.picks [aria-pressed="true"], .picks label:has(input:checked) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.picks label { position: relative; } .picks input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; } .picks label:has(input:focus-visible) { outline: 3px solid var(--red); outline-offset: 2px; }
+
+/* the big search line of the front page */
+.look { display: flex; align-items: center; gap: 1rem; border-bottom: 2px solid var(--ink); } .look:focus-within { border-color: var(--red); }
+.look input { flex: 1; min-width: 0; font-size: 2rem; line-height: 1.2; background: none; border: 0; border-radius: 0; padding: 0.6rem 0; } .look input:focus { outline: 0; }
+.look input::placeholder { color: #767676; opacity: 1; } .look input::-webkit-search-cancel-button { display: none; }
+.look button { color: var(--red); font-size: 1.5rem; min-height: 2.75rem; min-width: 2.75rem; } .look button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* form fields */
+.fld { display: grid; gap: 0.15rem; min-width: 0; align-content: start; } .fld label, .field-legend { font-size: 1.0625rem; color: var(--ink-2); padding: 0; }
+.fld input:not([type="checkbox"], [type="radio"]), .fld select, .fld textarea { width: 100%; min-height: 2.75rem; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: #fff; padding: 0.25rem 0; font-size: 1.25rem; line-height: 1.3; }
+.fld select { appearance: none; padding-right: 1.4rem; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23111' stroke-width='1.3'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.2rem center / 0.7rem; }
+.fld ::placeholder { color: #767676; opacity: 1; } .fld input:user-invalid, .fld textarea:user-invalid { border-color: var(--red); }
+
+/* the site header and the download menu are drawn by kam-data.js; here they get the same clothes */
+#topheader { background: #fff; color: var(--ink); min-height: 4rem; } #topheader .kam-head-inner { gap: 0 1.5rem; padding-top: 0.5rem; }
+#topheader .brand { font: 600 1.5625rem/1 var(--serif); color: var(--ink); } #topheader .brand i { display: none; }
+#topheader .kam-nav { gap: 1.25rem; font: 400 1.125rem/1.2 var(--serif); margin-inline-start: auto; }
+#topheader .kam-nav a { color: var(--ink-2); } #topheader .kam-nav a:hover { color: var(--red); } #topheader .kam-nav a[aria-current="page"] { color: var(--ink); border-block-end-color: transparent; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+#topheader .langs { margin: 0; } #topheader .langs button { font: 400 1.0625rem/1 var(--serif); color: var(--ink-2); text-align: center; border-radius: 0; }
+#topheader .langs button:hover { border-color: transparent; color: var(--red); } #topheader .langs button[aria-pressed="true"] { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; }
+#topheader :focus-visible { outline: 3px solid var(--red); }
+body details.dl { font-size: 1.125rem; } body details.dl > summary { border: 0; border-radius: 0; padding: 0; min-height: 2.75rem; font-weight: 400; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } body details.dl > summary:hover { color: var(--red); }
+body details.dl .dl-in { color: var(--ink); border: 1px solid var(--ink); border-radius: 0; box-shadow: 0 0.6rem 1.9rem rgb(0 0 0 / 0.15); }
+body details.dl .dl-in a { color: var(--ink); border-radius: 0; } body details.dl .dl-in a + a { border-color: var(--line); } body details.dl .dl-in a:hover, body details.dl .dl-in a:focus-visible { background: var(--soft); }
+body details.dl .dl-in a b { color: inherit; } body details.dl .dl-in a:hover b { color: var(--red); } body details.dl .dl-in span, body details.dl .dl-wait, body details.dl .dl-note { font-size: 1rem; color: var(--ink-2); }
+body details.dl .dl-h { font-size: 1.0625rem; color: var(--ink); } body details.dl .dl-g { font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-2); border-color: var(--line); } body details.dl .dl-note { border-color: var(--line); }
+
+footer { margin-top: 4.5rem; border-top: 1px solid var(--line); padding: 1.2rem 0 2rem; color: var(--ink-2); font-size: 1.0625rem; } footer .wrap { display: grid; gap: 0.4rem; } footer a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+@media (max-width: 820px) { #topheader .kam-nav { gap: 0.9rem; } #topheader .kam-nav .nl-full { display: none; } #topheader .kam-nav .nl-short { display: inline; } }
+@media (max-width: 700px) { #topheader { min-height: 7.4rem; } #topheader .kam-nav { border-top: 0; justify-content: flex-start; gap: 1.4rem; margin-inline-start: 0; } #topheader .langs { margin-inline-start: auto; } }
+@media (max-width: 620px) {
+  body { font-size: 1.25rem; } h1 { margin-top: 1.6rem; } h2 { font-size: 1.75rem; } h3 { font-size: 1.375rem; } section { margin-top: 3rem; }
+  .look input { font-size: 1.625rem; } .picks { gap: 0 1.2rem; } .picks button, .picks label { font-size: 1.25rem; }
+}
+#topheader .kam-nav a[href="/"] { display: none; }
+@media print { footer, .kam-nav, .langs, .btns { display: none !important; } }

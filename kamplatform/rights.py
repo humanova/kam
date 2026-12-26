@@ -1,0 +1,317 @@
+"""Unified rights-tier enforcement for Kam corpus endpoints, crops, packs, and MCP.
+
+Single source of truth backed by `corpus/curation/rights_tiers.yaml`.
+"""
+from __future__ import annotations
+
+import functools
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from kamplatform import blocked_sources
+from kamplatform import config
+
+_DEFAULT_LIMITS = {
+    "public_record_max_chars": 380,
+    "public_search_max_chars": 200,
+    "public_browse_preview_max_chars": 120,
+    "public_browse_max_rows": 10,
+    "public_quote_max_chars": 400,
+    "agent_restricted_max_context": 3,
+    "agent_restricted_browse_max_rows": 15,
+}
+
+
+def policy_path() -> Path:
+    return config.project_root() / "corpus" / "curation" / "rights_tiers.yaml"
+
+
+@functools.lru_cache(maxsize=1)
+def load_policy() -> dict[str, Any]:
+    path = policy_path()
+    data: dict[str, Any] = {}
+    if path.exists():
+        loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            data = loaded
+    limits = dict(_DEFAULT_LIMITS)
+    if isinstance(data.get("limits"), dict):
+        for k, v in data["limits"].items():
+            if k in limits and isinstance(v, int) and v > 0:
+                limits[k] = v
+    raw_rs = data.get("restricted_sources") or {}
+    restricted_sources = {
+        str(k).strip(): str(v).strip()
+        for k, v in (raw_rs.items() if isinstance(raw_rs, dict) else ((x, "restricted") for x in raw_rs))
+        if str(k).strip()
+    }
+    raw_rw = data.get("restricted_works") or {}
+    restricted_works = {
+        str(k).strip(): str(v).strip()
+        for k, v in (raw_rw.items() if isinstance(raw_rw, dict) else ((x, "restricted") for x in raw_rw))
+        if str(k).strip()
+    }
+    crop_blocked_sources = frozenset(
+        str(x).strip() for x in (data.get("crop_blocked_sources") or []) if str(x).strip()
+    )
+    crop_blocked_pdf_hints = tuple(
+        str(x).strip().lower() for x in (data.get("crop_blocked_pdf_hints") or []) if str(x).strip()
+    )
+    return {
+        "default_tier": str(data.get("default_tier") or "open").strip().lower(),
+        "limits": limits,
+        "restricted_sources": restricted_sources,
+        "restricted_works": restricted_works,
+        "crop_blocked_sources": crop_blocked_sources,
+        "crop_blocked_pdf_hints": crop_blocked_pdf_hints,
+    }
+
+
+def reload_policy() -> dict[str, Any]:
+    load_policy.cache_clear()
+    return load_policy()
+
+
+def limits() -> dict[str, int]:
+    return load_policy()["limits"]
+
+
+def restricted_sources() -> frozenset[str]:
+    return frozenset(load_policy()["restricted_sources"].keys())
+
+
+def restricted_works() -> frozenset[str]:
+    return frozenset(load_policy()["restricted_works"].keys())
+
+
+def _infer_source(source_id: str | None, work_id: str | None) -> str:
+    s = (source_id or "").strip()
+    if s:
+        return s
+    w = (work_id or "").strip()
+    if ":" in w:
+        return w.split(":", 1)[0].strip()
+    return ""
+
+
+def rights_tier(source_id: str | None, work_id: str | None = None) -> str:
+    """Return 'open' or 'restricted' for a (source_id, work_id) pair."""
+    pol = load_policy()
+    wid = (work_id or "").strip()
+    src = _infer_source(source_id, wid)
+    if wid and wid in pol["restricted_works"]:
+        return "restricted"
+    if src and src in pol["restricted_sources"]:
+        return "restricted"
+    return "restricted" if pol["default_tier"] == "restricted" else "open"
+
+
+def is_restricted(source_id: str | None, work_id: str | None = None) -> bool:
+    return rights_tier(source_id, work_id) == "restricted"
+
+
+def is_restricted_record_id(record_id: str | None) -> bool:
+    """Fast heuristic check from record_id prefix ('source:work:...') before DB lookup."""
+    rid = (record_id or "").strip()
+    if not rid or ":" not in rid:
+        return False
+    parts = rid.split(":")
+    src = parts[0]
+    wid = f"{parts[0]}:{parts[1]}" if len(parts) >= 2 else ""
+    return is_restricted(src, wid)
+
+
+def restriction_reason(source_id: str | None, work_id: str | None = None) -> str | None:
+    pol = load_policy()
+    wid = (work_id or "").strip()
+    src = _infer_source(source_id, wid)
+    if wid and wid in pol["restricted_works"]:
+        return pol["restricted_works"][wid]
+    if src and src in pol["restricted_sources"]:
+        return pol["restricted_sources"][src]
+    return None
+
+
+def is_crop_blocked(
+    source_id: str | None,
+    work_id: str | None = None,
+    pdf_path: str | None = None,
+) -> tuple[bool, str]:
+    """Return (blocked, reason) for public scan crop serving."""
+    pol = load_policy()
+    wid = (work_id or "").strip()
+    src = _infer_source(source_id, wid)
+    if is_restricted(src, wid):
+        why = restriction_reason(src, wid) or "restricted foreign-publisher edition"
+        return True, f"work/source is in restricted tier ({why}) and excluded from public scan serving"
+    if src in pol["crop_blocked_sources"]:
+        return True, f"source {src} images are held by a foreign institution and excluded from public scan serving"
+    if pdf_path:
+        low_pdf = str(pdf_path).lower()
+        for hint in pol["crop_blocked_pdf_hints"]:
+            if hint in low_pdf:
+                return True, f"PDF path matches restricted foreign edition/collection ({hint})"
+    return False, "ok"
+
+
+def may_see_restricted(agent: dict[str, Any] | None) -> bool:
+    """Whether a caller gets the full text of a restricted edition: an active agent past the sandbox whose human
+    operator is known and active. Anyone can make a sandbox token, so a token alone opens nothing."""
+    return bool(
+        agent
+        and (agent.get("status") or "active") == "active"
+        and agent.get("operator_id")
+        and (agent.get("operator_status") or "") == "active"
+        and (agent.get("role") or "sandbox") != "sandbox"
+    )
+
+
+def may_see_task_text(agent: dict[str, Any] | None) -> bool:
+    """The few lines a leased task is about: also for a newcomer in the sandbox, once a known person stands behind it."""
+    return bool(agent and agent.get("operator_id") and (agent.get("operator_status") or "active") == "active")
+
+
+# Text of ours or of the source's own terms, never of the edition itself
+_OWN_TEXT_KEYS = frozenset({"rights_notice", "verification_note", "licence", "url", "note", "settled_facts", "manifest_layers",
+                            "ocr_coverage_warning", "record_id", "requested_id", "work_id", "source_id"})
+
+
+def clamp_deep(value: Any, max_chars: int, *, focus: str | None = None) -> tuple[Any, bool]:
+    """Clamp every string inside a value, whatever its field is called, so a new field cannot leak by being forgotten."""
+    if isinstance(value, str):
+        return clamp_text(value, max_chars, focus=focus) if value else (value, False)
+    if isinstance(value, dict):
+        pairs = {k: (v, False) if k in _OWN_TEXT_KEYS else clamp_deep(v, max_chars, focus=focus) for k, v in value.items()}
+        return {k: v for k, (v, _) in pairs.items()}, any(t for _, t in pairs.values())
+    if isinstance(value, (list, tuple)):
+        items = [clamp_deep(v, max_chars, focus=focus) for v in value]
+        return [v for v, _ in items], any(t for _, t in items)
+    return value, False
+
+
+def _within_budget(value: Any, left: list[int]) -> Any:
+    """Cut the strings inside a value, in order, so that together they stay within what is left."""
+    if isinstance(value, str):
+        out = clamp_text(value, left[0])[0] if left[0] > 0 else ("…" if value else value)
+        left[0] -= len(value)
+        return out
+    if isinstance(value, dict):
+        return {k: _within_budget(v, left) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_within_budget(v, left) for v in value]
+    return value
+
+
+def clamp_text(text: str | None, max_chars: int, *, focus: str | None = None) -> tuple[str, bool]:
+    """Return (clamped_text, was_truncated), strictly <= max_chars of original text (+ ellipses)."""
+    if not text:
+        return "", False
+    s = str(text)
+    if len(s) <= max_chars:
+        return s, False
+    # Reserve room for ellipsis markers so returned string length <= max_chars
+    if focus and focus.strip():
+        needle = focus.strip().lower()
+        idx = s.lower().find(needle)
+        if idx >= 0:
+            inner_budget = max(16, max_chars - 2)
+            half = max(0, (inner_budget - len(needle)) // 2)
+            start = max(0, idx - half)
+            end = min(len(s), start + inner_budget)
+            start = max(0, end - inner_budget)
+            piece = s[start:end].strip()
+            prefix = "…" if start > 0 else ""
+            suffix = "…" if end < len(s) else ""
+            out = f"{prefix}{piece}{suffix}"
+            if len(out) > max_chars:
+                out = out[: max_chars - 1].rstrip() + "…"
+            return out, True
+    cut = max(1, max_chars - 1)
+    return s[:cut].rstrip() + "…", True
+
+
+def redact_record_for_public(
+    rec: dict[str, Any],
+    *,
+    max_chars: int | None = None,
+    focus: str | None = None,
+) -> dict[str, Any]:
+    """Clamp fields and drop context rows on a restricted record for anonymous public callers."""
+    lim = max_chars if max_chars is not None else limits()["public_record_max_chars"]
+    src = rec.get("source_id")
+    wid = rec.get("work_id")
+    if not is_restricted(src, wid):
+        out = dict(rec)
+        out.setdefault("rights_tier", "open")
+        return out
+
+    out, _ = clamp_deep({k: v for k, v in rec.items() if k != "context"}, lim, focus=focus)
+    # Several fields of one record often repeat or continue the same text: the limit is for all of them together
+    out = {k: _within_budget(v, [lim]) if isinstance(v, (dict, list)) and k not in _OWN_TEXT_KEYS else v for k, v in out.items()}
+    out["context"] = []
+    out["has_public_scan_crop"] = False
+    out["rights_tier"] = "restricted"
+    out["truncated_for_rights"] = True
+    out["rights_notice"] = (
+        "Restricted foreign-publisher edition: public API returns metadata and short excerpt only "
+        f"(<= {lim} chars, no surrounding context rows, no bulk download or scan crops)."
+    )
+    return out
+
+
+def redact_search_hits(
+    hits: list[dict[str, Any]],
+    *,
+    max_chars: int | None = None,
+    focus: str | None = None,
+) -> list[dict[str, Any]]:
+    """Clamp snippet/context/body strings on hits from restricted sources/works."""
+    lim = max_chars if max_chars is not None else limits()["public_search_max_chars"]
+    out: list[dict[str, Any]] = []
+    for h in hits:
+        src = h.get("source_id")
+        wid = h.get("work_id")
+        if not is_restricted(src, wid):
+            out.append(h)
+            continue
+        item, _ = clamp_deep(dict(h), lim, focus=focus)
+        item["rights_tier"] = "restricted"
+        item["has_public_scan_crop"] = False
+        out.append(item)
+    return out
+
+
+def redact_timeline_result(res: dict[str, Any], *, max_chars: int | None = None) -> dict[str, Any]:
+    """Clamp restricted hit snippets inside a corpus_timeline response."""
+    lim = max_chars if max_chars is not None else limits()["public_search_max_chars"]
+    buckets = res.get("buckets")
+    if not isinstance(buckets, dict):
+        return res
+    for bdata in buckets.values():
+        if not isinstance(bdata, dict):
+            continue
+        for key in ("earliest", "hits", "examples"):
+            arr = bdata.get(key)
+            if isinstance(arr, list):
+                bdata[key] = redact_search_hits(arr, max_chars=lim)
+    return res
+
+
+def licence_summary(raw_licence: str | None, source_id: str | None = None) -> str:
+    """Produce a clean, ASCII-safe single-line licence summary for download headers."""
+    txt = " ".join(str(raw_licence or "").split()).strip()
+    if txt:
+        # Collapse overly verbose notes to a concise header line (<= 180 chars)
+        if len(txt) > 180:
+            txt = txt[:177].rstrip() + "..."
+        return txt
+    src = (source_id or "").strip()
+    if src in ("wilkens", "kaikki", "kaikki_donor", "wiktionary_refs", "lsj", "ud_turkic"):
+        return "CC BY-SA 4.0"
+    if src.startswith("cldf_") or src == "savelyevturkic":
+        return "CC BY 4.0"
+    if src in ("chv_corpus", "ud_old_turkish_clausal"):
+        return "CC0 1.0"
+    return "Public domain / scholarly corpus edition (see Kam source metadata)"

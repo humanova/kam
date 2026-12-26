@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1116'/%3E%3Cpath d='M12 16h13' stroke='%23aab2bf' stroke-width='2'/%3E%3Cpath d='M26 10v12' stroke='%239db4d3' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='16' r='4.5' fill='%23f3b33d'/%3E%3C/svg%3E">
+<title>Search the texts · Kam</title>
+<meta name="description" content="Search every line of Kam’s historical Turkic texts and dictionaries: by word, with loose spelling, by period, or across languages. Every hit opens in its place in the text, with the page scan where one exists.">
+<link rel="alternate" type="application/atom+xml" title="Kam · new findings" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>/* The page does not wait for its typeface on a first visit; once the browser has it, it is there from the first paint. */
+(function () { var l = document.createElement("link"), had = false; try { had = localStorage.getItem("kam_font_eb") === "1"; } catch (e) {}
+  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap";
+  if (had) l.setAttribute("blocking", "render"); l.onload = function () { try { localStorage.setItem("kam_font_eb", "1"); } catch (e) {} }; document.head.appendChild(l); })();</script>
+<noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/static/kam.css">
+<style>
+/* /search: one line to type in, four ways to look, and what is found set out like the history on a word page. */
+.sub { margin-top: 1rem; max-width: 46rem; min-height: 1.5em; } .search-panel { margin-top: 1.8rem; } .search-panel .look { max-width: 52rem; }
+.modes { border: 0; margin: 0.6rem 0 0; padding: 0; min-width: 0; } .mode-desc { color: var(--ink-2); font-size: 1.125rem; line-height: 1.4; max-width: 46rem; min-height: 1.4em; }
+.frow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.4rem; } .filt-btn, .chip { min-height: 2.75rem; display: inline-flex; align-items: center; gap: 0.45rem; font-size: 1.125rem; color: var(--ink-2); max-width: 100%; }
+.filt-btn { text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .filt-btn::after { content: "+"; } .filt-btn[aria-expanded="true"]::after { content: "−"; } .filt-btn b { display: none; } .filt-btn:hover, .chip:hover { color: var(--red); }
+.chip { color: var(--ink); } .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chip i { font-style: normal; color: var(--red); }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 1rem 1.8rem; align-items: end; max-width: 60rem; padding: 0.5rem 0 0.8rem; } .fld.wide, .fld.check { grid-column: span 2; } .fld.need select { border-color: var(--red); border-bottom-width: 2px; }
+.fld.check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; } .fld.check label { font-size: 1.1875rem; color: var(--ink); cursor: pointer; flex: 1; } .fld.check input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--red); margin: 0; } .fhint { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); grid-column: 1 / -1; max-width: 46rem; }
+main { padding: 1.2rem 0 1rem; min-height: 40vh; } #results { transition: opacity 0.12s; } #results.busy { opacity: 0.45; pointer-events: none; }
+body.has-q h1 { display: none; } body.has-q .sub { display: none; }
+
+.res-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.3rem; margin-top: 1.4rem; } .res-head h2 { overflow-wrap: anywhere; } .count, .res-note, .hint { color: var(--ink-2); font-size: 1.125rem; line-height: 1.4; } .wordlink { margin-left: auto; font-size: 1.125rem; display: inline-flex; align-items: center; min-height: 2.75rem; } .res-note { margin-top: 0.3rem; }
+.res-grid { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 3rem; align-items: start; margin-top: 0.6rem; } .res-grid.solo { grid-template-columns: minmax(0, 1fr); } .res-main { min-width: 0; } .more-btn { margin-top: 1.1rem; }
+
+/* one line of a text */
+.hit { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); border-bottom: 1px solid var(--line); padding: 1rem 0 0.5rem; } .hit-when { padding-right: 1rem; } .hit-when .yr { display: block; font-size: 1.5rem; line-height: 1.4; } .hit-when .yr.none { color: var(--ink-2); font-size: 1.25rem; line-height: 1.7; } .hit-when .basis { display: block; font-size: 1rem; line-height: 1.25; color: var(--ink-2); }
+.hit-main { min-width: 0; } .hit-quote { font-size: 1.5625rem; line-height: 1.4; overflow-wrap: anywhere; } .hit-quote b { font-weight: 500; color: var(--red); } .hit-quote.none { font-size: 1.1875rem; color: var(--ink-2); }
+.hit-src { font-size: 1.125rem; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; } .hit-src :is(h3, h4, h5) { display: inline; font: inherit; } .hit-caution { font-size: 1.0625rem; line-height: 1.4; color: var(--wait); overflow-wrap: anywhere; margin-top: 0.2rem; } .hit-caution b { font-weight: 600; }
+.lnk { min-height: 2.75rem; display: inline-flex; align-items: center; font-size: 1.125rem; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .lnk:hover { color: var(--red); } .hit-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; } .hit-kind { font-size: 1.0625rem; color: var(--ink-2); }
+
+.src-panel { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; } .src-panel > summary { list-style: none; font-weight: 500; font-size: 1.25rem; color: var(--red); padding: 0.9rem 0 0.2rem; pointer-events: none; } .src-panel > summary::-webkit-details-marker { display: none; } .src-panel .narrow { display: none; }
+.src-row { display: block; width: 100%; padding: 0.45rem 0; min-height: 2.75rem; border-top: 1px solid var(--line); font-size: 1.1875rem; line-height: 1.25; overflow-wrap: anywhere; } .src-row:hover { color: var(--red); } .src-row span { display: block; } .src-row .ct { font-size: 1rem; color: var(--ink-2); } .src-row .ct b { font-weight: 400; } .src-row[aria-pressed="true"] .nm { color: var(--red); }
+
+/* cautions: one folded line */
+.cautions > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; color: var(--wait); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .cautions > summary::-webkit-details-marker { display: none; } .cautions > summary::after { content: "+"; margin-left: 0.4em; } .cautions[open] > summary::after { content: "−"; }
+.cautions ul { display: grid; gap: 0.9rem; font-size: 1.125rem; line-height: 1.4; padding-bottom: 1rem; } .cautions li { overflow-wrap: anywhere; } .cautions li b { font-weight: 500; } .cautions .k, .cautions .d { display: block; color: var(--ink-2); font-size: 1.0625rem; } .cautions .btn { margin-top: 0.4rem; }
+
+/* by period */
+.tl-panel { margin-top: 0.8rem; } .tl-row { display: grid; grid-template-columns: 18rem minmax(0, 1fr) 15rem; gap: 1.2rem; align-items: center; min-height: 2.75rem; border-top: 1px solid var(--line); line-height: 1.25; } .tl-row .lbl small { font-size: 1rem; margin-left: 0.5rem; white-space: nowrap; } .tl-row .lbl .s { display: none; }
+.tl-fill { display: block; height: 0.7rem; min-width: 3px; background: var(--red); } .tl-row.dic .tl-fill { background: #8d8580; } .tl-val { font-size: 1.125rem; color: var(--ink-2); white-space: nowrap; } .tl-val b { font-weight: 500; color: var(--ink); } .tl-val .e { margin-left: 0.7rem; } .tl-val .e i { font-style: normal; color: var(--red); } .tl-row.zero { color: var(--ink-2); }
+.tl-note { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); max-width: 46rem; margin-bottom: 0.5rem; } .sec-h { display: none; } .era-h { font-weight: 500; font-size: 1.5rem; margin-top: 2.4rem; color: var(--red); } .era-h span { font-size: 1.0625rem; color: var(--ink-2); margin-left: 0.6rem; font-weight: 400; }
+
+/* across languages */
+.cog { margin-top: 2rem; } .cog-head h3 span { font-weight: 400; font-size: 1.125rem; color: var(--ink-2); margin-left: 0.5rem; } .cog-head p { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); max-width: 46rem; margin-top: 0.2rem; }
+.tblw { margin-top: 0.7rem; } table.cg { width: 100%; border-collapse: collapse; text-align: left; line-height: 1.3; } table.cg th { font-weight: 400; font-size: 1.0625rem; color: var(--ink-2); padding: 0.4rem 1rem 0.4rem 0; border-bottom: 1px solid var(--ink); } table.cg td { padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; overflow-wrap: anywhere; } table.cg .fm { font-size: 1.4375rem; } table.cg .fm small { margin-left: 0.45rem; } table.cg .br, table.cg .ipa, table.cg .mn { color: var(--ink-2); font-size: 1.125rem; }
+
+.plain { max-width: 46rem; margin-top: 1.6rem; } .plain p { margin-top: 0.5rem; } .acts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.land { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; margin-top: 1.4rem; } .lcard { border-top: 1px solid var(--line); padding: 0.8rem 0 1rem; } .lcard p { font-size: 1.1875rem; line-height: 1.4; color: var(--ink-2); margin-top: 0.2rem; } .eg { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: 0.3rem; } .eg button { min-height: 2.75rem; font-size: 1.375rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } .eg button:hover { color: var(--red); }
+.skel { display: grid; gap: 1rem; margin-top: 1rem; } .skel i { display: block; height: 6.5rem; background: var(--soft); }
+
+/* the line, opened */
+dialog.inspector { border: 1px solid var(--ink); padding: 0; width: min(66rem, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100dvh - 1.5rem); background: #fff; color: var(--ink); overflow: hidden; } dialog.inspector[open] { display: flex; flex-direction: column; } dialog.inspector.narrow { width: min(48rem, calc(100vw - 1.5rem)); } dialog.inspector::backdrop { background: rgb(0 0 0 / 0.45); }
+.ins-head { flex: none; padding: 1.1rem 1.6rem 0.7rem; display: flex; align-items: start; justify-content: space-between; gap: 1.2rem; } .ins-head > div { min-width: 0; } .ins-head h2 { font-size: 1.625rem; color: var(--ink); overflow-wrap: anywhere; } .ins-head p { font-size: 1.125rem; color: var(--ink-2); overflow-wrap: anywhere; } .ins-close { flex: none; min-height: 2.75rem; min-width: 2.75rem; font-size: 1.125rem; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .ins-close:hover { color: var(--red); }
+.ins-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 0 1.6rem 1.4rem; display: grid; gap: 0.9rem; align-content: start; } .ins-body > * { min-width: 0; } .ins-meta { color: var(--ink-2); font-size: 1.125rem; overflow-wrap: anywhere; } .ins-meta .yr { font-size: 1.5rem; }
+.ins-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8rem; align-items: start; } .ins-grid.two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } .ins-grid > * { min-width: 0; margin: 0; } .ins-grid.two > .scan-col { position: sticky; top: 0; } .ins-body section { margin: 0; } .ins-h { font-size: 1.125rem; font-weight: 400; color: var(--ink-2); margin-bottom: 0.4rem; }
+.ctx > li { padding: 0.45rem 0; border-top: 1px solid var(--line); font-size: 1.1875rem; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; } .ctx > li:first-child { border-top: 0; } .ctx > li.here { color: var(--ink); border-left: 3px solid var(--red); padding-left: 0.9rem; } .loc { display: block; font-size: 1rem; color: var(--ink-2); } .loc b { font-weight: 400; color: var(--red); margin-right: 0.5rem; }
+.line { font-size: 1.5rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; } .line.flow { white-space: normal; } .line + .fl, .line + .line { margin-top: 0.6rem; } .fl { font-size: 1.0625rem; color: var(--ink-2); } .fold2 > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .fold2 > summary::-webkit-details-marker { display: none; } .fold2 > summary::after { content: "+"; margin-left: 0.4em; } .fold2[open] > summary::after { content: "−"; } .fold2 > summary:hover { color: var(--red); } .fold2 > .line { font-size: 1.1875rem; }
+.scan-frame { border: 1px solid var(--line); min-height: 13rem; display: grid; place-items: center; overflow: hidden; position: relative; } .scan-frame img { display: block; width: 100%; height: auto; } .scan-frame.loading img { opacity: 0.35; } .wait { position: absolute; font-size: 1.0625rem; color: var(--ink-2); background: #fff; padding: 0.1rem 0.6rem; } .scan-frame:not(.loading) .wait { display: none; } .scan-ctrl { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
+.scan-ctrl .btn { border: 0; padding: 0; font-size: 1.0625rem; color: var(--ink-2); } .scan-ctrl .btn:hover { color: var(--red); } .quiet { font-size: 1.0625rem; color: var(--ink-2); }
+dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size: 1.125rem; line-height: 1.4; } dl.dates dt { color: var(--ink-2); } dl.dates dt, dl.dates dd { padding: 0.3rem 0; overflow-wrap: anywhere; } dl.dates dd b { font-weight: 500; margin-right: 0.5rem; }
+.ins-foot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 2rem; } .ins-foot .fold { flex: 1 1 20rem; order: 2; } .idrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.4rem; font-size: 1.0625rem; color: var(--ink-2); } .idrow code { overflow-wrap: anywhere; min-width: 0; }
+
+@media (max-width: 1080px) { .land { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tl-row { grid-template-columns: 14rem minmax(0, 1fr) 14rem; } }
+@media (max-width: 900px) {
+  .res-grid { grid-template-columns: minmax(0, 1fr); gap: 0; } .res-side { order: -1; } .src-panel { position: static; max-height: none; } .src-panel > summary { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; font-size: 1.125rem; font-weight: 400; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .src-panel > summary::after { content: "+"; margin-left: 0.4em; } .src-panel[open] > summary::after { content: "−"; } .src-panel .wide { display: none; } .src-panel .narrow { display: inline; }
+  .tl-row { grid-template-columns: 6.4rem minmax(0, 1fr) auto; gap: 0.7rem; } .tl-row .lbl small, .tl-row .lbl .l { display: none; } .tl-row .lbl .s { display: inline; font-size: 1.125rem; } .tl-val { text-align: right; font-size: 1.0625rem; line-height: 1.25; } .tl-val .e { display: block; margin: 0; }
+  .ins-grid.two { grid-template-columns: minmax(0, 1fr); } .ins-grid.two > .scan-col { position: static; }
+}
+@media (max-width: 620px) {
+  .search-panel { margin-top: 1.1rem; } .filters { grid-template-columns: 1fr 1fr; gap: 0.8rem 1.2rem; } .filters :is(.fld.wide, .fld.wide-m, .fld.check) { grid-column: 1 / -1; } .wordlink { margin-left: 0; }
+  .hit { grid-template-columns: minmax(0, 1fr); } .hit-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; } .hit-quote, .line { font-size: 1.375rem; } .land { grid-template-columns: minmax(0, 1fr); }
+  table.cg thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } table.cg, table.cg tbody { display: block; } table.cg tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 0.8rem; padding: 0.5rem 0; border-top: 1px solid var(--line); } table.cg td { display: block; padding: 0; border: 0; } table.cg .lg { grid-area: 1 / 1; } table.cg .fm { grid-area: 1 / 2; text-align: right; } table.cg .br { grid-area: 2 / 1; } table.cg .ipa { grid-area: 2 / 2; text-align: right; } table.cg .mn { grid-area: 3 / 1 / 4 / 3; } table.cg .fm small { display: block; margin: 0; }
+  dialog.inspector, dialog.inspector.narrow { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); } .ins-head { padding: 0.8rem 1rem 0.5rem; } .ins-head h2 { font-size: 1.375rem; } .ins-body { padding: 0 1rem 1rem; } dl.dates { grid-template-columns: minmax(0, 1fr); } dl.dates dt { padding-bottom: 0; } dl.dates dd { padding-top: 0; }
+}
+</style>
+</head>
+<body>
+<header id="topheader"></header>
+<div>
+  <section class="hero">
+    <div class="wrap">
+      <h1 id="hero-title"></h1>
+      <p class="sub" id="hero-sub"></p>
+      <search>
+        <form id="search-form" class="search-panel" method="GET" action="/search" novalidate>
+          <div>
+            <label class="sr-only" for="q-input" id="q-label"></label>
+            <div class="look">
+              <input id="q-input" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="mode-desc">
+              <button type="submit" id="q-btn"></button>
+            </div>
+          </div>
+          <fieldset class="modes picks">
+            <legend class="sr-only" id="mode-legend"></legend>
+            <label><input type="radio" name="mode" value="fts" checked><span data-mode="fts"></span></label>
+            <label><input type="radio" name="mode" value="fuzzy"><span data-mode="fuzzy"></span></label>
+            <label><input type="radio" name="mode" value="timeline"><span data-mode="timeline"></span></label>
+            <label><input type="radio" name="mode" value="cognates"><span data-mode="cognates"></span></label>
+          </fieldset>
+          <p class="mode-desc" id="mode-desc"></p>
+          <div class="frow" id="frow">
+            <button type="button" class="filt-btn" id="filt-btn" aria-expanded="false" aria-controls="filter-grid"></button>
+          </div>
+          <div id="filter-grid" class="filters" hidden></div>
+        </form>
+      </search>
+    </div>
+  </section>
+</div>
+
+<main>
+  <p class="sr-only" role="status" id="sr-status"></p>
+  <div class="wrap" id="results"></div>
+</main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<dialog id="inspector" class="inspector" aria-labelledby="ins-title">
+  <div class="ins-head">
+    <div><h2 id="ins-title"></h2><p id="ins-sub"></p></div>
+    <button type="button" class="ins-close" id="ins-close"></button>
+  </div>
+  <div class="ins-body" id="ins-body"></div>
+</dialog>
+
+<script src="/static/kam-data.js"></script>
+<script>
+(function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = Kam.esc, n = (x) => Kam.n(x);
+  const T = (en, tr) => (Kam.lang === "tr" ? tr : en);
+  const L = (o) => Kam.t(o);
+  /* typographic quotes and apostrophes for titles and notes that come from the data */
+  const tq = (s) => String(s ?? "")
+    .replace(/(^|[\s(\[{—–\/:=>«“‘])"(?=\S)/g, "$1“").replace(/"/g, "”")
+    .replace(/(^|[\s(\[{—–\/:=>«“‘])'(?=\S)/g, "$1‘").replace(/'/g, "’");
+  const ENTAG = () => (Kam.lang === "tr" ? `<span class="entag" lang="tr" title="Özgün metin İngilizce">EN</span>` : "");
+  const lines = (k) => T(`${n(k)} ${k === 1 ? "line" : "lines"}`, `${n(k)} satır`);
+
+  const MODES = ["fts", "fuzzy", "timeline", "cognates"];
+  const MODE = {
+    fts: { en: "In the texts", tr: "Metinlerde" },
+    fuzzy: { en: "Loose spelling", tr: "Esnek yazım" },
+    timeline: { en: "By period", tr: "Döneme göre" },
+    cognates: { en: "Across languages", tr: "Diller arasında" },
+  };
+  const PH = { fts: "kuytu", fuzzy: "toprak", timeline: "pusula", cognates: "yıldız" };
+  const FMODE = {
+    trigram: { en: "Similar spelling", tr: "Benzer yazım" },
+    consonants: { en: "Same consonants, any vowels", tr: "Aynı ünsüzler, ünlüler serbest" },
+    regex: { en: "A letter pattern, in one source", tr: "Harf kalıbı, tek bir kaynakta" },
+  };
+  const CMODE = {
+    form: { en: "The word itself", tr: "Sözcüğün kendisi" },
+    concept: { en: "A meaning in English", tr: "İngilizce bir anlam" },
+    pattern: { en: "Part of a word", tr: "Sözcüğün bir parçası" },
+  };
+  /* the kinds of source the search endpoint tells apart; Kam.TIER lacks the last two */
+  const KIND = {
+    primary: Kam.TIER.primary, lexicon: Kam.TIER.lexicon, scholarship: Kam.TIER.secondary,
+    secondary_quote: { en: "Quotation in a dictionary", tr: "Sözlükteki alıntı" },
+  };
+  const kind = (code) => (KIND[code] ? L(KIND[code]) : "");
+  /* what a date rests on, in words (the API's date_basis and the manifests' basis) */
+  const BASIS = {
+    colophon: { en: "the date written in the work itself", tr: "eserin kendi içinde yazılı tarih" },
+    text_internal: { en: "a date the text itself gives", tr: "metnin kendi verdiği tarih" },
+    editorial_year: { en: "the editor’s dating", tr: "yayıma hazırlayanın tarihlemesi" },
+    editorial_century: { en: "the editor’s dating, to a century", tr: "yayıma hazırlayanın yüzyıl düzeyinde tarihlemesi" },
+    collection_range: { en: "a date for the whole collection", tr: "bütün derleme için verilen tarih" },
+    convention: { en: "the conventional date of the work", tr: "eserin kabul edilen tarihi" },
+    poet_lifetime: { en: "the author’s lifetime", tr: "yazarın yaşadığı yıllar" },
+    publication: { en: "year of publication", tr: "yayım yılı" },
+    secondary_quote: { en: "a date given by a dictionary", tr: "bir sözlüğün verdiği tarih" },
+    catalogue: { en: "from a library catalogue", tr: "kütüphane kataloğuna göre" },
+    editor_stated: { en: "stated by the editor", tr: "yayıma hazırlayanın bildirdiği" },
+    editor_estimate: { en: "the editor’s estimate", tr: "yayıma hazırlayanın tahmini" },
+    hand: { en: "judged from the handwriting", tr: "yazı özelliklerine göre" },
+    attribution: { en: "by attribution", tr: "atfa dayanarak" },
+  };
+  const basis = (b) => (BASIS[b] ? L(BASIS[b]) : "");
+  const FIELD = {
+    headword: { en: "Headword", tr: "Madde başı" }, original_script: { en: "Original script", tr: "Özgün yazı" },
+    transliteration: { en: "Transliteration", tr: "Harf çevirisi" }, transcription: { en: "Transcription", tr: "Çeviri yazı" },
+    body: { en: "Text", tr: "Metin" }, translation: { en: "Translation", tr: "Çeviri" },
+    gloss: { en: "Meaning given", tr: "Verilen anlam" }, etymology: { en: "Origin given", tr: "Verilen köken" },
+  };
+  const BRANCHES = ["Oghuz", "Kipchak", "Karluk", "Oghur", "Siberian", "Arghu", "Old Turkic"];
+  const FAMILIES = ["Turkic", "Mongolic", "Tungusic", "Indo-European", "Uralic", "Kartvelian", "Nakh-Daghestanian", "Afro-Asiatic", "Koreanic", "Japonic", "Sino-Tibetan", "Yeniseian"];
+  const NAME_TR = {
+    oghuz: "Oğuz", kipchak: "Kıpçak", karluk: "Karluk", oghur: "Ogur", siberian: "Sibirya", arghu: "Argu", "old turkic": "Eski Türkçe", altai: "Altay",
+    turkic: "Türk dilleri", mongolic: "Moğol dilleri", tungusic: "Tunguz dilleri", "indo-european": "Hint-Avrupa", uralic: "Ural dilleri", kartvelian: "Kartvel dilleri",
+    "nakh-daghestanian": "Nah-Dağıstan", "afro-asiatic": "Afro-Asya", koreanic: "Kore dilleri", japonic: "Japon dilleri", "sino-tibetan": "Çin-Tibet", yeniseian: "Yenisey dilleri",
+    "turkish translation": "Türkçe çeviri", "interlinear glossary": "satır arası sözlük",
+  };
+  /** a language, branch or family name in the page language; handles "A (B), C / D" */
+  const langTr = (name) => (Kam.lang !== "tr" || !name ? name || "" : String(name).split(/(\s*[(),\/·]\s*)/).map((p) => NAME_TR[p.trim().toLowerCase()] ? p.replace(p.trim(), NAME_TR[p.trim().toLowerCase()]) : Kam.langName(p)).join(""));
+  /* sources whose name in the catalogue is an internal label; shown under a plain one */
+  const SRC_NAME = {
+    open_chronicles: { en: "Chronicles and early literary texts", tr: "Vekâyinâmeler ve erken edebî metinler" },
+    nis_cited: { en: "Ottoman dictionaries and chronicles", tr: "Osmanlı dönemi sözlükleri ve vekâyinâmeleri" },
+    reocr_ia: { en: "Re-scanned dictionaries and chronicles", tr: "Yeniden taranmış sözlükler ve vekâyinâmeler" },
+    ia_cleared: { en: "Text editions from the Internet Archive", tr: "Internet Archive’daki metin neşirleri" },
+    kaikki: { en: "English Wiktionary", tr: "İngilizce Vikisözlük" },
+    kaikki_donor: { en: "Wiktionary: words of neighbouring languages", tr: "Vikisözlük: komşu dillerin sözcükleri" },
+    wiktionary_refs: { en: "Wiktionary: citations of scanned dictionaries", tr: "Vikisözlük: taranmış sözlüklere yapılan atıflar" },
+    radloff_versuch: "Radloff, Versuch eines Wörterbuches der Türk-Dialecte",
+    sophocles_tei: "Sophocles, Greek Lexicon of the Roman and Byzantine Periods",
+    ottoman_armenian_lugat: "Karapetean, Türkçeden Ermeniceye Mükemmel Lugat",
+    savelyevturkic: "Savelyev & Robbeets, Turkic cognates",
+    cldf_savelyevturkic: "Savelyev & Robbeets, Comparative Turkic",
+    cldf_starostinaltaic: "Starostin et al., Altaic Basic Vocabulary",
+  };
+  const HEAD_CAP = 120000, LINE_CAP = 30000; // where the loose-spelling endpoint stops reading (mirrors the API)
+  const SHOW = 10;
+
+  let cur = null;            // the search as set in the form
+  let last = null;           // { st, data } or { st, error } of what is on screen
+  let stats = null;
+  let srcMap = new Map();    // source_id → { name, short, earliest, scans }
+  let filtersOpen = false;
+  let panelCache = null;     // sources of the last search without a source filter
+  let seq = 0;
+  const workTitles = new Map();
+
+  /* ---------- sources ---------- */
+  // Kam.sourceIndex() asks the API for more rows than it allows and comes back empty, so the list is built here.
+  const srcReady = Kam.sources(200).then((list) => {
+    for (const x of list) srcMap.set(x.source_id, { name: x.name || x.source_id, earliest: x.earliest_year, scans: !!x.scan_crops_allowed });
+  }).catch(() => {});
+  const srcShort = (id, max = 46) => (SRC_NAME[id] ? (typeof SRC_NAME[id] === "string" ? SRC_NAME[id] : L(SRC_NAME[id])) : srcMap.has(id) ? tq(Kam.sourceShort(srcMap.get(id).name, max)) : String(id || ""));
+  /** a work title cut to author and title; the source's name when the record has no usable title */
+  function workTitle(title, sourceId, max = 96) {
+    let t = String(title || "").trim();
+    if (!t || /^[a-z0-9_]+:[\w.:\/-]+$/i.test(t)) return srcShort(sourceId, max);
+    t = t.replace(/^[^,:]{2,70}?\s\(eds?\.\),\s+/, "");      // "R. R. Arat (ed.), Kutadgu Bilig I" is known by its title, not by its editor
+    t = t.replace(/\s\((\d{4})\),\s/, ", ").split(/,\s*(?:ed\.|haz\.|hazırlayan|tercüme\b)|\s+\((?:PhD|MA|ed\.)|;\s/)[0].replace(/\s+with .*$/, "").replace(/…$/, "").trim();
+    return tq(Kam.sourceShort(t, max));
+  }
+  /** agent-written notes for public display: source and record ids become the source's name, the rest is stripped */
+  function plain(text) {
+    let s = String(text || "");
+    const ids = [...srcMap.keys()].sort((a, b) => b.length - a.length);
+    for (const id of ids) {
+      if (!s.includes(id)) continue;
+      s = s.replace(new RegExp("\\b" + id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?::[\\w.\\/:-]*[\\w\\/])?(?![\\w:])", "g"), () => srcShort(id));
+    }
+    return tq(Kam.plain(s));
+  }
+  const yrs = (a, b) => {
+    const y = (v) => (v < 0 ? T(`${-v} BCE`, `MÖ ${-v}`) : String(v));
+    if (a == null && b == null) return "";
+    if (a == null || b == null || a === b) return y(a ?? b);
+    return a < 0 || b < 0 ? `${y(a)} – ${y(b)}` : `${a}–${b}`;
+  };
+  const loc = (s0) => { const s = String(s0 || "").replace(/(^|\s)[\w-]+\.(?:pdf|txt|djvu)\s+(?=\S)/gi, "$1"); return Kam.lang !== "tr" ? s : s
+    .replace(/\bline\b/gi, "satır").replace(/\bprinted p\./g, "basılı s.").replace(/\bPDF page\b/g, "PDF s.").replace(/\bpp?\.\s?/g, "s. ")
+    .replace(/\bvol\./gi, "c.").replace(/\bleaf\b/g, "yaprak").replace(/\bentry\b/g, "madde").replace(/\bcolumn\b/g, "sütun").replace(/\bold record\b/g, "eski kayıt"); };
+
+  /* ---------- marking the searched word, whatever its accents ---------- */
+  const FOLD = { "ı": "i", "ï": "i", "ɨ": "i", "ɯ": "i", "q": "k", "ķ": "k", "ğ": "g", "γ": "g", "ɣ": "g", "χ": "h", "x": "h", "ä": "e", "ə": "e", "ә": "e", "æ": "e" };
+  function fold(s) {
+    let out = ""; const map = [];
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i);
+      if (code >= 0x300 && code <= 0x36f) continue;
+      let c = s[i].toLowerCase().normalize("NFD")[0] || s[i];
+      c = c === "ä" ? "e" : FOLD[c] || c;
+      out += c; map.push(i);
+    }
+    return { out, map };
+  }
+  const needlesOf = (q) => String(q || "").split(/\s+/).map((t) => ({ star: t.endsWith("*"), t: fold(t.replace(/^=/, "").replace(/\*+$/, "")).out })).filter((x) => x.t.length >= 2);
+  /** ranges [a, b) of the text that match any needle */
+  function matches(text, needles) {
+    const { out, map } = fold(text), r = [];
+    for (const nd of needles) {
+      let i = -1;
+      while ((i = out.indexOf(nd.t, i + 1)) >= 0) {
+        let j = i + nd.t.length;
+        if (nd.star) while (j < out.length && /[\p{L}\p{N}]/u.test(out[j])) j++;
+        let b = j < map.length ? map[j] : text.length;
+        r.push([map[i], b]);
+      }
+    }
+    r.sort((x, y) => x[0] - y[0]);
+    const m = [];
+    for (const x of r) { if (m.length && x[0] <= m[m.length - 1][1]) m[m.length - 1][1] = Math.max(m[m.length - 1][1], x[1]); else m.push(x.slice()); }
+    return m;
+  }
+  function markHtml(text, needles) {
+    text = String(text || "");
+    if (!needles.length) return esc(text);
+    let h = "", at = 0;
+    for (const [a, b] of matches(text, needles)) { h += esc(text.slice(at, a)) + "<mark>" + esc(text.slice(a, b)) + "</mark>"; at = b; }
+    return h + esc(text.slice(at));
+  }
+
+  /* ---------- state and address ---------- */
+  const DEF = { q: "", mode: "fts", source: "", work_id: "", tier: "", date_from: "", date_to: "", dated_only: false, fmode: "trigram", include_translations: false, cmode: "form", subgroup: "", family: "", neighbors: false };
+  const truthy = (v) => v === "1" || v === "true";
+  function readUrl() {
+    const sp = new URLSearchParams(location.search), g = (k) => (sp.get(k) || "").trim();
+    return {
+      q: g("q"), mode: MODES.includes(g("mode")) ? g("mode") : "fts",
+      source: g("source"), work_id: g("work_id"), tier: KIND[g("tier")] ? g("tier") : "",
+      date_from: /^-?\d+$/.test(g("date_from")) ? g("date_from") : "", date_to: /^-?\d+$/.test(g("date_to")) ? g("date_to") : "", dated_only: truthy(g("dated_only")),
+      fmode: FMODE[g("fmode")] ? g("fmode") : "trigram", include_translations: truthy(g("include_translations")),
+      cmode: CMODE[g("cmode")] ? g("cmode") : "form", subgroup: g("subgroup"), family: g("family"), neighbors: truthy(g("neighbors")),
+    };
+  }
+  /** the filters that count in the current mode, as [key, value] for the address and the API */
+  function activeParams(st) {
+    const p = [];
+    if (st.mode === "fts") {
+      if (st.source) p.push(["source", st.source]); if (st.work_id) p.push(["work_id", st.work_id]); if (st.tier) p.push(["tier", st.tier]);
+      if (st.date_from) p.push(["date_from", st.date_from]); if (st.date_to) p.push(["date_to", st.date_to]); if (st.dated_only) p.push(["dated_only", "1"]);
+    } else if (st.mode === "fuzzy") {
+      if (st.fmode !== "trigram") p.push(["fmode", st.fmode]); if (st.source) p.push(["source", st.source]); if (st.work_id) p.push(["work_id", st.work_id]);
+    } else if (st.mode === "timeline") {
+      if (st.include_translations) p.push(["include_translations", "1"]);
+    } else {
+      if (st.cmode !== "form") p.push(["cmode", st.cmode]); if (st.subgroup) p.push(["subgroup", st.subgroup]); if (st.family) p.push(["family", st.family]); if (st.neighbors) p.push(["neighbors", "1"]);
+    }
+    return p;
+  }
+  function writeUrl(st, push) {
+    const sp = new URLSearchParams();
+    if (st.q) sp.set("q", st.q);
+    if (st.mode !== "fts") sp.set("mode", st.mode);
+    for (const [k, v] of activeParams(st)) sp.set(k, v);
+    const qs = sp.toString(), url = "/search" + (qs ? "?" + qs : "");
+    const now = new URLSearchParams(location.search); now.delete("lang");
+    if (push && now.toString() !== qs) history.pushState(null, "", url); else history.replaceState(null, "", url);
+  }
+  function apiPath(st) {
+    const sp = new URLSearchParams();
+    if (st.mode === "fts") {
+      sp.set("q", st.q); sp.set("limit", "40");
+      for (const [k, v] of activeParams(st)) sp.set(k, k === "dated_only" ? "true" : v);
+      return "/corpus/search?" + sp;
+    }
+    if (st.mode === "fuzzy") {
+      sp.set("pattern", st.q); sp.set("mode", st.fmode); sp.set("limit", "35");
+      if (st.source) sp.set("source_id", st.source); if (st.work_id) sp.set("work_id", st.work_id);
+      return "/corpus/fuzzy?" + sp;
+    }
+    if (st.mode === "timeline") {
+      sp.set("q", st.q); sp.set("top", "5");
+      if (st.include_translations) sp.set("include_translations", "true");
+      return "/corpus/timeline?" + sp;
+    }
+    sp.set("q", st.q); sp.set("mode", st.cmode); sp.set("limit", "80");
+    if (st.subgroup) sp.set("subgroup", st.subgroup); if (st.family) sp.set("family", st.family); if (st.neighbors) sp.set("include_neighbors", "true");
+    return "/comparative/cognates?" + sp;
+  }
+
+  /* ---------- the search box ---------- */
+  function modeDesc(st) {
+    const langs = stats?.corpus?.overlay_cldf_languages;
+    if (st.mode === "fts") return T("Finds the lines that contain the word. Accents and capitals do not matter; the oldest dated lines come first.", "Sözcüğün geçtiği satırları bulur. Şapka, nokta ve büyük-küçük harf farkı gözetilmez; en eski tarihli satırlar başta gelir.");
+    if (st.mode === "fuzzy") {
+      if (st.fmode === "consonants") return T("Finds dictionary headwords with the same consonants, whatever the vowels.", "Ünsüzleri aynı olan madde başlarını, ünlülerine bakmaksızın bulur.");
+      if (st.fmode === "regex") return T("Finds a letter pattern in the lines of one source, for example b[aı]l[ıi]k. Choose the source under Filters.", "Tek bir kaynağın satırlarında bir harf kalıbını arar; örneğin b[aı]l[ıi]k. Kaynağı Filtreler’den seçin.");
+      return T("Finds dictionary headwords despite scanning errors and old spellings. The closest spellings come first.", "Tarama yanlışlarına ve eski yazımlara karşın sözlüklerdeki madde başlarını bulur; yazımı en yakın olanlar başta gelir.");
+    }
+    if (st.mode === "timeline") return T("Counts the lines with the word in each period of Turkic writing and shows the earliest dated lines of each.", "Sözcüğün geçtiği satırları Türk yazı dillerinin her dönemi için sayar, her dönemin en eski tarihli satırlarını gösterir.");
+    if (st.cmode === "concept") return T("Type a meaning in English, such as water or fire, to see the word for it in each language.", "İngilizce bir anlam yazın (örneğin water ya da fire); o anlamın her dildeki karşılığını görün.");
+    if (st.cmode === "pattern") return T("Finds every wordlist entry that contains these letters.", "Bu harfleri içeren bütün sözcük listesi girdilerini bulur.");
+    return langs
+      ? T(`Looks the word up in comparative wordlists of ${n(langs)} languages and lists what the other Turkic languages have for the same meaning.`, `Sözcüğü ${n(langs)} dili kapsayan karşılaştırmalı sözcük listelerinde arar; öteki Türk dillerinin aynı anlam için kullandığı sözcükleri sıralar.`)
+      : T("Looks the word up in comparative wordlists and lists what the other Turkic languages have for the same meaning.", "Sözcüğü karşılaştırmalı sözcük listelerinde arar; öteki Türk dillerinin aynı anlam için kullandığı sözcükleri sıralar.");
+  }
+  function renderChrome() {
+    Kam.mountHeader($("#topheader"), "search");
+    $("#hero-title").textContent = T("Search the texts", "Metinlerde ara");
+    $("#hero-sub").textContent = T("The largest open corpus of historical Turkic. Every result opens in its place in the text, with the page scan where there is one.", "Tarihî Türk dili metinlerinin en büyük açık derlemi. Her sonuç metindeki yerinde açılır; varsa sayfa görüntüsüyle.");
+    $("#mode-legend").textContent = T("How to search", "Arama biçimi");
+    document.querySelectorAll("[data-mode]").forEach((el) => (el.textContent = L(MODE[el.dataset.mode])));
+    $("#q-label").textContent = T("Word or phrase to search for", "Aranacak sözcük ya da ifade");
+    $("#q-btn").textContent = T("Search", "Ara");
+    $("#ins-close").textContent = T("Close", "Kapat");
+    $("#foot").innerHTML = Kam.footHtml();
+
+  }
+  function setTitle() {
+    const base = T("Search the texts", "Metinlerde ara") + " · Kam";
+    document.title = cur?.q ? `${cur.q} · ${cur.mode === "fts" ? "" : L(MODE[cur.mode]) + " · "}${base}` : base;
+    document.body.classList.toggle("has-q", !!cur?.q);
+  }
+  /** the filters that are set, each with the words for its chip */
+  function chipsOf(st) {
+    return activeParams(st).map(([k, v]) => {
+      let text = v;
+      if (k === "source") text = T("Source: ", "Kaynak: ") + srcShort(v, 34);
+      else if (k === "work_id") { const t = workTitles.get(v); text = T("Work: ", "Eser: ") + (t ? workTitle(t, v.split(":")[0], 40) : T("one work", "tek bir eser")); if (t === undefined) fetchWorkTitle(v); }
+      else if (k === "tier") text = kind(v);
+      else if (k === "date_from") text = T(`From ${v}`, `${v} yılından`);
+      else if (k === "date_to") text = T(`To ${v}`, `${v} yılına kadar`);
+      else if (k === "dated_only") text = T("Dated lines only", "Yalnızca tarihli satırlar");
+      else if (k === "fmode") text = L(FMODE[v]);
+      else if (k === "include_translations") text = T("With modern translations", "Günümüz çevirileriyle");
+      else if (k === "cmode") text = L(CMODE[v]);
+      else if (k === "subgroup") text = T("Branch: ", "Kol: ") + langTr(v);
+      else if (k === "family") text = T("Family: ", "Aile: ") + langTr(v);
+      else if (k === "neighbors") text = T("With neighbouring languages", "Komşu dillerle");
+      return { k, text };
+    });
+  }
+  function fetchWorkTitle(id) {
+    workTitles.set(id, null);
+    Kam.downloads(id, true).then((d) => { if (d?.title) { workTitles.set(id, d.title); renderFrow(); } }).catch(() => {});
+  }
+  function renderFrow() {
+    const chips = chipsOf(cur), btn = $("#filt-btn");
+    btn.innerHTML = esc(T("Filters", "Filtreler")) + (chips.length ? `<b>${chips.length}</b>` : "");
+    btn.setAttribute("aria-expanded", String(filtersOpen));
+    $("#filter-grid").hidden = !filtersOpen;
+    $("#frow").querySelectorAll(".chip").forEach((c) => c.remove());
+    $("#frow").insertAdjacentHTML("beforeend", chips.map((c) => `<button type="button" class="chip" data-unset="${c.k}" aria-label="${esc(T("Remove filter: ", "Filtreyi kaldır: ") + c.text)}"><span>${esc(c.text)}</span><i aria-hidden="true">×</i></button>`).join(""));
+    $("#mode-desc").textContent = modeDesc(cur);
+    $("#mode-desc").classList.toggle("vh", !(cur.mode === "fuzzy" && cur.fmode !== "trigram") && !(cur.mode === "cognates" && cur.cmode !== "form"));   // the plain modes explain themselves
+    $("#q-input").placeholder = T("e.g. ", "örn. ") + PH[cur.mode];
+  }
+  function renderFilters() {
+    const st = cur, grid = $("#filter-grid");
+    const opt = (v, label, sel) => `<option value="${esc(v)}"${sel === v ? " selected" : ""}>${esc(label)}</option>`;
+    const srcSelect = (need) => {
+      const list = [...srcMap.keys()].map((id) => [id, srcShort(id, 58)]).sort((a, b) => a[1].localeCompare(b[1], Kam.lang));
+      if (st.source && !srcMap.has(st.source)) list.unshift([st.source, st.source]);
+      return `<div class="fld wide${need ? " need" : ""}"><label for="f-source">${T("Source", "Kaynak")}${need ? ` <small>${T("(needed for a letter pattern)", "(harf kalıbı için gerekli)")}</small>` : ""}</label>
+        <select id="f-source" data-f="source"><option value="">${T(need ? "Choose a source" : "Any source", need ? "Bir kaynak seçin" : "Bütün kaynaklar")}</option>${list.map(([id, nm]) => opt(id, nm, st.source)).join("")}</select></div>`;
+    };
+    const check = (id, key, label) => `<div class="fld check"><input id="${id}" type="checkbox" data-f="${key}"${st[key] ? " checked" : ""}><label for="${id}">${label}</label></div>`;
+    if (st.mode === "fts") {
+      grid.innerHTML = srcSelect(false) + `
+        <div class="fld wide-m"><label for="f-tier">${T("Kind of source", "Kaynak türü")}</label><select id="f-tier" data-f="tier"><option value="">${T("Any kind", "Hepsi")}</option>${Object.keys(KIND).map((k) => opt(k, kind(k), st.tier)).join("")}</select></div>
+        <div class="fld"><label for="f-from">${T("From year", "Başlangıç yılı")}</label><input id="f-from" type="number" inputmode="numeric" data-f="date_from" value="${esc(st.date_from)}" placeholder="${T("e.g. 1300", "örn. 1300")}"></div>
+        <div class="fld"><label for="f-to">${T("To year", "Bitiş yılı")}</label><input id="f-to" type="number" inputmode="numeric" data-f="date_to" value="${esc(st.date_to)}" placeholder="${T("e.g. 1500", "örn. 1500")}"></div>
+        ${check("f-dated", "dated_only", T("Only lines with a date", "Yalnızca tarihli satırlar"))}`;
+    } else if (st.mode === "fuzzy") {
+      const rx = st.fmode === "regex";
+      grid.innerHTML = `<div class="fld wide"><label for="f-fmode">${T("How to match", "Eşleştirme biçimi")}</label><select id="f-fmode" data-f="fmode">${Object.keys(FMODE).map((k) => opt(k, L(FMODE[k]), st.fmode)).join("")}</select></div>` + srcSelect(rx && !st.source && !st.work_id) +
+        `<p class="fhint">${rx
+          ? T("A letter pattern is tried on every line one by one, which is slow, so it runs inside one source at a time and reads only the first part of a large one. In the pattern, [aı] means “a or ı” and a dot means any letter.", "Harf kalıbı her satırda tek tek denenir; bu yavaş olduğu için arama her seferinde tek bir kaynakta yapılır ve büyük kaynakların yalnızca baş kısmı okunur. Kalıpta [aı] “a ya da ı”, nokta ise herhangi bir harf demektir.")
+          : T("Without a source, the main historical dictionaries are searched. Choose one to search only its headwords.", "Kaynak seçilmezse başlıca tarihî sözlüklerde aranır. Yalnızca birinin madde başlarında aramak için kaynak seçin.")}</p>`;
+    } else if (st.mode === "timeline") {
+      grid.innerHTML = check("f-trans", "include_translations", T("Also count modern translations of old texts", "Eski metinlerin günümüz çevirilerini de say")) +
+        `<p class="fhint">${T("Normally a line is set aside when the word stands only in a translator’s or an editor’s own words.", "Sözcük yalnızca çevirmenin ya da yayıma hazırlayanın kendi cümlelerinde geçiyorsa o satır olağan aramada sayılmaz.")}</p>`;
+    } else {
+      grid.innerHTML = `<div class="fld wide"><label for="f-cmode">${T("Look up by", "Neye göre aransın")}</label><select id="f-cmode" data-f="cmode">${Object.keys(CMODE).map((k) => opt(k, L(CMODE[k]), st.cmode)).join("")}</select></div>
+        <div class="fld"><label for="f-sub">${T("Turkic branch", "Türk dili kolu")}</label><select id="f-sub" data-f="subgroup"><option value="">${T("Any branch", "Bütün kollar")}</option>${[...new Set([...BRANCHES, st.subgroup].filter(Boolean))].map((s) => opt(s, langTr(s), st.subgroup)).join("")}</select></div>
+        <div class="fld"><label for="f-fam">${T("Language family", "Dil ailesi")}</label><select id="f-fam" data-f="family"><option value="">${T("Any family", "Bütün aileler")}</option>${[...new Set([...FAMILIES, st.family].filter(Boolean))].map((f) => opt(f, langTr(f), st.family)).join("")}</select></div>
+        ${check("f-nb", "neighbors", T("Also show neighbouring languages", "Komşu dilleri de göster"))}`;
+    }
+    renderFrow();
+  }
+  function syncForm() {
+    const r = document.querySelector(`input[name="mode"][value="${cur.mode}"]`);
+    if (r) r.checked = true;
+    if ($("#q-input").value.trim() !== cur.q) $("#q-input").value = cur.q;
+    renderFilters();
+  }
+
+  /* ---------- pieces of a result ---------- */
+  const status = (text) => { $("#sr-status").textContent = text; };
+  const oneWord = (q) => q && !/[\s*=[\]()\\|.?+^$]/.test(q);
+  const wordLink = (st) => (oneWord(st.q) ? `<a class="wordlink" href="${Kam.wordHref(st.q)}">${T(`See the word page for ${esc(st.q)}`, `“${esc(st.q)}” sözcüğünün sayfasına git`)} →</a>` : "");
+  const showAll = (total, what) => `<button type="button" class="btn more-btn" data-showall>${what || T(`Show all ${n(total)}`, `Tümünü göster (${n(total)})`)}</button>`;
+  const later = (i) => (i >= SHOW ? " hidden data-later" : "");
+
+  /** does this line have a page image? The search does not say, so it is inferred from the source and the file. */
+  const hasScan = (h) => (h.has_public_scan_crop != null ? !!h.has_public_scan_crop : !!srcMap.get(h.source_id)?.scans && /\.pdf/i.test(h.raw_path || ""));
+  const factFits = (f, h) => {
+    const key = String(f.scope_key || "").toLowerCase();
+    if (f.scope_type === "source") {
+      if (key !== String(h.source_id || "").toLowerCase()) return false;
+      const ev = (f.evidence_record_ids || []).map((x) => String(x).toLowerCase()), work = String(h.work_id || "").toLowerCase();
+      return !ev.length || (!!work && ev.some((x) => x.startsWith(work + ":")));
+    }
+    return (f.scope_type === "work" && key === String(h.work_id || "").toLowerCase()) || (f.scope_type === "record" && key === String(h.record_id || "").toLowerCase());
+  };
+  const SCOPE = { source: { en: "About this source", tr: "Bu kaynak hakkında" }, work: { en: "About this work", tr: "Bu eser hakkında" }, record: { en: "About this line", tr: "Bu satır hakkında" }, lemma: { en: "About this word", tr: "Bu sözcük hakkında" } };
+
+  function hitCard(h, o, i = 0) {
+    const rid = h.record_id || "", year = h.date_from > 0 && h.date_to - h.date_from > 200 ? Kam.lineYears(h.date_from, h.date_to) : yrs(h.date_from, h.date_to), title = workTitle(h.title || h.work_title, h.source_id);
+    let quote;
+    if (h.headword != null) {
+      const hw = String(h.headword).replace(/\s+/g, " ").trim();
+      quote = `<b>${esc(hw)}</b>${h.gloss ? " " + esc(String(h.gloss).replace(/^[\s,;:—-]+/, "")) : ""}`;
+    } else {
+      const text = String(typeof h.context === "string" ? h.context : h.snippet || "").replace(/\s+/g, " ").trim();
+      const nd = h.matched ? [{ t: fold(h.matched).out, star: false }] : o.needles, m = matches(text, nd);
+      const cutA = m.length && m[0][0] >= 85 && !/^…/.test(text), cutB = m.length && text.length - m[0][1] >= 85 && !/…$/.test(text);
+      quote = text ? (cutA ? "… " : "") + markHtml(text, nd) + (cutB ? " …" : "") : "";
+    }
+    const meta = [o.kind ? o.kind(h) : h.tier === "primary" ? "" : kind(h.tier), o.match ? o.match(h) : "", hasScan(h) ? `<span class="scan">${T("page scan", "sayfa görüntüsü")}</span>` : ""].filter(Boolean).join(" · ");
+    const cautions = (o.facts || []).filter((f) => factFits(f, h)).map((f) => `<p class="hit-caution"><b>${esc(L(SCOPE[f.scope_type]))}:</b> ${esc(plain(f.title))}${ENTAG()}</p>`).join("");
+    const H = o.level || "h3";
+    return `<article class="hit"${later(i)}>
+      <div class="hit-when"><span class="yr${year ? "" : " none"}">${esc(year || T("undated", "tarihsiz"))}</span></div>
+      <div class="hit-main">
+        ${quote ? `<blockquote class="hit-quote">${quote}</blockquote>` : `<p class="hit-quote none">${T("No excerpt is stored for this line; open it to read it.", "Bu satır için kayıtlı bir alıntı yok; okumak için açın.")}</p>`}
+        <div class="hit-src"><${H}${h.title && h.title !== title ? ` title="${esc(h.title)}"` : ""}>${esc(title)}</${H}>${h.locator ? " · " + esc(loc(h.locator)) : ""}</div>
+        ${cautions}
+        <div class="hit-foot"><button type="button" class="lnk" data-inspect="${esc(rid)}" data-needle="${esc(h.matched || h.headword || o.q || "")}">${T("Open the line", "Satırı aç")}</button>${meta ? `<span class="hit-kind">${meta}</span>` : ""}</div>
+      </div>
+    </article>`;
+  }
+  function hitList(hits, o) {
+    return `<div class="hits">${hits.map((h, i) => hitCard(h, o, i)).join("")}${hits.length > SHOW ? showAll(hits.length) : ""}</div>`;
+  }
+
+  const SCRIPT_TR = { arabic: "Arap", latin: "Latin", greek: "Yunan", cyrillic: "Kiril", armenian: "Ermeni", hebrew: "İbrani", syriac: "Süryani" };
+  function scanCaution(w) {
+    const sc = (w.missing_scripts || []).filter(Boolean);
+    const scEn = sc.join(" and "), scTr = sc.map((s) => SCRIPT_TR[s.toLowerCase()] || s).join(" ve ");
+    if (w.ocr_status === "broken") return T("The machine reading of this scanned book is mostly unreadable, so a search finds almost nothing in it.", "Taramadan elde edilen metin büyük ölçüde okunaksız; bu kitapta arama hemen hiç sonuç vermez.");
+    if (w.ocr_status === "missing_script") return sc.length
+      ? T(`The machine reading of this scanned book lost the words in ${scEn} script, so a search cannot find them.`, `Kitap taranırken ${scTr} harfli sözcükler yitirilmiş; arama onları bulamaz.`)
+      : T("The machine reading of this scanned book lost the words in the original script, so a search cannot find them.", "Kitap taranırken özgün yazıdaki sözcükler yitirilmiş; arama onları bulamaz.");
+    return T("Parts of this source are missing or badly read, so a search can miss words that are in it.", "Bu kaynağın bazı bölümleri eksik ya da kötü okunmuş; arama bu bölümlerdeki sözcükleri kaçırabilir.");
+  }
+  const noteOf = (w) => plain(String(w.note || "").split(/(?<=[.;])\s+/).filter((s) => !/kam_\w+|reocr_ia|once ingested|0 hits does not prove/i.test(s)).join(" ")).replace(/\s*;$/, ".");
+  /** every caution of a result as list items: about the word, about sources, about badly scanned books */
+  function cautionItems(o) {
+    const out = [];
+    for (const f of o.facts || []) {
+      if (f.scope_type !== "lemma" && /^(?:always|check|search|use|do not|never|query)\b/i.test(f.title || "")) continue;   // a working rule for agents, not a caution for readers
+      const who = f.scope_type === "lemma" ? L(SCOPE.lemma) : srcShort(String(f.scope_key || "").split(":")[0]);
+      out.push(`<li><span class="k">${esc(who)} · ${esc(Kam.label(Kam.FACT, f.category))}</span><b>${esc(plain(f.title))}</b>${ENTAG()}<span class="d">${esc(Kam.lead(plain(f.summary), 320))}</span></li>`);
+    }
+    for (const w of o.ocr || []) {
+      const comps = (w.reocr_companions || []).filter((c) => (c.status === "ready" || c.status === "partial") && c.records > 0), note = noteOf(w);
+      out.push(`<li><span class="k">${esc(workTitle(w.title, String((w.work_ids || [])[0] || "").split(":")[0], 80))}</span>${esc(scanCaution(w))}${note ? `<span class="d">${esc(note)}${ENTAG()}</span>` : ""}${comps.map((c) =>
+        `<button type="button" class="btn sm" data-companion="${esc(c.work_id)}">${T(`Search the re-scanned copy (${n(c.records)} pages so far)`, `Yeniden taranmış kopyada ara (şimdilik ${n(c.records)} sayfa)`)}</button>`).join("")}</li>`);
+    }
+    for (const w of o.warnings || []) {
+      const m = /^unknown_source_id: '(.+?)'/.exec(w);
+      out.push(`<li>${m ? T(`“${esc(m[1])}” is not a source in this collection, so nothing could be searched. Choose a source under Filters.`, `Derlemde “${esc(m[1])}” adlı bir kaynak bulunmadığından arama yapılamadı. Filtreler’den bir kaynak seçin.`) : esc(plain(w)) + ENTAG()}</li>`);
+    }
+    for (const w of o.companions || []) {
+      out.push(`<li>${T("This work also exists in a re-scanned copy that reads better.", "Bu eserin yeniden taranmış, daha okunaklı bir kopyası da var.")}<br><button type="button" class="btn sm" data-companion="${esc(w)}">${T("Search the re-scanned copy", "Yeniden taranmış kopyada ara")}</button></li>`);
+    }
+    return out;
+  }
+  function cautionsFold(items, about) {
+    if (!items.length) return "";
+    const k = items.length;
+    const text = about === "line" ? T(`${k} ${k === 1 ? "caution" : "cautions"} about this source`, `Bu kaynakla ilgili ${k} uyarı`)
+      : about === "word" ? T(`${k} ${k === 1 ? "caution" : "cautions"} about this word and these sources`, `Bu sözcük ve kaynaklarla ilgili ${k} uyarı`)
+      : about === "none" ? T(`Why a word can be missed: ${k} ${k === 1 ? "source that reads" : "sources that read"} badly`, `Sözcük gözden kaçabilir: kötü okunmuş ${k} kaynak`)
+      : T(`${k} ${k === 1 ? "caution" : "cautions"} about these sources`, `Bu kaynaklarla ilgili ${k} uyarı`);
+    return `<details class="cautions"><summary>${text}</summary><ul>${items.join("")}</ul></details>`;
+  }
+  const cautionsOf = (st, data, none) => {
+    const facts = data.settled_facts || [];
+    const items = cautionItems({ facts, ocr: data.ocr_coverage_warnings, warnings: data.warnings, companions: data.manifest_companion_work_ids });
+    return cautionsFold(items, none ? (facts.length || (data.warnings || []).length ? "sources" : "none") : facts.some((f) => f.scope_type === "lemma") ? "word" : "sources");
+  };
+
+  /* ---------- nothing found, errors ---------- */
+  function nextSteps(st) {
+    const b = [];
+    const go = (label, patch, primary) => b.push(`<button type="button" class="btn${primary ? " primary" : ""}" data-go='${esc(JSON.stringify(patch))}'>${label}</button>`);
+    if (activeParams(st).some(([k]) => !["fmode", "cmode"].includes(k))) go(T("Remove the filters", "Filtreleri kaldır"), { clear: true }, true);
+    if (st.mode !== "fts") go(T("Search in the texts", "Metinlerde ara"), { mode: "fts" }, !b.length);
+    if (st.mode !== "fuzzy") go(T("Try loose spelling", "Esnek yazımla dene"), { mode: "fuzzy", fmode: "trigram" }, !b.length);
+    if (st.mode === "fuzzy" && st.fmode === "trigram") go(T("Match the consonants only", "Yalnızca ünsüzleri eşleştir"), { fmode: "consonants" });
+    if (st.mode !== "timeline") go(T("See it by period", "Döneme göre bak"), { mode: "timeline" });
+    if (st.mode !== "cognates") go(T("Look across languages", "Diller arasında bak"), { mode: "cognates" });
+    return `<div class="acts">${b.join("")}</div>`;
+  }
+  function noHits(st, data) {
+    const q = esc(st.q), filtered = activeParams(st).some(([k]) => !["fmode", "cmode", "neighbors", "include_translations"].includes(k));
+    let h, p;
+    if (st.mode === "cognates") {
+      h = T(`“${q}” is not in the comparative wordlists`, `“${q}” karşılaştırmalı sözcük listelerinde yok`);
+      p = st.cmode === "form"
+        ? T("The wordlists hold a few hundred everyday meanings for each language, in their modern spelling, so many words are simply not in them. Try the modern spelling, or look the word up by its meaning in English.", "Sözcük listeleri her dil için birkaç yüz gündelik kavramı bugünkü yazımıyla içerir; pek çok sözcük bu yüzden listelerde yer almaz. Bugünkü yazımı deneyin ya da sözcüğü İngilizce anlamıyla arayın.")
+        : T("Nothing in the wordlists matches. They hold a few hundred everyday meanings for each language.", "Sözcük listelerinde eşleşme yok. Listeler her dil için birkaç yüz gündelik kavramı içerir.");
+    } else if (st.mode === "fuzzy" && st.fmode !== "regex") {
+      h = T(`No dictionary headword is close to “${q}”`, `“${q}” sözcüğüne yakın bir madde başı yok`);
+      p = T("Only headwords are compared here, not the text under them, and not every dictionary is reached in one search. That is not proof the word is absent.", "Burada maddelerin metni değil, yalnızca madde başları karşılaştırılır; tek bir arama bütün sözlüklere de ulaşmaz. Sonuç çıkmaması, sözcüğün var olmadığını kanıtlamaz.");
+    } else {
+      h = filtered ? T(`No line matches “${q}” with these filters`, `Bu filtrelerle “${q}” için satır bulunamadı`) : T(`No line contains “${q}”`, `“${q}” hiçbir satırda geçmiyor`);
+      p = T("That is not proof the word is absent. Not every text is in the collection, old spellings differ, and some scanned books cannot be read well enough to search.", "Sonuç çıkmaması, sözcüğün var olmadığını kanıtlamaz: derlem bütün metinleri kapsamaz, eski yazımlar farklı olabilir, taranmış bazı kitaplar da aramaya yetecek ölçüde okunamamıştır.");
+    }
+    status(h.replace(/&[^;]+;/g, ""));
+    return `<section class="plain"><h2>${h}</h2><p>${p}</p>${nextSteps(st)}</section>${data ? cautionsOf(st, data, true) : ""}`;
+  }
+  function errorHtml(st, e) {
+    const m = String(e?.message || "");
+    let p = T("Something went wrong on our side. Try again in a moment.", "Sunucuda bir sorun oluştu. Biraz sonra yeniden deneyin."), retry = true;
+    if (e?.status === 429) p = T("Too many searches in a short time. Wait a minute and try again.", "Kısa sürede çok fazla arama yapıldı. Bir dakika bekleyip yeniden deneyin.");
+    else if (/invalid regex|nested quantifier|1\.\.80 characters/.test(m)) { retry = false; p = T("That letter pattern cannot be read. Check the brackets, keep it under 80 characters, or search for a plain word.", "Bu harf kalıbı okunamadı. Ayraçları denetleyin, kalıbı 80 karakterin altında tutun ya da düz bir sözcük arayın."); }
+    else if (/at least 2 consonant/.test(m)) { retry = false; p = T("Type a word with at least two consonants to match by consonants.", "Ünsüzlere göre eşleştirmek için en az iki ünsüzü olan bir sözcük yazın."); }
+    else if (/requires work_id or source_id/.test(m)) { retry = false; p = T("A letter pattern needs one source to search in. Choose it under Filters.", "Harf kalıbı için aranacak tek bir kaynak gerekir. Kaynağı Filtreler’den seçin."); }
+    else if (e instanceof TypeError) p = T("The server could not be reached. Check your connection and try again.", "Sunucuya ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.");
+    const h = T("The search could not be completed", "Arama tamamlanamadı");
+    status(h);
+    return `<section class="plain err"><h2>${h}</h2><p>${p}</p>${retry ? `<div class="acts"><button type="button" class="btn primary" data-retry>${T("Try again", "Yeniden dene")}</button></div>` : ""}</section>`;
+  }
+
+  /* ---------- in the texts, loose spelling ---------- */
+  function sourceRows(st, data, hits) {
+    const m = new Map(), exact = st.mode === "fts" && (data.counts || []).length > 0 && !st.work_id;
+    const add = (id, k, y) => { const r = m.get(id) || { id, lines: 0, earliest: null }; r.lines += k; if (y != null && (r.earliest == null || y < r.earliest)) r.earliest = y; m.set(id, r); };
+    if (exact) for (const c of data.counts) add(c.source_id, Number(c.hits || 0), c.earliest);
+    else for (const h of hits) add(h.source_id, 1, h.date_from);
+    return { rows: [...m.values()], exact };
+  }
+  function sourcePanel(st, panel) {
+    const rows = panel.rows.slice().sort((a, b) => (a.earliest == null) - (b.earliest == null) || (a.earliest ?? 0) - (b.earliest ?? 0) || b.lines - a.lines);
+    const heads = st.mode === "fuzzy" && st.fmode !== "regex";
+    if (rows.length < 2 && !st.source) return "";
+    const row = (r, i) => `<li${later(i)}><button type="button" class="src-row" data-src="${esc(r.id)}" aria-pressed="${st.source === r.id}"><span class="nm">${esc(srcShort(r.id, 70))}</span><span class="ct"><b>${n(r.lines)}</b> ${heads ? (r.lines === 1 ? T("headword", "madde başı") : T("headwords", "madde başı")) : r.lines === 1 ? T("line", "satır") : T("lines", "satır")}${r.earliest != null ? ` · ${T("earliest", "en eski")} <b>${esc(yrs(r.earliest))}</b>` : ""}</span></button></li>`;
+    const all = st.source ? `<li><button type="button" class="src-row" data-src="" aria-pressed="false"><span class="nm">← ${T("All sources", "Bütün kaynaklar")}</span></button></li>` : "";
+    const hint = panel.exact ? "" : `<p class="hint">${T("Among the results shown.", "Gösterilen sonuçlar arasında.")}</p>`;
+    return `<aside class="res-side"><details class="src-panel"><summary><span class="wide">${T("Sources", "Kaynaklar")}</span><span class="narrow">${T(`Filter by source (${rows.length})`, `Kaynağa göre süz (${rows.length})`)}</span></summary>
+      ${hint}<ul class="src-list">${all}${rows.map(row).join("")}</ul>${rows.length > SHOW ? showAll(rows.length) : ""}</details></aside>`;
+  }
+  function renderLines(st, data) {
+    const fz = st.mode === "fuzzy", rx = fz && st.fmode === "regex";
+    let hits = (data.hits || []).slice();
+    if (!fz) hits = hits.map((h, i) => [h, i]).sort((a, b) => (a[0].date_from == null) - (b[0].date_from == null) || (a[0].date_from ?? 0) - (b[0].date_from ?? 0) || a[1] - b[1]).map((x) => x[0]);
+    if (!hits.length) return noHits(st, data);
+    const cacheKey = [st.mode, st.q, st.fmode, st.work_id].join("|");
+    let panel = sourceRows(st, data, hits);
+    if (!st.source) panelCache = { key: cacheKey, panel };
+    else if (panelCache?.key === cacheKey) panel = panelCache.panel;
+    let count, note = "";
+    if (fz && !rx) {
+      count = T(`${n(hits.length)} dictionary ${hits.length === 1 ? "headword" : "headwords"}, closest first`, `${n(hits.length)} madde başı, en yakın olanlar başta`);
+      if (data.scanned) note = T(`${n(data.scanned)} headwords were compared.`, `${n(data.scanned)} madde başı karşılaştırıldı.`) + (data.scanned >= HEAD_CAP ? " " + T("The search stops at that number, so it may not have reached every dictionary.", "Arama bu sayıda durduğundan bütün sözlüklere ulaşmamış olabilir.") : "");
+    } else if (rx) {
+      count = T(`${lines(hits.length)}, in the order of the source`, `${lines(hits.length)}, kaynaktaki sırayla`);
+      if (data.scanned >= LINE_CAP) note = T(`Only the first ${n(data.scanned)} lines of this source were read.`, `Bu kaynağın yalnızca ilk ${n(data.scanned)} satırı okundu.`);
+    } else {
+      const narrowed = st.tier || st.date_from || st.date_to || st.dated_only || st.work_id || !panel.exact;
+      const mine = st.source ? panel.rows.find((r) => r.id === st.source) : null;
+      const total = narrowed ? 0 : st.source ? mine?.lines || 0 : panel.rows.reduce((s, r) => s + r.lines, 0);
+      const k = st.source ? 1 : new Set(narrowed ? hits.map((h) => h.source_id) : panel.rows.map((r) => r.id)).size;
+      const inK = k > 1 ? T(` in ${n(k)} sources`, `${n(k)} kaynakta `) : "";
+      count = total > hits.length
+        ? T(`${n(hits.length)} of ${lines(total)} shown, oldest first${k > 1 ? ` · ${n(k)} sources` : ""}`, `${n(total)} satırın ${n(hits.length)} tanesi gösteriliyor, en eskiler başta${k > 1 ? ` · ${n(k)} kaynak` : ""}`)
+        : T(`${lines(hits.length)}${inK}`, `${inK}${lines(hits.length)}`);
+    }
+    status(count);
+    const facts = data.settled_facts || [];
+    const o = fz && !rx
+      ? { q: st.q, needles: [], facts, kind: () => L(Kam.TIER.lexicon), match: (h) => (st.fmode === "consonants" ? (h.score >= 1 ? T("same consonants", "aynı ünsüzler") : T("the consonants inside a longer word", "ünsüzler daha uzun bir sözcüğün içinde")) : h.score != null ? T(`${Math.round(h.score * 100)}% alike in spelling`, `yazım benzerliği %${Math.round(h.score * 100)}`) : "") }
+      : { q: st.q, needles: needlesOf(st.q), facts };
+    const side = sourcePanel(st, panel);
+    return `<div class="res-head"><h2>${esc(st.q)}</h2><p class="count">${count}</p>${fz ? "" : wordLink(st)}</div>
+      ${note ? `<p class="res-note">${note}</p>` : ""}
+      <div class="res-grid${side ? "" : " solo"}"><div class="res-main">${cautionsOf(st, data)}${hitList(hits, o)}</div>${side}</div>`;
+  }
+  function needSource(st) {
+    return `<section class="plain"><h2>${T("Choose a source for the letter pattern", "Harf kalıbı için bir kaynak seçin")}</h2>
+      <p>${T("A letter pattern is tried on every line one by one, which is slow, so it runs inside one source at a time. Choose the source under Filters, then search again.", "Harf kalıbı her satırda tek tek denenir; bu yavaş olduğu için arama her seferinde tek bir kaynakta yapılır. Filtreler’den kaynağı seçip yeniden arayın.")}</p>
+      <div class="acts"><button type="button" class="btn primary" data-go='{"fmode":"trigram"}'>${T("Search by similar spelling instead", "Bunun yerine benzer yazımla ara")}</button></div></section>`;
+  }
+
+  /* ---------- by period ---------- */
+  const OTHER = { "other (secondary literature)": { en: "in modern scholarship", tr: "modern araştırma yazınında" }, "donor-language sources": { en: "in dictionaries of other languages", tr: "başka dillerin sözlüklerinde" } };
+  function renderTimeline(st, data) {
+    const b = data.buckets || {}, total = Number(data.hits || 0);
+    if (!total) return noHits(st, data);
+    const rows = Kam.ERAS.map((e) => {
+      const x = b[e.key] || {}, k = Number(x.hits || 0), first = (x.earliest || []).map((r) => r.date_from).filter((y) => y != null).sort((p, q) => p - q)[0];
+      return { e, k, first, list: x.earliest || [] };
+    });
+    const max = Math.max(1, ...rows.map((r) => r.k));
+    const chart = rows.map((r) => `<div class="tl-row${r.k ? "" : " zero"}${r.e.key === "dictionaries" ? " dic" : ""}">
+        <span class="lbl"><span class="l">${esc(L(r.e))}</span><span class="s">${esc(T(r.e.en_s, r.e.tr_s))}</span><small>${r.e.from}–${r.e.key === "dictionaries" ? T("today", "bugün") : r.e.to}</small></span>
+        <span class="tl-track">${r.k ? `<i class="tl-fill" style="width:${Math.max(1.5, (r.k / max) * 100).toFixed(1)}%"></i>` : ""}</span>
+        <span class="tl-val">${r.k ? `<b>${n(r.k)}</b> ${r.k === 1 ? T("line", "satır") : T("lines", "satır")}<span class="e">${r.first != null ? `${T("earliest", "en eski")} <i>${esc(yrs(r.first))}</i>` : T("none dated", "tarihlisi yok")}</span>` : T("no lines", "satır yok")}</span>
+      </div>`).join("");
+    const others = Object.keys(b).filter((k) => !Kam.ERAS.some((e) => e.key === k) && b[k]?.hits).map((k) => `${n(b[k].hits)} ${OTHER[k] ? L(OTHER[k]) : esc(k)}`);
+    const rest = total - Object.values(b).reduce((s, x) => s + Number(x.hits || 0), 0);
+    if (rest > 0) others.push(T(`${n(rest)} set aside by the search (translations or an editor’s own text)`, `${n(rest)} satır sayıma katılmadı (çeviri ya da yayıma hazırlayanın kendi metni)`));
+    const terms = [...(data.terms || []), ...(data.variants || [])].map((x) => "“" + esc(String(x).replace(/^=/, "")) + "”").join(", ");
+    const facts = data.settled_facts || [], needles = needlesOf(st.q);
+    const groups = rows.filter((r) => r.list.length).map((r) => `<h4 class="era-h">${esc(L(r.e))} <span>${r.k > r.list.length ? T(`the earliest ${r.list.length} of ${lines(r.k)}`, `${n(r.k)} satırın en eski ${r.list.length} tanesi`) : lines(r.k)}</span></h4>
+      <div class="hits">${r.list.map((h) => hitCard(h, { q: st.q, needles, facts, level: "h5", kind: () => (r.e.key === "dictionaries" ? L(Kam.TIER.lexicon) : "") })).join("")}</div>`).join("");
+    const count = T(`${lines(total)} in all`, `toplam ${lines(total)}`);
+    status(count);
+    return `<div class="res-head"><h2>${T(`${esc(st.q)} by period`, `Dönemlere göre ${esc(st.q)}`)}</h2><p class="count">${count}</p>${wordLink(st)}</div>
+      <div class="res-main">
+        <section class="tl-panel">${chart}
+          <details class="fold"><summary>${T("What is counted", "Ne sayıldı")}</summary><div>${others.length ? `<p class="tl-note">${T("Not on the chart: ", "Çizelgede yok: ")}${others.join("; ")}.</p>` : ""}
+          <p class="tl-note">${T("Counted: lines containing ", "Sayılan satırlarda geçen biçim: ")}${terms}. ${T("“Earliest” is the oldest dated line found in that period, not yet a reviewed finding.", "“En eski”, o dönemde bulunan en eski tarihli satırdır; henüz denetlenmiş bir bulgu değildir.")}</p></div></details>
+        </section>
+        ${cautionsOf(st, data)}
+        ${groups ? `<h3 class="sec-h">${T("The earliest lines of each period", "Her dönemin en eski satırları")}</h3>${groups}` : ""}
+      </div>`;
+  }
+
+  /* ---------- across languages ---------- */
+  const ipa = (s) => { s = String(s || ""); return /^(\S{1,3} )+\S{1,3}$/.test(s) && !s.includes(",") ? s.replace(/ /g, "") : s; };
+  const listName = (t) => tq(String(t || "").replace(/\s*\(CLDF\)|\s+CLDF\b/g, "").replace(/\s+v\d+(?:\.\d+)*/g, "")
+    .replace(/\s*\(([^()]*\b(?:Varieties|Language|Languages)\b[^()]*)\)/g, (_, inner) => { const lastPart = inner.split(",").pop().trim(); return /\d{4}/.test(lastPart) ? ` (${lastPart})` : ""; }).trim());
+  function cogTable(rows, withMeaning, label) {
+    const th = [T("Language", "Dil"), T("Branch or family", "Kol ya da aile"), T("Form", "Biçim"), T("Sounds (IPA)", "Sesler (IPA)")].concat(withMeaning ? [T("Meaning", "Anlam")] : []);
+    return `<div class="tblw"><table class="cg" aria-label="${esc(label)}"><thead><tr>${th.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${rows.map((f, i) => {
+      const br = f.is_turkic ? f.subgroup || f.family : f.family || f.subgroup;
+      const tip = [!f.is_turkic && f.subgroup && f.subgroup !== f.family ? f.subgroup : "", f.glottocode ? "Glottocode " + f.glottocode : ""].filter(Boolean).join(" · ");
+      return `<tr${later(i)}><td class="lg"${tip ? ` title="${esc(tip)}"` : ""}>${esc(langTr(String(f.language || "").replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2")))}</td><td class="br">${esc(langTr(br || ""))}</td>
+        <td class="fm" lang="und">${esc(f.form || "")}${f.loan ? `<small lang="${Kam.lang}">${T("loanword", "alıntı sözcük")}</small>` : ""}</td><td class="ipa">${esc(ipa(f.ipa_or_segments)) || "–"}</td>${withMeaning ? `<td class="mn">${esc(f.concept || "")}</td>` : ""}</tr>`;
+    }).join("")}</tbody></table>${rows.length > SHOW ? showAll(rows.length, T(`Show all ${n(rows.length)}`, `Tümünü göster (${n(rows.length)})`)) : ""}</div>`;
+  }
+  function renderCognates(st, data) {
+    const groups = (data.groups || []).filter((g) => (g.forms || []).length || (g.contact_neighbors || []).length), flat = data.forms || [];
+    if (!groups.length && !flat.length) return noHits(st, null);
+    const head = (count) => `<div class="res-head"><h2>${T(`${esc(st.q)} across languages`, `Dillere göre ${esc(st.q)}`)}</h2><p class="count">${count}</p>${st.cmode === "form" ? wordLink(st) : ""}</div>`;
+    if (!groups.length) {
+      const count = T(`${n(flat.length)} ${flat.length === 1 ? "word" : "words"}${flat.length >= 80 ? " (the first 80 found)" : ""}`, `${n(flat.length)} sözcük${flat.length >= 80 ? " (bulunan ilk 80)" : ""}`);
+      status(count);
+      return head(count) + `<div class="res-main">${cogTable(flat, true, st.q)}</div>`;
+    }
+    const count = T(`${n(groups.length)} ${groups.length === 1 ? "set" : "sets"} of words with the same meaning`, `aynı anlamı taşıyan ${n(groups.length)} sözcük kümesi`);
+    status(count);
+    const seen = new Set();
+    const body = groups.map((g) => {
+      const k = g.language_count || new Set((g.forms || []).map((f) => f.language)).size, m = tq(g.concept || st.q);
+      const name = listName(g.dataset_title || g.dataset_id), src = g.dataset_url ? `<a href="${esc(g.dataset_url)}" target="_blank" rel="noopener"${g.cognacy_id ? ` title="${esc(T("set ", "küme ") + g.cognacy_id)}"` : ""}>${esc(name)} ↗</a>` : esc(name);
+      const found = g.matched_form ? T(`Found as ${esc(g.matched_language || "")} ${esc(g.matched_form)}. `, `${esc(langTr(g.matched_language || ""))} “${esc(g.matched_form)}” olarak bulundu. `) : "";
+      const rel = g.cognate_scoped ? T("Only the words this wordlist counts as related to it.", "Yalnızca bu listenin kökteş saydığı sözcükler.") : T("Every word this wordlist gives for the meaning; they are not all related.", "Listenin bu anlam için verdiği bütün sözcükler; hepsi kökteş değildir.");
+      let h = (g.forms || []).length ? `<section class="cog"><div class="cog-head"><h3>“${esc(m)}”${ENTAG()} <span>${T(`${n(k)} ${k === 1 ? "language" : "languages"}`, `${n(k)} dil`)}</span></h3>
+          <p>${found}${rel} ${T("Wordlist:", "Sözcük listesi:")} ${src}</p></div>${cogTable(g.forms.map((f) => ({ is_turkic: true, ...f })), false, m)}</section>` : "";
+      const key = g.concepticon_id || String(g.concept || "").toLowerCase(), nb = g.contact_neighbors || [];
+      if (nb.length && !seen.has(key)) {
+        seen.add(key);
+        const fams = Array.isArray(g.neighbor_families) ? g.neighbor_families.length : Number(g.neighbor_families || 0), tot = Number(g.total_neighbor_forms || nb.length);
+        g._nb = `<section class="cog"><div class="cog-head"><h3>${T(`“${esc(m)}” in neighbouring languages`, `Komşu dillerde “${esc(m)}”`)}${ENTAG()}</h3>
+          <p>${T(`A sample of ${n(nb.length)} from the ${n(tot)} words on record${fams ? `, across ${n(fams)} language families` : ""}. These are words for the same meaning, not relatives of the Turkic word.`, `Kayıtlı ${n(tot)} sözcükten seçilen ${n(nb.length)} örnek${fams ? `; ${n(fams)} dil ailesinden` : ""}. Bunlar aynı anlamı karşılayan sözcüklerdir, Türkçe sözcüğün kökteşleri değil.`)}</p></div>${cogTable(nb.map((f) => ({ ...f, is_turkic: false })), false, m)}</section>`;
+      }
+      return h;
+    }).join("") + groups.map((g) => g._nb || "").join("");
+    return head(count) + `<div>${body}</div>`;
+  }
+
+  /* ---------- landing ---------- */
+  function renderLanding() {
+    const cards = [
+      { mode: "fts", p: T("Every line that contains the word, oldest first.", "Sözcüğün geçtiği her satır, en eskiler başta."), eg: [{ q: "vapur" }, { q: "telgraf" }, { q: "kahve" }] },
+      { mode: "fuzzy", p: T("Dictionary headwords spelled almost like it.", "Yazımı yakın olan sözlük madde başları."), eg: [{ q: "toprak" }, { q: "yaprak" }] },
+      { mode: "timeline", p: T("How often it turns up in each period.", "Her dönemde kaç satırda geçtiği."), eg: [{ q: "kuytu" }, { q: "elma" }, { q: "kılıç" }] },
+      { mode: "cognates", p: T("The word for the same thing in related and neighbouring languages.", "Akraba ve komşu dillerde aynı anlamdaki sözcükler."), eg: [{ q: "balık", neighbors: true }, { q: "yıldız" }] },
+    ];
+    status("");
+    $("#results").innerHTML = `<div class="land">${cards.map((cd) => `<article class="lcard"><h3>${esc(L(MODE[cd.mode]))}</h3><p>${cd.p}</p>
+      <div class="eg">${cd.eg.map((e) => `<button type="button" data-go='${esc(JSON.stringify({ fresh: true, mode: cd.mode, q: e.q, fmode: e.fmode, cmode: e.cmode, neighbors: e.neighbors }))}'>${esc(e.en ? L(e) : e.q)}</button>`).join("")}</div></article>`).join("")}</div>`;
+  }
+
+  /* ---------- running a search ---------- */
+  function paint() {
+    const res = $("#results");
+    res.classList.remove("busy"); res.removeAttribute("aria-busy");
+    if (!last) return renderLanding();
+    const { st, data, error } = last;
+    res.innerHTML = error ? errorHtml(st, error) : last.needSource ? needSource(st) : st.mode === "timeline" ? renderTimeline(st, data) : st.mode === "cognates" ? renderCognates(st, data) : renderLines(st, data);
+    fitPanel();
+  }
+  const wide = matchMedia("(min-width: 901px)");
+  function fitPanel() { const p = $(".src-panel"); if (p && wide.matches) p.open = true; else if (p && !p.dataset.touched) p.open = false; }
+  wide.addEventListener("change", fitPanel);
+
+  async function run(st, opts = {}) {
+    cur = { ...DEF, ...st, q: String(st.q || "").trim() };
+    syncForm(); writeUrl(cur, opts.push !== false); setTitle();
+    const res = $("#results"), my = ++seq;
+    if (!cur.q) { last = null; return paint(); }
+    if (cur.mode === "fuzzy" && cur.fmode === "regex" && !cur.source && !cur.work_id) { last = { st: cur, needSource: true }; filtersOpen = true; renderFilters(); return paint(); }
+    if (last) { res.classList.add("busy"); res.setAttribute("aria-busy", "true"); }
+    else res.innerHTML = `<div class="res-head"><h2>${esc(cur.q)}</h2><p class="count">${T("Searching…", "Aranıyor…")}</p></div><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
+    status(T("Searching…", "Aranıyor…"));
+    const st0 = cur;
+    try {
+      const [data] = await Promise.all([Kam.get(apiPath(st0), { noCache: true }), srcReady]);
+      if (my !== seq) return;
+      last = { st: st0, data };
+    } catch (e) {
+      if (my !== seq) return;
+      last = { st: st0, error: e };
+    }
+    paint();
+    if (opts.top) { const y = $("main").getBoundingClientRect().top; if (y < 0 || y > innerHeight * 0.8) $("#results").scrollIntoView({ block: "start" }); }
+  }
+  const roomy = matchMedia("(min-width: 701px)");
+  /** on a wide screen the filter panel opens by itself when a filter is set; on a phone the chips show them and the results stay near the top */
+  const hasFilters = (st) => roomy.matches && activeParams(st).length > 0;
+  function readForm() {
+    const st = { ...cur, q: $("#q-input").value.trim(), mode: document.querySelector('input[name="mode"]:checked')?.value || "fts" };
+    document.querySelectorAll("#filter-grid [data-f]").forEach((el) => { st[el.dataset.f] = el.type === "checkbox" ? el.checked : el.value.trim(); });
+    return st;
+  }
+
+  $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); run(readForm()); });
+  document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", () => { const st = readForm(); if (st.q) run(st); else { cur = st; writeUrl(cur, false); renderFilters(); } }));
+  $("#filter-grid").addEventListener("change", () => { const st = readForm(); if (st.q) run(st); else { cur = st; renderFilters(); } });
+  $("#filt-btn").addEventListener("click", () => { filtersOpen = !filtersOpen; renderFrow(); });
+  $("#frow").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-unset]"); if (!c) return;
+    const st = { ...readForm(), [c.dataset.unset]: DEF[c.dataset.unset] };
+    if (st.q) run(st); else { cur = st; renderFilters(); }
+    $("#filt-btn").focus();
+  });
+  $("#results").addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.inspect != null) return openInspector(t.dataset.inspect, t.dataset.needle || "", t);
+    if (t.dataset.src != null) { $(".src-panel").dataset.touched = "1"; return run({ ...cur, source: t.dataset.src }, { top: !wide.matches }); }
+    if (t.dataset.companion != null) return run({ ...cur, mode: "fts", work_id: t.dataset.companion, source: "" }, { top: true });
+    if (t.dataset.retry != null) return run(cur, { push: false });
+    if (t.dataset.go != null) {
+      const p = JSON.parse(t.dataset.go);
+      let st = p.fresh ? { ...DEF } : p.clear ? { ...DEF, q: cur.q, mode: cur.mode, fmode: cur.fmode, cmode: cur.cmode } : { ...cur };
+      for (const k of Object.keys(DEF)) if (p[k] != null) st[k] = p[k];
+      if (p.mode && p.mode !== "fuzzy" && !p.fresh) st.q = st.q.replace(/[*=]/g, "");
+      filtersOpen = p.fresh || p.clear ? false : filtersOpen;
+      return run(st, { top: true });
+    }
+    if (t.dataset.showall != null) {
+      const box = t.parentElement, first = box.querySelector("[data-later]");
+      box.querySelectorAll("[data-later]").forEach((x) => { x.hidden = false; x.removeAttribute("data-later"); });
+      t.remove();
+      (first?.querySelector("button, a, summary") || first)?.focus?.();
+    }
+  });
+  $("#results").addEventListener("toggle", (e) => { if (e.target.matches?.(".src-panel") && !wide.matches) e.target.dataset.touched = "1"; }, true);
+  addEventListener("popstate", () => { const st = readUrl(); filtersOpen = hasFilters(st); run(st, { push: false }); });
+
+  /* ---------- the line, opened ---------- */
+  const dialog = $("#inspector");
+  Kam.lightDismiss(dialog);
+  let ins = null; // { id, needle, opener }
+  $("#ins-close").onclick = () => dialog.close();
+  dialog.addEventListener("close", () => {
+    const o = ins?.opener, id = ins?.id, url = ins?.back; ins = null;
+    if (new URLSearchParams(location.search).has("record")) history.replaceState(null, "", url && !new URL(url).searchParams.has("record") ? url : "/search");
+    const back = o && o.isConnected ? o : [...document.querySelectorAll("[data-inspect]")].find((b) => b.dataset.inspect === id);
+    back?.focus();
+  });
+  function lineHtml(rec, needles) {
+    const src = Object.keys(rec.decoded_fields || {}).length ? rec.decoded_fields : rec.fields || {};
+    const seen = new Set(), fields = [];
+    for (const k of Object.keys(FIELD)) {
+      const v = String(src[k] || "").trim(); if (!v || seen.has(v)) continue;
+      seen.add(v); fields.push([k, v]);
+    }
+    for (const [k, v] of Object.entries(src)) if (!FIELD[k] && String(v || "").trim() && !seen.has(String(v).trim())) fields.push([k, String(v).trim()]);
+    if (!fields.length) return `<p class="quiet">${T("No text is stored for this line.", "Bu satır için kayıtlı metin yok.")}</p>`;
+    return fields.map(([k, v]) => {
+      const label = fields.length > 1 ? `<p class="fl">${esc(FIELD[k] ? L(FIELD[k]) : k.replace(/_/g, " "))}</p>` : "";
+      if (v.length <= 700) return `${label}<p class="line">${markHtml(v, needles)}</p>`;
+      const m = matches(v, needles), at = m.length ? m[0][0] : 0;
+      let a = Math.max(0, at - 280), b = Math.min(v.length, (m.length ? m[0][1] : 0) + 320);
+      if (a > 0) { const s = v.indexOf(" ", a); if (s > 0 && s < at) a = s + 1; }
+      if (b < v.length) { const s = v.lastIndexOf(" ", b); if (s > at) b = s; }
+      return `${label}<p class="line flow">${a > 0 ? "… " : ""}${markHtml(v.slice(a, b).replace(/\s+/g, " "), needles)}${b < v.length ? " …" : ""}</p>
+        <details class="fold2"><summary>${T("Show the whole passage", "Parçanın tamamını göster")}</summary><p class="line">${markHtml(v, needles)}</p></details>`;
+    }).join("");
+  }
+  function datesHtml(rec) {
+    const ml = rec.manifest_layers, ev = rec.evidence_date || {}, rows = [];
+    const row = (label, years, words) => rows.push(`<dt>${label}</dt><dd>${years ? `<b>${esc(years)}</b>` : ""}${words}</dd>`);
+    const layer = (o) => [o.as_written ? esc(tq(o.as_written)) + ENTAG() : "", basis(o.basis)].filter(Boolean).join(" · ");
+    if (rec.date_from != null || rec.date_text) row(T("Date on the line", "Satırın tarihi"), yrs(rec.date_from, rec.date_to), [rec.date_text ? esc(tq(rec.date_text)) + ENTAG() : "", basis(rec.date_basis)].filter(Boolean).join(" · "));
+    if (ml?.composed) row(T("Composed", "Telif"), yrs(ml.composed.from, ml.composed.to), layer(ml.composed));
+    if (ml?.copied) row(T("Copied", "İstinsah"), yrs(ml.copied.from, ml.copied.to), layer(ml.copied));
+    if (ml?.published) row(T("Edition printed", "Neşir yılı"), String(ml.published), "");
+    if (ml && (ev.from != null || ev.to != null)) row(T("Date to rely on", "Esas alınacak tarih"), yrs(ev.from, ev.to), [Kam.LAYER[ev.layer] ? L(Kam.LAYER[ev.layer]) : "", basis(ev.basis)].filter(Boolean).join(" · "));
+    if (!rows.length) return `<section><p class="quiet">${T("No date is recorded for this line.", "Bu satır için kayıtlı bir tarih yok.")}</p></section>`;
+    return `<section><dl class="dates">${rows.join("")}</dl></section>`;
+  }
+  function renderInspector(rec) {
+    const needles = needlesOf(ins.needle), id = rec.record_id, title = workTitle(rec.work_title || rec.reference, rec.source_id, 110);
+    $("#ins-title").textContent = title;
+    $("#ins-sub").textContent = loc(rec.locator || "");
+    const ev = rec.evidence_date || {}, evYears = yrs(ev.from, ev.to), evWords = basis(ev.basis) || (Kam.LAYER[ev.layer] ? L(Kam.LAYER[ev.layer]) : "");
+    // the year of the work first, as the word and pattern pages give it; then what this copy or edition can prove
+    const ly = rec.manifest_layers, own = ly?.composed && (ly.composed.from ?? ly.composed.to) != null ? yrs(ly.composed.from, ly.composed.to) : yrs(rec.date_from, rec.date_to);
+    const lead = own && own !== evYears, w0 = lead ? T("the work", "eserin yılı") : evWords;
+    const meta = [`<span class="yr">${esc((lead ? own : evYears) || T("undated", "tarihsiz"))}</span>${(lead || evYears) && w0 ? " " + esc(w0) : ""}`, lead && evYears ? esc(`${evYears} ${evWords}`.trim()) : "", kind(rec.tier), esc(langTr(rec.language || ""))].filter(Boolean).join(" · ");
+    const here = lineHtml(rec, needles);
+    const ctx = (rec.context || []).filter((c) => c && (c.record_id === id || String(c.t_decoded || c.t || "").trim()));
+    const others = ctx.filter((c) => c.record_id !== id), text = (c) => String(c.t_decoded || c.t || "").trim();
+    const li = (c, cut) => (c.record_id === id
+      ? `<li class="here"><span class="loc"><b>${T("The cited line", "Atıf yapılan satır")}</b>${esc(loc(c.locator || ""))}</span>${here}</li>`
+      : `<li><span class="loc">${esc(loc(c.locator || ""))}</span>${esc(cut ? Kam.lead(text(c).replace(/\s+/g, " "), 300) : text(c))}</li>`);
+    let textHtml;
+    if (!others.length) textHtml = `<div class="solo-line">${here}</div>`;
+    else if (others.some((c) => text(c).length > 320)) textHtml = `<div class="solo-line">${here}</div><details class="fold2"><summary>${T(`What comes before and after (${others.length})`, `Öncesi ve sonrası (${others.length})`)}</summary><ol class="ctx">${others.map((c) => li(c, true)).join("")}</ol></details>`;
+    else textHtml = `<ol class="ctx">${ctx.map((c) => li(c, false)).join("")}</ol>`;
+    const scan = rec.has_public_scan_crop;
+    const scanHtml = scan ? `<section class="scan-col"><h3 class="ins-h">${T("Page scan", "Sayfa görüntüsü")} <span class="num" id="scan-pos"></span></h3>
+        <div class="scan-frame loading" id="scan-frame"><img id="scan-img" alt="${T("Scan of the cited page", "Atıf yapılan sayfanın görüntüsü")}"><span class="wait">${T("Loading the page…", "Sayfa yükleniyor…")}</span></div>
+        <div class="scan-ctrl"><button type="button" class="btn sm" data-page="-1">← ${T("Previous page", "Önceki sayfa")}</button><button type="button" class="btn sm" data-page="0" disabled>${T("Cited page", "Atıf yapılan sayfa")}</button><button type="button" class="btn sm" data-page="1">${T("Next page", "Sonraki sayfa")} →</button></div></section>` : "";
+    const cautions = cautionsFold(cautionItems({ facts: rec.settled_facts, ocr: rec.ocr_coverage_warning ? [{ ...rec.ocr_coverage_warning, reocr_companions: [] }] : [] }), "line");
+    dialog.classList.toggle("narrow", !scan);
+    $("#ins-body").innerHTML = `<p class="ins-meta">${meta}</p>
+      <div class="ins-grid${scan ? " two" : ""}"><section>${textHtml}${scan ? "" : `<p class="quiet" style="margin-top:0.8rem">${T("No page image can be shown for this line.", "Bu satır için gösterilebilecek bir sayfa görüntüsü yok.")}</p>`}</section>${scanHtml}</div>
+      ${cautions}
+      <div class="ins-foot"><details class="fold"><summary>${T("Dating and citation", "Tarihleme ve künye")}</summary><div>${datesHtml(rec)}${rec.edition ? `<p class="quiet">${T("Edition:", "Neşir:")} ${esc(tq(rec.edition))}</p>` : ""}
+        <div class="idrow"><span>${T("Record ID", "Kayıt kimliği")}</span><code>${esc(id)}</code><button type="button" class="btn sm" id="copy-rid">${T("Copy", "Kopyala")}</button></div></div></details>${Kam.sourceMenu(id, { label: title, cls: "up" })}</div>`;
+    $("#copy-rid").onclick = async () => { try { await navigator.clipboard.writeText(id); $("#copy-rid").textContent = T("Copied", "Kopyalandı"); } catch {} };
+    if (scan) {
+      let off = 0;
+      const img = $("#scan-img"), frame = $("#scan-frame");
+      const show = (to) => {
+        off = Math.max(-10, Math.min(10, to));
+        frame.classList.add("loading");
+        img.src = Kam.cropUrl(id, 130, off, off === 0 ? ins.needle : "");
+        $("#scan-pos").textContent = off ? (off > 0 ? "+" : "−") + Math.abs(off) : "";
+        $('[data-page="0"]', dialog).disabled = off === 0;
+      };
+      img.onload = () => frame.classList.remove("loading");
+      img.onerror = () => { frame.classList.remove("loading"); if (off === 0) frame.innerHTML = `<p class="quiet" style="padding:1rem">${T("This page image could not be loaded.", "Bu sayfa görüntüsü yüklenemedi.")}</p>`; else show(0); };
+      dialog.querySelectorAll("[data-page]").forEach((b) => (b.onclick = () => show(b.dataset.page === "0" ? 0 : off + Number(b.dataset.page))));
+      show(0);
+    }
+  }
+  async function openInspector(recordId, needle, opener) {
+    // the address names the open line, so it can be sent to someone or cited; closing the line gives the search its address back
+    const back = dialog.open ? ins?.back : location.href;
+    ins = { id: recordId, needle, opener: opener || ins?.opener || document.activeElement, back };
+    history.replaceState(null, "", "/search?" + new URLSearchParams([["record", recordId], ...(needle ? [["find", needle]] : [])]));
+    if (!dialog.open) {
+      dialog.classList.add("narrow");
+      $("#ins-title").textContent = T("Opening the line…", "Satır açılıyor…"); $("#ins-sub").textContent = "";
+      $("#ins-body").innerHTML = `<div class="skel" aria-hidden="true"><i></i></div>`;
+      dialog.showModal();
+    }
+    try {
+      const [rec] = await Promise.all([Kam.record(recordId, 3), srcReady]);
+      if (ins?.id !== recordId || !dialog.open) return;
+      renderInspector(rec);
+    } catch {
+      if (ins?.id !== recordId) return;
+      $("#ins-title").textContent = T("This line could not be opened", "Bu satır açılamadı");
+      $("#ins-body").innerHTML = `<p class="quiet">${T("Try again in a moment.", "Biraz sonra yeniden deneyin.")}</p>`;
+    }
+  }
+
+  /* ---------- start ---------- */
+  Kam.onLang(() => { renderChrome(); renderFilters(); setTitle(); paint(); if (dialog.open && ins) openInspector(ins.id, ins.needle); });
+  Kam.stats().then((s) => { stats = s; renderChrome(); renderFrow(); if (!last) paint(); }).catch(() => {});
+  srcReady.then(() => { if (cur) renderFilters(); });
+  cur = readUrl();
+  filtersOpen = hasFilters(cur);
+  renderChrome();
+  // /search?record=<id>&find=<word> opens one line, so another page can point at its exact source
+  const asked = new URLSearchParams(location.search), askedId = (asked.get("record") || "").trim();
+  run(cur, { push: false });
+  if (askedId) {
+    history.replaceState(null, "", "/search?" + new URLSearchParams([["record", askedId], ...(asked.get("find") ? [["find", asked.get("find")]] : [])]));
+    openInspector(askedId, asked.get("find") || "");
+  }
+})();
+</script>
+</body>
+</html>

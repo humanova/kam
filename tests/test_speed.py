@@ -1,0 +1,185 @@
+"""What makes the site quick must not change what it says: the side index, the kept answers and the stored word pages."""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from kamplatform import app as kam_app
+from kamplatform import db as pdb
+from kamplatform import hit_index, overlay, security, seed, warm, webcache, word_entry
+
+
+def _fill_overlay(n: int = 60) -> None:
+    works = [("press", "press:paper", None), ("modern_dict", "modern_dict:sozluk", "dict_entry"), ("chron", "chron:tarih", None)]
+    con = overlay.connect()
+    for source, work, _ in works:
+        con.execute("INSERT INTO sources (source_id, name, created_at) VALUES (?, ?, '2026')", (source, source))
+        con.execute("INSERT INTO works (work_id, source_id, title, created_at) VALUES (?, ?, ?, '2026')", (work, source, work))
+    for i in range(n):
+        source, work, unit = works[i % 3]
+        overlay._insert_record(con, {
+            "record_id": f"{work}:{(i * 7) % n:03}", "source_id": source, "work_id": work, **({"unit_type": unit} if unit else {}),
+            "body": f"kitap {'deniz' if i % 2 else 'dağ'} satır {i}", "headword": "kitap" if i % 5 == 0 else None,
+            "language": [None, "Turkish", "Arabic & Persian"][i % 3 if i % 4 else 0],
+            "date_from": None if i % 7 == 0 else 1400 + (i * 37) % 500, "date_to": None if i % 7 == 0 else 1400 + (i * 37) % 500 + i % 9,
+            "date_basis": "composition_range" if i % 6 == 0 else None,
+        })
+    con.commit()
+    con.close()
+
+
+@pytest.fixture()
+def ov(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    db = tmp_path / "overlay.sqlite"
+    monkeypatch.setenv("KAM_OVERLAY_DB", str(db))
+    monkeypatch.setenv("KAM_PLATFORM_DB", str(tmp_path / "platform.sqlite"))
+    _fill_overlay()
+    return db
+
+
+def test_side_index_returns_the_same_hits_in_the_same_order(ov: Path):
+    queries = [
+        (["kitap"], {}), (["kitap"], {"limit": 7}), (["deniz", "dağ"], {"primary_first": False, "limit": 100}),
+        (["kitap"], {"source": "press"}), (["kitap"], {"work_id": "chron:tarih", "limit": 5}), (["kitap"], {"dated_only": True}),
+        (["kitap"], {"date_from": 1500, "date_to": 1700, "limit": 50}), (["kitap"], {"language": "Turkish"}),
+        (["kitap"], {"language": "arabic", "limit": 50}), (["kitap"], {"language": "greek"}), (["yok"], {}),
+        (["kitap"], {"headword_rank": lambda h: 0 if h == "kitap" else 5, "limit": 30}),
+    ]
+    assert not hit_index.is_current(ov)
+    before = [overlay.search_overlay(t, **k) for t, k in queries]
+    assert hit_index.build(ov) == hit_index.path_for(ov) and hit_index.is_current(ov)
+    real, used = hit_index.top_rows, []
+    hit_index.top_rows = lambda *a, **k: used.append(real(*a, **k)) or used[-1]
+    try:
+        assert [overlay.search_overlay(t, **k) for t, k in queries] == before
+    finally:
+        hit_index.top_rows = real
+    assert len(used) == len(queries) and None not in used        # every answer did come from the index
+    assert len(before[2]) == 60
+
+
+def test_side_index_is_not_used_once_the_overlay_has_changed(ov: Path):
+    hit_index.build(ov)
+    con = overlay.connect()
+    overlay._insert_record(con, {"record_id": "press:paper:new", "source_id": "press", "work_id": "press:paper", "body": "yepyeni"})
+    con.commit()
+    con.close()
+    assert not hit_index.is_current(ov)
+    assert [h["record_id"] for h in overlay.search_overlay(["yepyeni"])] == ["press:paper:new"]
+
+
+def test_kept_answers_are_refreshed_behind_the_reader_and_never_too_old():
+    state, builds = {"v": 1}, []
+
+    def build() -> webcache.Body:
+        builds.append(state["v"])
+        return webcache.Body(str(state["v"]).encode(), "text/plain")
+
+    kept = webcache.Kept(build, lambda: state["v"], rest=0, oldest=1000)
+    assert kept.get().raw == b"1" and kept.get().raw == b"1" and builds == [1]
+    state["v"] = 2
+    assert kept.get().raw == b"1"                                # this reader does not wait
+    for _ in range(200):
+        if kept.get().raw == b"2":
+            break
+        time.sleep(0.01)
+    assert kept.get().raw == b"2" and builds == [1, 2]
+    strict = webcache.Kept(build, lambda: state["v"], rest=0, oldest=0)
+    strict.get()
+    state["v"] = 3
+    assert strict.get().raw == b"3"                              # too old to be shown: this reader waits
+
+
+@pytest.fixture()
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("KAM_PLATFORM_DB", str(tmp_path / "platform.sqlite"))
+    monkeypatch.setenv("KAM_OVERLAY_DB", str(tmp_path / "overlay.sqlite"))
+    monkeypatch.setenv("KAM_BACKUP_DIR", str(tmp_path / "backups"))
+    monkeypatch.setenv("KAM_DISABLE_RATE_LIMIT", "1")
+    security.LIMITER.reset()
+    seed.seed_all(db_path=tmp_path / "platform.sqlite", reset=True)
+    with TestClient(kam_app.create_app()) as c:
+        yield c
+
+
+def test_claims_index_lists_every_claim_a_page_shows(client: TestClient):
+    full, off = [], 0
+    while True:
+        page = client.get(f"/api/v1/claims?limit=200&offset={off}").json()
+        full += page["claims"]
+        off += 200
+        if off >= page["total"]:
+            break
+    r = client.get("/api/v1/claims/index")
+    index = r.json()["claims"]
+    assert [c["claim_id"] for c in index] == [c["claim_id"] for c in full]
+    for a, b in zip(index, full):
+        for k in ("lemma", "claim_type", "status", "date_from", "delta_years", "baseline_year", "author_handle", "audit_count"):
+            assert a.get(k) == b[k]
+        assert a["assertion"].get("kill_reason") == (b["assertion"].get("kill_reason") or None)
+        assert len(a["assertion"].get("forms", [])) == len(b["assertion"].get("forms") or [])
+    assert len(r.content) < len(client.get("/api/v1/claims?limit=200&view=list").content)
+    again = client.get("/api/v1/claims/index", headers={"If-None-Match": r.headers["etag"]})
+    assert again.status_code == 304 and not again.content
+
+
+def test_word_findings_are_the_full_claims_of_the_word(client: TestClient):
+    lemma = client.get("/api/v1/claims?status=corroborated").json()["claims"][0]["lemma"]
+    found = client.get(f"/api/v1/words/{lemma}/findings").json()["claims"]
+    word = client.get(f"/api/v1/words/{lemma}?include_timeline=false").json()["claims"]
+    assert found and [c["claim_id"] for c in found] == [c["claim_id"] for c in word]
+    assert found == [client.get(f"/api/v1/claims/{c['claim_id']}").json() for c in found]
+
+
+def test_pages_and_script_are_only_sent_again_when_they_have_changed(client: TestClient):
+    home = client.get("/")
+    assert home.headers["content-type"].startswith("text/html")
+    assert client.get("/", headers={"If-None-Match": home.headers["etag"]}).status_code == 304
+    script = home.text.split('src="/static/kam-data.js')[1].split('"')[0]
+    assert "immutable" in client.get("/static/kam-data.js" + script).headers["cache-control"]
+    for other in ("", "?v=0"):
+        assert client.get("/static/kam-data.js" + other).headers["cache-control"] == "no-cache"
+
+
+def test_a_corpus_change_does_not_make_readers_wait_but_a_change_to_the_word_does(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    entry = client.get("/api/v1/words/evren?entry_only=true").json()["entry"]
+    assert entry["lines"]
+    con = pdb.connect()
+    epoch = word_entry.corpus_epoch()
+    con.execute("UPDATE word_snapshots SET corpus_epoch = ?", (word_entry.ENTRY_VERSION + "|an earlier corpus",))
+    con.commit()
+    builds, real = [], word_entry.get_word_entry
+    monkeypatch.setattr(word_entry, "get_word_entry", lambda c, w, **k: builds.append(w) or real(c, w, **k))
+    assert client.get("/w/evren/ready").json() == {"ready": True}
+    assert "data-pending" not in client.get("/w/evren").text
+    for _ in range(300):        # and it is being built again meanwhile
+        if con.execute("SELECT corpus_epoch FROM word_snapshots WHERE lemma_norm = 'evren'").fetchone()[0] == epoch:
+            break
+        time.sleep(0.1)
+    else:
+        pytest.fail("the entry was not built again")
+    assert set(builds) == {"evren"}
+    # an entry made by an older version of the code is not shown, nor one whose word has changed
+    con.execute("UPDATE word_snapshots SET corpus_epoch = 'v0|x', entry_json = '{\"lines\": [], \"old\": 1}'")
+    con.commit()
+    n = len(builds)
+    client.get("/w/evren")
+    assert len(builds) > n
+    pdb.invalidate_word_snapshot(con, "evren")
+    con.commit()
+    n = len(builds)
+    client.get("/w/evren")
+    assert len(builds) > n
+    con.close()
+
+
+def test_warmer_lists_words_with_claims_that_have_no_current_page(client: TestClient):
+    con = pdb.connect()
+    todo = warm.missing(con)
+    assert todo and len(todo) == len(set(todo))
+    word_entry.get_word_entry(con, todo[0])
+    assert warm.missing(con) == todo[1:]
+    con.close()

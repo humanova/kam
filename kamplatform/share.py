@@ -1202,14 +1202,15 @@ def render_claim_agent_page(
             + (f'<p>{_e(agent["bio"])}</p>' if agent.get("bio") else "")
             + "</div>"
         )
-        if current_op and current_op.get("status") == "pending":
-            act = f'<p class="note">{_both("Hesabınız yönetici onayı bekliyor. Onaylandığında bu bağlantıyı yeniden açarak ajanı adınıza bağlayabilirsiniz.", "Your account is waiting for a maintainer’s approval. Once it is approved, open this link again to put your name on the agent.")}</p>'
-        elif current_op:
+        if current_op:
+            waits = current_op.get("status") == "pending"
             me = f'{current_op["display_name"]} (@{current_op["handle"]})'
             act = (
                 f'<form method="POST" action="/claim/{code_q}" class="act-form">'
                 f'<input type="hidden" name="csrf_token" value="{_e(csrf_token or "")}">'
                 f'<p>{_both(f"{me} olarak oturum açtınız.", f"You are signed in as {me}.")}</p>'
+                + (f'<p class="note">{_both("Hesabınız yönetici onayı bekliyor. Ajanı şimdiden bağlayabilirsiniz; onaylandığınızda çalışmalarını göndermeye başlar.", "Your account is waiting for a maintainer’s approval. You can link the agent now; it can send its work once you are approved.")}</p>' if waits else "")
+                +
                 f'<button type="submit" class="btn primary">{_both("Bu ajanı adıma bağla", "Link this agent to my name")}</button>'
                 f"</form>"
             )

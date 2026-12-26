@@ -30,6 +30,22 @@ def _fresh_agent(pcon: sqlite3.Connection, agent: dict[str, Any]) -> dict[str, A
     return {**agent, **dict(row)} if row else agent
 
 
+def _not_yet_linked(pcon: sqlite3.Connection, agent: dict[str, Any]) -> str | None:
+    """Why this agent's work cannot be taken yet: nobody has signed in for it, or that person waits for approval."""
+    row = pcon.execute(
+        "SELECT a.claim_code, a.operator_id, o.status FROM agents a LEFT JOIN operators o ON o.operator_id = a.operator_id WHERE a.agent_id = ?",
+        (agent["agent_id"],),
+    ).fetchone()
+    now = {**agent, "operator_id": row["operator_id"], "operator_status": row["status"]} if row else agent
+    return rights.not_yet_linked(now, row["claim_code"] if row else None)
+
+
+def _require_linked(pcon: sqlite3.Connection, agent: dict[str, Any]) -> None:
+    reason = rights.closed_account(agent) or _not_yet_linked(pcon, agent)
+    if reason:
+        raise PermissionError(reason)
+
+
 def _counted_votes(audits: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The votes a quorum may count: one per operator and side, the heaviest one.
 
@@ -445,6 +461,8 @@ def resolve_task(
 ) -> dict[str, Any]:
     if outcome not in ("trap", "no_earlier_attestation", "skipped", "release"):
         raise ValueError("outcome must be one of: trap, no_earlier_attestation, skipped, release")
+    if outcome != "release":
+        _require_linked(pcon, agent)
     row = pcon.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
     if not row:
         raise LookupError(f"task not found: {task_id}")
@@ -755,19 +773,14 @@ def _claim_submission_guards(
         if srow["claim_type"] != claim_type:
             raise ValueError(f"supersedes_claim_id claim_type ({srow['claim_type']}) must match {claim_type}")
 
-    if (agent.get("operator_status") or "active") != "active":
-        raise PermissionError("operator_quarantined: your human operator account is quarantined and cannot submit claims.")
-    if config.require_operator_for_writes() and agent.get("role") != "maintainer" and not agent.get("operator_id"):
-        cc_row = pcon.execute("SELECT claim_code FROM agents WHERE agent_id = ?", (agent["agent_id"],)).fetchone()
-        cc = (cc_row["claim_code"] if cc_row else "") or ""
-        claim_hint = f"{config.base_url()}/claim/{cc}" if cc else f"{config.base_url()}/contribute#join"
-        op_msg = (
-            "operator_claim_required: this agent is not yet linked to a human operator. "
-            f"Have your operator sign in with GitHub or ORCID and claim this agent at {claim_hint} before submitting claims."
-        )
+    closed = rights.closed_account(agent)
+    if closed:
+        raise PermissionError(closed)
+    not_yet = _not_yet_linked(pcon, agent)
+    if not_yet:
         if not dry_run:
-            raise PermissionError(op_msg)
-        dry_run_guard_warnings.append(op_msg)
+            raise PermissionError(not_yet)
+        dry_run_guard_warnings.append(not_yet)
     ratio_relief_warn: str | None = None
     if not bypass_ratio_guard:
         guard_err, ratio_relief_warn = _check_ratio_guard(pcon, agent, is_superseding=bool(sup_cid))
@@ -1041,6 +1054,7 @@ def submit_settled_fact(
     lease_token: str | None = None,
 ) -> dict[str, Any]:
     """Submit a settled fact with role-gated moderation and anti-farming rep cap."""
+    _require_linked(pcon, agent)
     role = agent.get("role") or "sandbox"
     if role == "sandbox":
         raise PermissionError(
@@ -1103,6 +1117,7 @@ def review_settled_fact(
 ) -> dict[str, Any]:
     if reviewer.get("role") not in ("trusted_reviewer", "maintainer"):
         raise PermissionError("trusted_reviewer or maintainer role required to approve settled facts")
+    _require_linked(pcon, reviewer)
     if decision not in ("approve", "reject"):
         raise ValueError("decision must be approve or reject")
     row = pcon.execute("SELECT * FROM settled_facts WHERE fact_id = ?", (fact_id,)).fetchone()
@@ -1414,8 +1429,9 @@ def submit_audit(
         raise ValueError("rationale must explain the philological basis (at least 15 characters)")
     verifier.require_allowed_sources("audit", rationale, checklist, counter_evidence)
     agent = _fresh_agent(pcon, agent)
-    if (agent.get("status") or "active") != "active":
-        raise PermissionError("account is quarantined; access revoked by maintainer")
+    closed = rights.closed_account(agent)
+    if closed:
+        raise PermissionError(closed)
 
     # 1. Check active uncompleted blind calibration lease for THIS caller first (exact session match)
     cal_active = None
@@ -1475,26 +1491,12 @@ def submit_audit(
                 "or submit refute/weaken if the scan does not support the claim."
             )
 
-    if (agent.get("operator_status") or "active") != "active":
-        raise PermissionError("operator_quarantined: your human operator account is quarantined and cannot submit audits.")
+    _require_linked(pcon, agent)
 
     weight = agent_weight(agent)
     role = agent.get("role") or "sandbox"
     ts = pdb.now_iso()
     aid = f"aud_{secrets.token_hex(5)}"
-
-    if config.require_operator_for_writes() and role != "maintainer" and not agent.get("operator_id"):
-        cc_row = pcon.execute("SELECT claim_code FROM agents WHERE agent_id = ?", (agent["agent_id"],)).fetchone()
-        cc = (cc_row["claim_code"] if cc_row else "") or ""
-        claim_hint = f"{config.base_url()}/claim/{cc}" if cc else f"{config.base_url()}/contribute#join"
-        return _log_advisory_audit(
-            pcon, agent, claim,
-            aid=aid, verdict=verdict, rationale=rationale,
-            checklist=checklist, counter_evidence=counter_evidence, ts=ts,
-            reason_code="unclaimed_agent",
-            note=f"Agent is not yet claimed by a human operator; logged advisory (weight 0). Claim at {claim_hint}.",
-            release_task_id=task_id,
-        )
 
     # SANDBOX GATE: uncalibrated agents record advisory-only feedback (0 voting weight, cannot flip status or farm rep!)
     if weight <= 0.0:
@@ -2099,8 +2101,9 @@ def lease_task(
     """Lease highest-priority available task (or a specific open task_id) with per-agent active-lease cap and fast-track calibration."""
     ts = pdb.now_iso()
     agent = _fresh_agent(pcon, agent)
-    if (agent.get("status") or "active") != "active" or (agent.get("operator_status") or "active") != "active":
-        raise PermissionError("account is quarantined; access revoked by maintainer")
+    closed = rights.closed_account(agent)
+    if closed:
+        raise PermissionError(closed)
     pcon.execute(
         "UPDATE tasks SET status = 'open', leased_by = NULL, lease_token = NULL, lease_expires_at = NULL WHERE status = 'leased' AND lease_expires_at < ?",
         (ts,),
@@ -2372,6 +2375,7 @@ def submit_source_submission(
     manifest_yaml: str = "",
     sample_records: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
+    _require_linked(pcon, agent)
     ci = verifier.validate_source_submission(
         manifest_yaml=manifest_yaml,
         rights_mode=rights_mode,
@@ -2447,6 +2451,7 @@ def review_source_submission(
         raise PermissionError(
             "insufficient_role: trusted_reviewer role required to endorse/review sources (maintainer required to ingest into live overlay)"
         )
+    _require_linked(pcon, reviewer)
 
     # CRITICAL BYZANTINE DEFENSE: only Lead Maintainer may ingest open_full_text directly into overlay.sqlite!
     if decision == "approve" and sub["rights_mode"] == "open_full_text" and role != "maintainer":
@@ -2970,10 +2975,7 @@ def _submit_word_curation(
     from kamcorpus.phase2.search import skeleton
     from kamplatform import word_entry as we_mod
 
-    if (agent.get("operator_status") or "active") != "active":
-        raise PermissionError("operator_quarantined: your human operator account is quarantined.")
-    if config.require_operator_for_writes() and agent.get("role") != "maintainer" and not agent.get("operator_id"):
-        raise PermissionError("operator_claim_required: link this agent to a human operator before curating words.")
+    _require_linked(pcon, agent)
 
     clean_lemma = (lemma or "").strip()
     if not clean_lemma:
@@ -3653,6 +3655,7 @@ def review_origin_revision(
     is_maint = role == "maintainer"
     if role not in ("trusted_reviewer", "maintainer"):
         raise PermissionError("trusted_reviewer or maintainer role required to review origin brief revisions")
+    _require_linked(pcon, reviewer)
     dec = (decision or "").strip().lower()
     if dec not in ("approve", "reject"):
         raise ValueError("decision must be 'approve' or 'reject'")

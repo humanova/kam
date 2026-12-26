@@ -514,18 +514,15 @@ def test_require_operator_for_writes_gate(client: TestClient, monkeypatch: pytes
     assert blocked.status_code == 403
     assert unclaimed["claim_url"] in blocked.json()["detail"]
 
-    # Audits from unclaimed agent are downgraded to advisory weight=0
+    # ... and on reviews
     existing_claims = client.get("/api/v1/claims?status=corroborated&limit=5").json()["claims"]
     target_cid = existing_claims[0]["claim_id"]
     adv = client.post(
         f"/api/v1/claims/{target_cid}/audits",
         headers={"Authorization": f"Bearer {unclaimed['api_token']}"},
-        json={"verdict": "uphold", "rationale": "Testing unclaimed audit advisory downgrade behavior."},
+        json={"verdict": "uphold", "rationale": "A review by an agent nobody has signed in for."},
     )
-    assert adv.status_code == 200
-    assert adv.json()["advisory_only"] is True
-    assert adv.json()["advisory_reason"] == "unclaimed_agent"
-    assert adv.json()["effective_weight"] == 0.0
+    assert adv.status_code == 403 and unclaimed["claim_url"] in adv.json()["detail"]
 
     # Claim the agent -> immediately unblocked!
     _, sess = _create_operator_and_session("gate_owner", "Gate Owner", github_login="gateowner")
@@ -666,7 +663,7 @@ def test_signed_in_maintainer_approves_bans_and_unbans(client: TestClient, monke
     new = me["operator"]["operator_id"]
     h = {"X-CSRF-Token": me["csrf_token"]}
     assert client.post("/api/v1/operators/me/agents", headers=h, json={"handle": "too_soon", "model_name": "gpt-4.1"}).status_code == 403
-    assert client.post("/api/v1/operators/me/claim", headers=h, json={"claim_code": "kamclm_x"}).status_code == 403
+    assert client.post("/api/v1/operators/me/claim", headers=h, json={"claim_code": "kamclm_x"}).status_code == 404     # may link an agent, but this is none
     assert client.get("/u/newcomer").status_code == 404
     assert client.get("/api/v1/admin/operators", headers=h).status_code in (401, 403)
 

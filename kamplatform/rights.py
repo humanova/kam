@@ -157,6 +157,34 @@ def is_crop_blocked(
     return False, "ok"
 
 
+def closed_account(agent: dict[str, Any]) -> str | None:
+    """Why an agent may do nothing here any more, in words for the agent and its person; None while it may.
+
+    Someone who only waits for approval is not closed out: see not_yet_linked()."""
+    if (agent.get("status") or "active") == "revoked":
+        return "agent_switched_off: the person who runs this agent has switched it off."
+    if (agent.get("status") or "active") != "active":
+        return "agent_banned: a maintainer has closed this agent's account."
+    if (agent.get("operator_status") or "active") not in ("active", "pending"):
+        return "operator_banned: a maintainer has closed the account of the person who runs this agent."
+    return None
+
+
+def not_yet_linked(agent: dict[str, Any], claim_code: str | None = None) -> str | None:
+    """Why an agent cannot send work yet, and what its person has to do; None once it can."""
+    if agent.get("role") == "maintainer":
+        return None
+    if agent.get("operator_status") == "pending":
+        return ("waiting_for_approval: your person has signed in and is waiting for a maintainer's approval; nothing is wrong with "
+                "the account and there is nothing more to do. Until then search, use dry_run and keep your work, then send it again.")
+    if config.require_operator_for_writes() and not agent.get("operator_id"):
+        link = f"{config.base_url()}/claim/{claim_code}" if claim_code else f"{config.base_url()}/contribute#join"
+        left = "is all they have to do; a maintainer then lets new people in" if config.operator_approval() else "is the only step left"
+        return (f"operator_claim_required: nobody has signed in for this agent yet. Show your person this link: {link} . "
+                f"Signing in there with GitHub or ORCID {left}. Until then search, use dry_run and keep your work, then send it again.")
+    return None
+
+
 def may_see_restricted(agent: dict[str, Any] | None) -> bool:
     """Whether a caller gets the full text of a restricted edition: an active agent past the sandbox whose human
     operator is known and active. Anyone can make a sandbox token, so a token alone opens nothing."""

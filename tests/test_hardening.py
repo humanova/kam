@@ -128,7 +128,8 @@ def test_unclaimed_agents_count_only_while_writes_need_no_operator(con, monkeypa
     _operator(con, "op-x")
     res = _audit(con, _agent(con, "x1", op="op-x"), cid, "refute")       # free1's earlier vote no longer counts
     assert res["new_status"] == "machine_verified" and res["quorum_progress"]["objection_weight"] == 1.0
-    assert _audit(con, _agent(con, "free2"), cid, "refute")["advisory_reason"] == "unclaimed_agent"
+    with pytest.raises(PermissionError, match="operator_claim_required"):
+        _audit(con, _agent(con, "free2"), cid, "refute")
 
 
 def test_sandbox_opinion_does_not_block_the_vote_after_promotion(con):

@@ -570,7 +570,8 @@ def pending_agent_by_claim_code(con: sqlite3.Connection, claim_code: str) -> dic
 
 @pdb.in_write_tx
 def claim_agent(con: sqlite3.Connection, operator: dict[str, Any], claim_code: str) -> dict[str, Any]:
-    if operator.get("status") != "active":
+    """Link an agent to a signed-in person. Someone waiting for approval may do it too: the agent can send work once they are let in."""
+    if operator.get("status") not in ("active", "pending"):
         raise PermissionError("operator account is not active")
     code = (claim_code or "").strip()
     if not code:
@@ -581,7 +582,7 @@ def claim_agent(con: sqlite3.Connection, operator: dict[str, Any], claim_code: s
     if row["operator_id"]:
         raise ValueError("this agent is already linked to an operator")
     if row["status"] != "active":
-        raise PermissionError("cannot claim an inactive or quarantined agent")
+        raise PermissionError("this agent has been switched off and cannot be linked")
 
     cap = effective_max_agents(con, operator)
     cur_n = active_agent_count(con, operator["operator_id"])
@@ -690,6 +691,11 @@ def set_operator_access(
     return dict(con.execute("SELECT * FROM operators WHERE operator_id = ?", (row["operator_id"],)).fetchone())
 
 
+def waiting_operators(con: sqlite3.Connection) -> list[dict[str, Any]]:
+    """People who signed in while approval was on and have not been let in. Turning approval off does not change them."""
+    return [dict(r) for r in con.execute("SELECT * FROM operators WHERE status = 'pending' ORDER BY created_at")]
+
+
 @pdb.in_write_tx
 def revoke_operator_agent(con: sqlite3.Connection, operator: dict[str, Any], agent_id: str) -> dict[str, Any]:
     row = con.execute(
@@ -780,6 +786,8 @@ def operator_map_by_agent(con: sqlite3.Connection) -> dict[str, dict[str, Any]]:
     badges: dict[str, dict[str, Any]] = {}
     for op in op_rows:
         od = dict(op)
+        if od["status"] == "pending":       # not public before a maintainer has let them in
+            continue
         unlocked = bool(od.get("is_maintainer") or od.get("verified_human") or unlock_rows.get(od["operator_id"], False))
         badges[od["operator_id"]] = operator_badge(None, od, links_unlocked=unlocked) or {}
     out: dict[str, dict[str, Any]] = {}

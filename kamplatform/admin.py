@@ -7,6 +7,7 @@ import json
 from kamplatform import backup as backup_mod
 from kamplatform import config
 from kamplatform import db as pdb
+from kamplatform import operators as ops
 from kamplatform import scoring
 from kamplatform import security
 
@@ -62,6 +63,10 @@ def cli() -> None:
     p_model.add_argument("old")
     p_model.add_argument("new")
     p_model.add_argument("--by", default="humanova")
+
+    p_wait = sub.add_parser("waiting", help="People who signed in and wait for approval")
+    p_wait.add_argument("--let-in", nargs="+", metavar="HANDLE", help="Let these people in, or 'all'")
+    p_wait.add_argument("--by", default="humanova")
 
     p_bk = sub.add_parser("backup", help="Create a verified hot backup snapshot")
     p_bk.add_argument("--label", default="maintainer")
@@ -163,6 +168,19 @@ def cli() -> None:
                 print(f"{len(scoring.queue_second_reviews(con, _get_maintainer(con, args.by)))} claims queued for a second review")
             else:
                 print(f"{len(scoring.one_review_claims(con))} corroborated claims have one reviewer and are not queued")
+
+        elif args.cmd == "waiting":
+            people = ops.waiting_operators(con)
+            chosen = {h.lstrip("@").lower() for h in args.let_in or []}
+            unknown = chosen - {"all"} - {p["handle"].lower() for p in people}
+            if unknown:
+                raise SystemExit("not waiting: " + ", ".join(sorted(unknown)))
+            print(f"{len(people)} waiting for approval")
+            for p in people:
+                let_in = "all" in chosen or p["handle"].lower() in chosen
+                if let_in:
+                    ops.set_operator_access(con, _get_maintainer(con, args.by), p["operator_id"], status="active")
+                print(f"  @{p['handle']}  {p['display_name']}  since {p['created_at'][:10]}" + ("  -> let in" if let_in else ""))
 
         elif args.cmd == "rename-model":
             maint = _get_maintainer(con, args.by)

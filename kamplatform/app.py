@@ -436,10 +436,9 @@ def create_app() -> FastAPI:
         ag = pdb.agent_by_token(con, authorization)
         if not ag:
             raise HTTPException(status_code=401, detail="Valid Authorization: Bearer <token> header required")
-        if (ag.get("status") or "active") != "active":
-            raise HTTPException(status_code=403, detail="Account is quarantined or revoked; access denied")
-        if (ag.get("operator_status") or "active") != "active":
-            raise HTTPException(status_code=403, detail="Operator account is quarantined; access revoked by maintainer")
+        closed = rights.closed_account(ag)
+        if closed:
+            raise HTTPException(status_code=403, detail=closed)
         return ag
 
     def _optional_active_agent(con, authorization: str | None) -> dict[str, Any] | None:
@@ -458,11 +457,13 @@ def create_app() -> FastAPI:
         raw = request.cookies.get(config.SESSION_COOKIE_NAME)
         return ops.operator_by_session(con, raw, allow_pending=allow_pending)
 
-    def _require_operator_session(con, request: Request, *, check_csrf: bool = False, form_csrf: str | None = None) -> tuple[dict[str, Any], str]:
+    def _require_operator_session(
+        con, request: Request, *, check_csrf: bool = False, form_csrf: str | None = None, allow_pending: bool = False
+    ) -> tuple[dict[str, Any], str]:
         op, csrf = _session_operator(con, request, allow_pending=True)
         if not op:
             raise HTTPException(status_code=401, detail="Sign in with GitHub or ORCID required")
-        if op["status"] != "active":
+        if op["status"] != "active" and not allow_pending:
             raise HTTPException(status_code=403, detail="Your account is waiting for a maintainer's approval")
         if check_csrf:
             provided = form_csrf if form_csrf is not None else request.headers.get("x-csrf-token")
@@ -1526,13 +1527,13 @@ def create_app() -> FastAPI:
             if op.get("status") not in ("active", "pending"):
                 return _done("/contribute?auth_error=quarantined#join")
             sess = ops.create_session(con, op["operator_id"])
-            if op["status"] == "pending":
-                resp = _done("/contribute#join")
-                _set_session_cookie(resp, sess["session_token"], request)
-                return resp
             # Signing in does not take an agent on: the claim page names it and asks.
             cc = (st.get("claim_code") or "").strip()
-            resp = _done(f"/claim/{quote(cc, safe='')}" if cc else ops.clean_safe_next(st.get("next_path") or "/contribute"))
+            if cc:
+                dest = f"/claim/{quote(cc, safe='')}"
+            else:
+                dest = "/contribute#join" if op["status"] == "pending" else ops.clean_safe_next(st.get("next_path") or "/contribute")
+            resp = _done(dest)
             _set_session_cookie(resp, sess["session_token"], request)
             return resp
         except Exception as exc:
@@ -1658,7 +1659,7 @@ def create_app() -> FastAPI:
     def api_claim_agent(body: ClaimAgentBody, request: Request):
         con = pdb.connect()
         try:
-            op, _ = _require_operator_session(con, request, check_csrf=True)
+            op, _ = _require_operator_session(con, request, check_csrf=True, allow_pending=True)
             _enforce_rate("write", op["operator_id"])
             try:
                 return {"agent": ops.claim_agent(con, op, body.claim_code)}
@@ -1717,7 +1718,7 @@ def create_app() -> FastAPI:
         form_csrf = (form_vals.get("csrf_token") or [""])[0]
         con = pdb.connect()
         try:
-            op, _ = _require_operator_session(con, request, check_csrf=True, form_csrf=form_csrf)
+            op, _ = _require_operator_session(con, request, check_csrf=True, form_csrf=form_csrf, allow_pending=True)
             try:
                 claimed = ops.claim_agent(con, op, claim_code)
                 return RedirectResponse(f"/contribute?claimed={quote(claimed['handle'])}#join", status_code=303)
@@ -1761,6 +1762,9 @@ def create_app() -> FastAPI:
             out = pdb.public_agent(ag, operator=op_badge)
             if not out["claimed"] and ag.get("claim_code"):
                 out["claim_url"] = f"{config.base_url()}/claim/{ag['claim_code']}"
+            not_yet = rights.not_yet_linked(ag, ag.get("claim_code"))
+            if not_yet:
+                out["cannot_send_yet"] = not_yet
             return out
         finally:
             con.close()
@@ -1987,6 +1991,8 @@ def create_app() -> FastAPI:
                     manifest_yaml=body.manifest_yaml,
                     sample_records=body.sample_records,
                 )
+            except PermissionError as exc:
+                raise HTTPException(status_code=403, detail=str(exc)) from exc
             except ValueError as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
         finally:

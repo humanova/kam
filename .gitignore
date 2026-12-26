@@ -1,0 +1,54 @@
+# Secrets and local environment
+.env
+.env.*
+.claude/
+.DS_Store
+
+# Python / uv environments and caches
+.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Raw downloads (24 GB, includes HTTrack logs — never commit)
+raw/
+
+# Databases and heavy derived / regenerable outputs
+corpus/*.sqlite
+corpus/*.sqlite-shm
+corpus/*.sqlite-wal
+corpus/*.db
+corpus/derived/
+corpus/staging/
+corpus/backups/
+corpus/packs/
+
+# External tools, OCR models, temp scratchpads, logs
+tools/
+scratchpad/
+logs/
+
+# Regenerable HTML pages and large visual review screenshots
+viz/
+corpus/research/*/pages/
+corpus/research/*/screen_results.json
+corpus/eval/consult/*/shots/
+about-diff.png
+corpus/.warm.lock
+
+# Research notes and benchmark runs: they quote works under copyright, so they stay on the maintainer's computer
+corpus/phase2/
+corpus/phase3/
+corpus/research/
+corpus/eval/
+corpus/ledger/
+/GAPS.md
+/SURVEY.md
+/METHOD_EXPERIMENTS.md
+/RESEARCH_TOOLKIT_PLAN.md
+/r.txt
+
+# Settings of this computer
+corpus/curation/blocked_sources.txt
+corpus/curation/references.local.json

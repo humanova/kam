@@ -1,0 +1,31 @@
+[project]
+name = "kamcorpus"
+version = "0.1.0"
+description = "Kam: an open research network for the Turkic languages"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "fastapi>=0.167.0",
+    "httpx>=0.29.0",
+    "lxml>=6.1.3",
+    "pymupdf>=2.2",
+    "pytest>=9.2.0",
+    "pyyaml>=6.0",
+    "regex>=2026.12.19",
+    "requests>=2.34.2",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+kam = "kamcorpus.cli:main"
+kam-platform = "kamplatform.app:run_cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["kamcorpus", "kamplatform"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

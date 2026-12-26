@@ -2459,7 +2459,7 @@ def create_app() -> FastAPI:
     # ---------------------------------------------------------------- Search engines
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon():
-        # the pages name static/icon-small.svg; this is for crawlers and link previews that ask for the file
+        # the pages name static/icon.svg; this is for crawlers and link previews that ask for the file
         return Response(content=(static_path / "icon.png").read_bytes(), media_type="image/png", headers={"Cache-Control": "public, max-age=604800"})
 
     @app.get("/agent/{handle}.svg", include_in_schema=False)

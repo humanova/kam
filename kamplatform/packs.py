@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from kamcorpus import config as corpus_config
+from kamplatform import blocked_sources
 from kamplatform import config
 from kamplatform import rights
 
@@ -68,6 +69,23 @@ DONOR_LEXICON_SOURCES: frozenset[str] = frozenset({
 
 # Sources whose `extra` column stores raw multi-KB Wiktionary dumps (~3.2 GB total)
 SLIM_EXTRA_SOURCES: frozenset[str] = frozenset({"kaikki", "kaikki_donor"})
+
+def _public_labels(con: sqlite3.Connection, *, records: bool) -> None:
+    """Rights notes and names in a pack read as they do on the site (rights.public_label)."""
+    con.create_function("public_label", 1, rights.public_label, deterministic=True)
+    todo = [("sources", ("name", "licence", "notes")), ("works", ("metadata", "metadata_json"))]
+    if records:
+        todo.append(("records", ("licence",)))
+    for table, wanted in todo:
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+        for col in wanted:
+            if col in have:
+                con.execute(f"UPDATE {table} SET {col} = public_label({col}) WHERE {col} IS NOT public_label({col})")
+    con.create_function("own_note", 1, blocked_sources.drop_remarks, deterministic=True)
+    for table, col in (("works", "date_text"), ("works", "metadata"), ("works", "metadata_json"), ("records", "date_text")):
+        if (records or table != "records") and col in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
+            con.execute(f"UPDATE {table} SET {col} = own_note({col}) WHERE {col} IS NOT own_note({col})")
+
 
 PACK_DEFS: dict[str, dict[str, Any]] = {
     "core-turkic": {
@@ -294,6 +312,8 @@ def _build_base_subset_pack(
             slim_args + source_ids + excl_works,
         )
 
+        _public_labels(dst, records=True)
+
         # Preserve record_aliases whose target record is in this pack
         dst.execute(
             """INSERT OR IGNORE INTO main.record_aliases (old_id, new_id, changed_at, reason)
@@ -415,6 +435,7 @@ def _build_overlay_pack(
                 if dst.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone():
                     dst.execute(f"DELETE FROM {table} WHERE work_id IN (SELECT work_id FROM closed)")
             dst.executemany("DELETE FROM sources WHERE source_id = ?", [(x,) for x in closed_sources])
+        _public_labels(dst, records=False)          # overlay records carry no rights note of their own
         dst.execute("CREATE INDEX IF NOT EXISTS idx_cldf_concept_lower ON cldf_forms(lower(concept))")
         dst.execute("UPDATE cldf_forms SET family = 'Mongolic' WHERE family = 'Mongolic-Khitan'")
         dst.execute("CREATE TABLE IF NOT EXISTS pack_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")

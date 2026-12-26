@@ -5,6 +5,7 @@ Single source of truth backed by `corpus/curation/rights_tiers.yaml`.
 from __future__ import annotations
 
 import functools
+import re
 from pathlib import Path
 from typing import Any
 
@@ -299,9 +300,32 @@ def redact_timeline_result(res: dict[str, Any], *, max_chars: int | None = None)
     return res
 
 
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_PRIVATE_NOTE = re.compile(
+    r"private research(?: use)?(?: only)?"
+    r"(?:[,;] (?:no redistribution|never republish|not for republication|cite in public work))?", re.I)
+
+
+def public_label(text: str | None) -> str | None:
+    """A source's name or rights note as Kam shows it and packs it.
+
+    The notes were written while the corpus was private. The corpus keeps them as they are; what leaves it says instead
+    that the maintainer cleared the source for sharing (corpus/curation/RIGHTS.md, 2026-12-03). Terms of the source
+    itself stay. E-mail addresses of uploaders are nobody's business and go."""
+    return blocked_sources.without_names(_cleared_label(text)) if text else text
+
+
+@functools.lru_cache(maxsize=4096)
+def _cleared_label(text: str) -> str:
+    s = _EMAIL.sub("", text)
+    s = _PRIVATE_NOTE.sub(lambda m: ("C" if m[0][0] == "P" else "c") + "leared for sharing by the maintainer (2026-12-03)", s)
+    s = s.replace("per the user", "per the maintainer").replace("by the user", "by the maintainer")
+    return re.sub(r"\(\s+", "(", re.sub(r" +([,;)])", r"\1", s)) if s != text else text
+
+
 def licence_summary(raw_licence: str | None, source_id: str | None = None) -> str:
     """Produce a clean, ASCII-safe single-line licence summary for download headers."""
-    txt = " ".join(str(raw_licence or "").split()).strip()
+    txt = " ".join((public_label(str(raw_licence or "")) or "").split()).strip()
     if txt:
         # Collapse overly verbose notes to a concise header line (<= 180 chars)
         if len(txt) > 180:

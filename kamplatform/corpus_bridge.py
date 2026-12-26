@@ -2199,6 +2199,7 @@ def list_sources(
         ).fetchall()
         for r in rows:
             d = dict(r)
+            d["name"], d["licence"] = rights.public_label(d["name"]), rights.public_label(d["licence"])
             d["in_overlay"] = False
             d["rights_tier"] = rights.rights_tier(d["source_id"])
             d["scan_crops_allowed"] = (d["source_id"] in CLEARED_CROP_SOURCES) and not rights.is_crop_blocked(d["source_id"])[0]
@@ -2217,6 +2218,7 @@ def list_sources(
                    ORDER BY s.source_id ASC"""
             ):
                 d = dict(r)
+                d["name"], d["licence"] = rights.public_label(d["name"]), rights.public_label(d["licence"])
                 d["in_overlay"] = True
                 d["rights_tier"] = rights.rights_tier(d["source_id"])
                 d["scan_crops_allowed"] = (d["source_id"] in CLEARED_CROP_SOURCES) and not rights.is_crop_blocked(d["source_id"])[0]

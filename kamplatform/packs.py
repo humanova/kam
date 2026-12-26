@@ -661,6 +661,7 @@ def load_manifest(
     data["packs"] = enriched_packs
     data["packs_available"] = sum(1 for p in enriched_packs if p.get("available"))
     data["external_enabled"] = bool(ext)
+    data["left_out"] = rights.left_out()
     return data
 
 

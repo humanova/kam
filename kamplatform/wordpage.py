@@ -7,13 +7,15 @@ what, page scans, records and citations open on request; static/word.html holds 
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 import unicodedata
 from typing import Any
 from urllib.parse import quote as urlquote
+from urllib.parse import urlsplit
 
-from kamplatform import config, origin_chain, share
+from kamplatform import config, corpus_bridge, origin_chain, rights, share
 
 _e, _both, _years = share._e, share._both, share._years
 TEMPLATE = "word.html"
@@ -85,6 +87,22 @@ def _work(w: dict[str, Any] | None) -> str:
 
 def _work_plain(w: dict[str, Any] | None) -> str:
     return ", ".join(x for x in _byline(w) if x)
+
+
+def _original(work_id: str | None) -> str:
+    """Link to the publication itself: the PDF where the address leads straight to one, else the page that has it."""
+    url = _original_url(work_id) if work_id else None
+    if not url:
+        return ""
+    pdf = urlsplit(url).path.lower().endswith(".pdf")
+    words = _both("Özgün PDF", "Original PDF") if pdf else _both("Özgün yayın", "Original publication")
+    return f'<a href="{_e(url)}" target="_blank" rel="noopener">{_icon("book")}{words}</a>'
+
+
+@functools.lru_cache(maxsize=4096)
+def _original_url(work_id: str) -> str | None:
+    work, _ = corpus_bridge._find_work(work_id)
+    return rights.original_link(work_id, (work or {}).get("url"))
 
 
 def _dates(ln: dict[str, Any]) -> tuple[str, str]:
@@ -182,6 +200,7 @@ _ICON = {
     "card": '<path d="M3.500 5.500h17v13h-17zM4 16l5-5 4 4 3-3 4.500 4.500"/>',
     "find": '<path d="M4 6h16M4 11h7M4 16h5M20.500 20.500l-3-3"/><circle cx="15" cy="15" r="3.300"/>',
     "lines": '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    "book": '<path d="M12 6.500C9.500 5 6.500 4.800 3.500 5.500v13c3-.700 6-.500 8.500 1 2.500-1.500 5.500-1.700 8.500-1v-13c-3-.700-6-.500-8.500 1zM12 6.500v13"/>',
     "down": '<path d="M12 4v11M8 11.500l4 4 4-4M5 19.500h14"/>',
     "flag": '<path d="M6 21V4M6 4.500h12l-2.500 4 2.500 4H6"/>',
 }
@@ -647,7 +666,8 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
         href = _search_href(lemma, date_from=span[0], date_to=span[1]) if span else _search_href(lemma)
         links += f'<a href="{_e(href)}">{_icon("find")}{_both(f"Bu dönemden {k_tr} satır daha", f"{k_en} more from this period")}</a>'
     if ln.get("can_download") and ln.get("download_url"):
-        links += f'<a href="{_e(ln["download_url"])}">{_icon("down")}{_both("Eseri indir", "Download the work")}</a>'
+        links += f'<a href="{_e(ln["download_url"])}">{_icon("down")}{_both("Metni indir", "Download the text")}</a>'
+    links += _original(w.get("work_id"))
     links += _flag_menu(ln.get("line_id") or "")
     y = ln.get("display_year")
     year = _years(ln.get("composed_from"), ln.get("composed_to")) if ln.get("composed_from") == y else _years(ln.get("copy_from"), ln.get("copy_to")) if ln.get("copy_from") == y else ""
@@ -772,9 +792,9 @@ def _sources(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any]) -> str
     rows = ""
     for s in entry.get("sources") or []:
         ed = ", ".join(str(x) for x in (s.get("editor"), s.get("edition_year")) if x)
-        right = (f'<a href="{_e(s["download_url"])}">{_icon("down")}{_both("İndir", "Download")}</a>' if s.get("can_download") and s.get("download_url")
+        right = (f'<a href="{_e(s["download_url"])}">{_icon("down")}{_both("Metni indir", "Download the text")}</a>' if s.get("can_download") and s.get("download_url")
                  else f'<small>{_both("indirilemez", "cannot be downloaded")}</small>')
-        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span>{right}</li>'
+        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span><span class="get">{_original(s.get("work_id"))}{right}</span></li>'
     ids = "".join(f'<li><span>{_both(*_KIND.get(c["claim_type"], ("", "")))} <small class="id">{_e(c["claim_id"])}</small></span>'
                   f'<a href="/api/v1/claims/{urlquote(c["claim_id"], safe="")}/citation">JSON-LD</a></li>' for c in f["claims"].values() if c["status"] == "corroborated")
     return (

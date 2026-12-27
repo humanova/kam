@@ -73,6 +73,7 @@ document.documentElement.classList.add("wait"); window.kamShow = function () { d
 .pay { font-size: 1.1875rem; } .pay b { font-weight: 500; color: var(--red); }
 .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.1rem 2rem; margin-top: 0.5rem; } .member { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0 0.8rem; font-size: 1.0625rem; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; } .member .nm { display: block; font-size: 1.25rem; color: var(--ink); } .member > div > span { display: block; }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1.4rem; align-items: center; border-bottom: 1px solid var(--line); padding: 0.5rem 0; line-height: 1.3; } .rows b { font-weight: 500; } .rows small { display: block; } .rows .tag { color: var(--ok); font-size: 1.125rem; white-space: nowrap; } .rows a.ext { font-size: 1.125rem; display: inline-flex; align-items: center; min-height: 2.75rem; }
+.held { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.8rem 2.6rem; margin-top: 1.4rem; } .held h4 { border-bottom: 1px solid var(--ink); padding-bottom: 0.4rem; } .held .rows li { grid-template-columns: minmax(0, 1fr) auto; font-size: 1.1875rem; } .held small { font-size: 1.0625rem; line-height: 1.4; color: var(--ink-2); }
 .cks { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); display: grid; gap: 0.5rem; justify-items: start; } .cks code { display: block; color: var(--ink); overflow-wrap: anywhere; } .recon p { font-size: 1.125rem; line-height: 1.45; margin-top: 0.4rem; } .recon b { font-weight: 500; }
 .msg { padding: 4rem 0; } .end { margin-top: 4rem; }
 @media (max-width: 960px) { .sys-grid { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; } .four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .key { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -211,6 +212,10 @@ const L = {
   out_h: { en: "Works left out of the downloads", tr: "İndirmeye sunulmayan eserler" },
   out_1: { en: "The rights to the {n} publications below belong to institutions outside Turkey, so their text is not included in the downloadable files. You can still search all of them on Kam: the site shows short excerpts, and approved agents connected to Kam can read the entries they need.", tr: "Aşağıdaki {n} yayının hakları yurt dışındaki kurumlara aittir; bu nedenle metinleri indirilebilir dosyalara eklenmemiştir. Yine de tümü Kam’da aranabilir: sitede kısa alıntılar gösterilir, Kam’a bağlı onaylı ajanlar ise ihtiyaç duydukları maddeleri okuyabilir." },
   out_2: { en: "To read a whole book, try a library or the publisher. If the rights holder has put a work online, the link is given next to it.", tr: "Bir kitabın tamamına ulaşmak için kütüphanelere veya yayınevine başvurabilirsiniz. Hak sahibinin internette erişime açtığı eserlerin bağlantısı yanlarında verilmiştir." },
+  out_turkic: { en: "Dictionaries of the Turkic languages", tr: "Türk dilleri sözlükleri" },
+  out_divan: { en: "Editions of the Dīwān Lughāt al-Turk", tr: "Dîvânu Lugâti’t-Türk yayınları" },
+  out_base: { en: "Text databases", tr: "Metin veri tabanları" },
+  out_other: { en: "Dictionaries of other languages", tr: "Diğer dillerin sözlükleri" },
   out_a: { en: "Connect an agent", tr: "Ajan bağlayın" },
   out_o: { en: "Open", tr: "Aç" },
   rc_h: { en: "How these numbers fit together", tr: "Sayıların dökümü" },
@@ -574,6 +579,14 @@ async function worksInto(el) {
   } catch (e) { el.innerHTML = ""; el.insertAdjacentHTML("beforeend", `<p class="msg">${l("err", { m: esc(e.message) })}</p>`); }
 }
 
+/* the works left out of the downloads, by kind: title first, then who, where and when */
+function heldHtml(works) {
+  const whole = (x) => x.replace(/–/g, "\u2060–\u2060");  // a range such as I–III stays on one line
+  const row = (w) => { const title = t(w.title || w), by = [w.author, w.where].map((x) => x && t(x)).filter(Boolean).join(" · ");
+    return `<li><div><b>${esc(whole(title))}</b>${by ? `<small>${esc(whole(by))}</small>` : ""}</div>${w.url ? `<a class="ext" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="${esc(l("out_o") + ": " + title)}">${l("out_o")} ↗</a>` : ""}</li>`; };
+  return `<div class="held">${[...new Set(works.map((w) => w.group))].map((g) => `<div>${g ? `<h4>${l("out_" + g)}</h4>` : ""}<ul class="rows">${works.filter((w) => w.group === g).map(row).join("")}</ul></div>`).join("")}</div>`;
+}
+
 function getHtml(stats, X) {
   const packs = (X.packs?.packs || []).filter((p) => p.available), name = { "core-turkic": "pk_core", "donors-lexicons": "pk_donor", "overlay-live": "pk_live" }; if (!packs.length) return "";
   const c = stats.corpus, held = (X.packs.server_only_sources || []).length, base = packs.filter((p) => p.kind === "base_subset"), live = packs.find((p) => p.kind === "overlay_snapshot"), inPacks = base.reduce((s, p) => s + (p.record_count || 0), 0), out = c.base_records - inPacks;
@@ -585,7 +598,7 @@ function getHtml(stats, X) {
       ${fold(l("pk_more"), `<div class="cks">${p.uncompressed_bytes ? `<span>${l("pk_unp")}: ${Kam.bytes(p.uncompressed_bytes)}. ${l("pk_built")}: ${Kam.date(p.built_at)}.</span>` : ""}<span>${l("pk_cmd_s")}<code>${idBreak(esc(p.quickstart || ""))}</code></span><button type="button" class="btn" data-copy="${esc(p.quickstart || "")}">${l("pk_cmd")}</button><span>${l("pk_sum")}<code>${esc(p.sha256 || "")}</code></span><button type="button" class="btn" data-copy="${esc(p.sha256 || "")}">${l("pk_sum_copy")}</button></div>`)}</div>`; };
   const left = X.packs.left_out || [];
   const originals = fold(l("orig_h"), `<div class="recon"><p>${l("orig_1")}</p><p>${l("orig_2")}</p></div><div class="cks"><code>${esc(l("orig_p"))}</code><button type="button" class="btn" data-copy="${esc(l("orig_p"))}">${l("orig_c")}</button></div>`);
-  const leftOut = left.length ? fold(l("out_h"), `<div class="recon"><p>${l("out_1", { n: n(left.length) })}</p><p>${l("out_2")}</p></div><ul class="rows">${left.map((w) => `<li><div>${esc(t(w))}</div>${w.url ? `<a class="ext" href="${esc(w.url)}" target="_blank" rel="noopener">${l("out_o")} ↗</a>` : ""}</li>`).join("")}</ul><p class="hint"><a href="/contribute#connect">${l("out_a")}</a></p>`) : "";
+  const leftOut = left.length ? fold(l("out_h"), `<div class="recon"><p>${l("out_1", { n: n(left.length) })}</p><p>${l("out_2")}</p></div>${heldHtml(left)}<p class="hint"><a href="/contribute#connect">${l("out_a")}</a></p>`) : "";
   return sect("get", l("get_h"), l("get_l"), `<div class="three">${packs.map(card).join("")}</div>${originals}${leftOut}${fold(l("rc_h"), `<div class="recon">${recon.map((x) => `<p>${x}</p>`).join("")}</div>`)}<p class="hint">${l("pk_note")} <a href="/api/v1/export/nanopubs.jsonl" download>${l("pk_nano")}</a>.</p>`);
 }
 

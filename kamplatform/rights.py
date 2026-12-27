@@ -135,36 +135,43 @@ def restriction_reason(source_id: str | None, work_id: str | None = None) -> str
     return None
 
 
+def _kept(group: str, author: Any, title: Any, where: Any, holds: tuple[str, ...], url: str | None = None) -> dict[str, Any]:
+    """One work of LEFT_OUT; a text that differs between the two languages is given as (Turkish, English)."""
+    both = lambda x: {"tr": x[0], "en": x[1]} if isinstance(x, tuple) else {"tr": x, "en": x}
+    return {"group": group, "author": both(author), "title": both(title), "where": both(where), "holds": holds, "url": url}
+
+
 # Works that are searched on Kam but left out of every download, as a reader would look for them in a library.
 # The address is given only where the rights holder itself, or a repository with its licence, has the work online.
 LEFT_OUT: tuple[dict[str, Any], ...] = (
-    {"cite": "G. Clauson, An Etymological Dictionary of Pre-Thirteenth-Century Turkish (Oxford, 1972)", "holds": ("clauson_edpt",)},
-    {"cite": "M. Räsänen, Versuch eines etymologischen Wörterbuchs der Türksprachen (Helsinki, 1969)", "holds": ("reocr_ia:rasanen_vewt_1969",)},
-    {"cite": "E. V. Sevortyan ve diğerleri, Etimologičeskij slovar’ tjurkskix jazykov, 1–7 (Moskova, 1974–2003)",
-     "cite_en": "E. V. Sevortyan et al., Etimologičeskij slovar’ tjurkskix jazykov, 1–7 (Moscow, 1974–2003)",
-     "holds": ("reocr_ia:sevortyan_estja1", "reocr_ia:sevortyan_estja2b", "reocr_ia:sevortyan_estja3", "reocr_ia:sevortyan_estja4zhj",
-               "reocr_ia:sevortyan_estja5k", "open_chronicles:sevortyan_estja6", "open_chronicles:sevortyan_estja7")},
-    {"cite": "G. Doerfer, Türkische und mongolische Elemente im Neupersischen, II (Wiesbaden, 1965)", "holds": ("doerfer_tmen",), "url": "https://doi.org/10.25673/38110"},
-    {"cite": "H. Boeschoten, A Dictionary of Early Middle Turkic (Leiden, 2023)", "holds": ("boeschoten_emt",), "url": "https://doi.org/10.1163/9789004525191"},
-    {"cite": "K. Grønbech, Komanisches Wörterbuch (Kopenhag, 1942)", "cite_en": "K. Grønbech, Komanisches Wörterbuch (Copenhagen, 1942)", "holds": ("gronbech_cc:komanisches_wb_1942",)},
-    {"cite": "R. Dankoff, J. Kelly, Compendium of the Turkic Dialects, I–III (Harvard, 1982–1985)", "holds": ("dlt_dankoff_kelly",)},
-    {"cite": "Z.-A. M. Auezova, Divan Lugat at-Turk (Almatı, 2005)", "cite_en": "Z.-A. M. Auezova, Divan Lugat at-Turk (Almaty, 2005)", "holds": ("dlt_auezova",)},
-    {"cite": "Dîvânu Lugâti’t-Türk, Çince çeviri (突厥语大词典, 3 cilt)", "cite_en": "Dīwān Lughāt al-Turk, Chinese translation (突厥语大词典, 3 vols)", "holds": ("dlt_chinese",)},
-    {"cite": "Dîvânu Lugâti’t-Türk, Uygurca çeviri (Urumçi, 2015)", "cite_en": "Dīwān Lughāt al-Turk, Uyghur translation (Ürümqi, 2015)", "holds": ("dlt_uyghur",)},
-    {"cite": "S. M. Debîrsiyâkî, Dîvânu Lugâti’t-Türk, Farsça çeviri (Tahran, 1996)", "cite_en": "S. M. Dabirsiyaghi, Dīwān Lughāt al-Turk, Persian translation (Tehran, 1996)", "holds": ("dlt_dabirsiyaghi",)},
-    {"cite": "VATEC, Eski Uygurca metinler veri tabanı (Frankfurt)", "cite_en": "VATEC, database of Old Uyghur texts (Frankfurt)", "holds": ("vatec", "vatec_compiled"), "url": "https://vatec2.fkidg1.uni-frankfurt.de/"},
-    {"cite": "S. N. C. Lieu, Database of Manichaean Texts: Old Turkic (Cambridge)", "holds": ("manichaeism_db",), "url": "https://www.manichaeism.de/"},
-    {"cite": "H. K. Martirosyan, Etymological Dictionary of the Armenian Inherited Lexicon (Leiden, 2010)", "holds": ("martirosyan_eda",)},
-    {"cite": "G. Hangin, A Modern Mongolian-English Dictionary (Bloomington, 1986)", "holds": ("hangin_mn",)},
-    {"cite": "H. W. Bailey, Dictionary of Khotan Saka (Cambridge, 1979)", "holds": ("bailey_khotan",)},
-    {"cite": "D. N. MacKenzie, A Concise Pahlavi Dictionary (Londra, 1971)", "cite_en": "D. N. MacKenzie, A Concise Pahlavi Dictionary (London, 1971)", "holds": ("mackenzie_pahlavi",)},
-    {"cite": "B. Gharib, Sogdian Dictionary (Tahran, 1995)", "cite_en": "B. Gharib, Sogdian Dictionary (Tehran, 1995)", "holds": ("gharib_sogdian",)},
+    _kept("turkic", "G. Clauson", "An Etymological Dictionary of Pre-Thirteenth-Century Turkish", "Oxford, 1972", ("clauson_edpt",)),
+    _kept("turkic", "M. Räsänen", "Versuch eines etymologischen Wörterbuchs der Türksprachen", "Helsinki, 1969", ("reocr_ia:rasanen_vewt_1969",)),
+    _kept("turkic", ("E. V. Sevortyan ve diğerleri", "E. V. Sevortyan et al."), "Etimologičeskij slovar’ tjurkskix jazykov, 1–7", ("Moskova, 1974–2003", "Moscow, 1974–2003"),
+          ("reocr_ia:sevortyan_estja1", "reocr_ia:sevortyan_estja2b", "reocr_ia:sevortyan_estja3", "reocr_ia:sevortyan_estja4zhj",
+           "reocr_ia:sevortyan_estja5k", "open_chronicles:sevortyan_estja6", "open_chronicles:sevortyan_estja7")),
+    _kept("turkic", "G. Doerfer", "Türkische und mongolische Elemente im Neupersischen, II", "Wiesbaden, 1965", ("doerfer_tmen",), "https://doi.org/10.25673/38110"),
+    _kept("turkic", "H. Boeschoten", "A Dictionary of Early Middle Turkic", "Leiden, 2023", ("boeschoten_emt",), "https://doi.org/10.1163/9789004525191"),
+    _kept("turkic", "K. Grønbech", "Komanisches Wörterbuch", ("Kopenhag, 1942", "Copenhagen, 1942"), ("gronbech_cc:komanisches_wb_1942",)),
+    _kept("divan", "R. Dankoff, J. Kelly", "Compendium of the Turkic Dialects, I–III", "Harvard, 1982–1985", ("dlt_dankoff_kelly",)),
+    _kept("divan", "Z.-A. M. Auezova", "Divan Lugat at-Turk", ("Almatı, 2005", "Almaty, 2005"), ("dlt_auezova",)),
+    _kept("divan", "", ("Dîvânu Lugâti’t-Türk, Çince çeviri", "Dīwān Lughāt al-Turk, Chinese translation"), ("突厥语大词典, 3 cilt", "突厥语大词典, 3 vols"), ("dlt_chinese",)),
+    _kept("divan", "", ("Dîvânu Lugâti’t-Türk, Uygurca çeviri", "Dīwān Lughāt al-Turk, Uyghur translation"), ("Urumçi, 2015", "Ürümqi, 2015"), ("dlt_uyghur",)),
+    _kept("divan", ("S. M. Debîrsiyâkî", "S. M. Dabirsiyaghi"), ("Dîvânu Lugâti’t-Türk, Farsça çeviri", "Dīwān Lughāt al-Turk, Persian translation"),
+          ("Tahran, 1996", "Tehran, 1996"), ("dlt_dabirsiyaghi",)),
+    _kept("base", "VATEC", ("Eski Uygurca metinler veri tabanı", "Database of Old Uyghur Texts"), "Frankfurt", ("vatec", "vatec_compiled"), "https://vatec2.fkidg1.uni-frankfurt.de/"),
+    _kept("base", "S. N. C. Lieu", "Database of Manichaean Texts: Old Turkic", "Cambridge", ("manichaeism_db",), "https://www.manichaeism.de/"),
+    _kept("other", "H. K. Martirosyan", "Etymological Dictionary of the Armenian Inherited Lexicon", "Leiden, 2010", ("martirosyan_eda",)),
+    _kept("other", "G. Hangin", "A Modern Mongolian-English Dictionary", "Bloomington, 1986", ("hangin_mn",)),
+    _kept("other", "H. W. Bailey", "Dictionary of Khotan Saka", "Cambridge, 1979", ("bailey_khotan",)),
+    _kept("other", "D. N. MacKenzie", "A Concise Pahlavi Dictionary", ("Londra, 1971", "London, 1971"), ("mackenzie_pahlavi",)),
+    _kept("other", "B. Gharib", "Sogdian Dictionary", ("Tahran, 1995", "Tehran, 1995"), ("gharib_sogdian",)),
 )
 
 
 def left_out() -> list[dict[str, Any]]:
-    """The works kept out of the downloads, for the page that offers them."""
-    return [{"tr": x["cite"], "en": x.get("cite_en") or x["cite"], "url": x.get("url")} for x in LEFT_OUT]
+    """The works kept out of the downloads, for the page that offers them: each in parts and, as tr and en, as one citation."""
+    cite = lambda x, k: ", ".join(v for v in (x["author"][k], x["title"][k]) if v) + f" ({x['where'][k]})"
+    return [{"tr": cite(x, "tr"), "en": cite(x, "en"), **{k: x[k] for k in ("group", "author", "title", "where", "url")}} for x in LEFT_OUT]
 
 
 def original_link(work_id: str | None, url: str | None) -> str | None:

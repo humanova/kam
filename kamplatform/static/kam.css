@@ -66,13 +66,14 @@ section { margin-top: 4.2rem; scroll-margin-top: 1rem; }
 body details.dl { font-size: 1.125rem; } body details.dl > summary { border: 0; border-radius: 0; padding: 0; min-height: 2.75rem; font-weight: 400; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } body details.dl > summary:hover { color: var(--red); }
 body details.dl .dl-in { color: var(--ink); border: 1px solid var(--ink); border-radius: 0; box-shadow: 0 0.6rem 1.9rem rgb(0 0 0 / 0.15); }
 body details.dl .dl-in a { color: var(--ink); border-radius: 0; } body details.dl .dl-in a + a { border-color: var(--line); } body details.dl .dl-in a:hover, body details.dl .dl-in a:focus-visible { background: var(--soft); }
-body details.dl .dl-in a b { color: inherit; } body details.dl .dl-in a:hover b { color: var(--red); } body details.dl .dl-in span, body details.dl .dl-wait, body details.dl .dl-note { font-size: 1rem; color: var(--ink-2); }
+body details.dl .dl-in a b { color: inherit; } body details.dl .dl-in a:hover b { color: var(--red); } body details.dl .dl-in span, body details.dl .dl-in a span, body details.dl .dl-wait, body details.dl .dl-note { font-size: 1rem; color: var(--ink-2); }
 body details.dl .dl-h { font-size: 1.0625rem; color: var(--ink); } body details.dl .dl-g { font-size: 1rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-2); border-color: var(--line); } body details.dl .dl-note { border-color: var(--line); }
 
 footer { margin-top: 4.5rem; border-top: 1px solid var(--line); padding: 1.2rem 0 2rem; color: var(--ink-2); font-size: 1.0625rem; } footer .wrap { display: grid; gap: 0.4rem; } footer a { min-height: 2.75rem; display: inline-flex; align-items: center; }
 @media (max-width: 899px) { #topheader .kam-nav { gap: 0.9rem; } #topheader .kam-nav .nl-full { display: none; } #topheader .kam-nav .nl-short { display: inline; } }
 @media (max-width: 700px) { #topheader { min-height: 7.4rem; } #topheader .kam-nav { border-top: 0; justify-content: flex-start; gap: 1.4rem; margin-inline-start: 0; } #topheader .langs { margin-inline-start: auto; } }
 @media (max-width: 620px) {
+  :root { --ink-2: #4a4a4a; }
   body { font-size: 1.25rem; } h1 { margin-top: 1.6rem; } h2 { font-size: 1.75rem; } h3 { font-size: 1.375rem; } section { margin-top: 3rem; }
   .look input { font-size: 1.625rem; } .picks { gap: 0 1.2rem; } .picks button, .picks label { font-size: 1.25rem; }
 }

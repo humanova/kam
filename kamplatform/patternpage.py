@@ -338,7 +338,7 @@ def render_index(base_url: str, *, category: str = "", era: str = "", language: 
         f'<section class="open"><h1>{_both("Sözcüklerin izinde", "How Turkish words travelled")}</h1>'
         f'<p class="sub">{_both(f"Türkçe sözcüklere bugünkü biçimini kazandıran {n} artzamanlı süreç: ses değişmeleri, alıntılama, sözcük yapımı, anlam değişmesi ve dil devrimi. Her örneğin yanında, geçtiği metinden bir satır yer alır.", f"{n} diachronic processes that made Turkish words what they are: sound change, borrowing, word formation, semantic change, language reform. Every example comes with a line from an old text.")}</p>'
         f'{_spotlight(data["by_id"], doc["works"])}'
-        f'<p class="cap">{_both("Yıl, burada gösterilen en eski tanığa aittir; daha eskisi bulunabilir.", "The year is that of the earliest witness cited here; an older one may exist.")} {_made()}</p></section>'
+        f'<p class="cap"><span class="yn">{_both("Yıl, burada gösterilen en eski tanığa aittir; daha eskisi bulunabilir.", "The year is that of the earliest witness cited here; an older one may exist.")} </span>{_made()}</p></section>'
     )
 
     counts = {c: sum(p["category"] == c for p in patterns) for c in CATEGORY}
@@ -350,7 +350,7 @@ def render_index(base_url: str, *, category: str = "", era: str = "", language: 
     form = (
         '<form class="find" id="find" action="/language-change" method="get" role="search"><div class="row">'
         f'<label class="f"><span>{_both("Sözcük ya da konu", "Word or topic")}</span><input type="search" name="q" value="{_e(q)}" autocomplete="off" maxlength="80" data-tr="örneğin göz, iskele, ünlü" data-en="for example göz, iskele, vowel" placeholder="for example göz, iskele, vowel"></label>'
-        f'<label class="f"><span>{_both("Örneklerin dönemi", "Period of the examples")}</span><select name="era">{_option("", "Tüm dönemler", "All periods", era)}{"".join(_option(k, *v, era) for k, v in ERA.items())}</select></label>'
+        f'<label class="f"><span>{_both("Örneklerin dönemi", "Example period")}</span><select name="era">{_option("", "Tüm dönemler", "All periods", era)}{"".join(_option(k, *v, era) for k, v in ERA.items())}</select></label>'
         f'<label class="f"><span>{_both("Kaynak dil", "Source language")}</span><select name="language">{_option("", "Tüm diller", "All languages", language)}{lang_opts}</select></label>'
         f'<button class="btn" type="submit">{_both("Göster", "Show")}</button></div>'
         f'<fieldset class="cats"><legend class="vh">{_both("Tür", "Kind")}</legend><div>{chips}</div></fieldset></form>'

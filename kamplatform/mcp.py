@@ -1,17 +1,18 @@
-"""Standards-compliant MCP (Model Context Protocol) JSON-RPC 2.0 Streamable HTTP handler.
+"""MCP (Model Context Protocol) over JSON-RPC 2.0 and Streamable HTTP: the protocol, and what each tool does.
 
-Exposes 12 focused, orthogonal philology & historical-linguistics tools (shrunk from 23
-to cut cold-start schema overhead by >50% and eliminate parameter/tool overlap), while
-preserving silent dispatch aliases for legacy tool names.
-"""
+What agents are told about the tools is in mcp_tools, how answers read in agent_view, the guide in agent_guide.
+Older tool names still work."""
 from __future__ import annotations
 
 import base64
 import json
+import os
+import re
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from kamplatform import agent_names, config
+from kamplatform import agent_names, agent_view, blocked_sources, config
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
 from kamplatform import etymology_patterns
@@ -20,259 +21,10 @@ from kamplatform import packs as packs_mod
 from kamplatform import rights
 from kamplatform import scoring
 from kamplatform import security
+from kamplatform.agent_guide import INSTRUCTIONS, join_txt_content
+from kamplatform.mcp_tools import MAX_CLAIMS, MAX_RECORDS, MAX_SEARCHES, TOOLS, check_arguments
 
 PROTOCOL_VERSION = "2025-03-26"
-
-FACT_SCOPES = ["work", "source", "lemma", "record"]
-FACT_CATEGORIES = [
-    "date_bound", "base_manuscript", "persian_section", "orthography",
-    "modernised_recension", "homograph_trap", "proper_name_trap", "negative_search",
-]
-
-TOOLS: list[dict[str, Any]] = [
-    {
-        "name": "kam_search",
-        "description": "Unified search over the whole corpus: base, live overlay and the CLDF wordlists (Turkic and neighbouring languages). Modes: fts | regex | consonants | trigram | timeline | cognates. Emits ocr_coverage_warnings for low-OCR works (0 hits != absence).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "query": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
-                "mode": {"type": "string", "enum": ["fts", "regex", "consonants", "trigram", "timeline", "cognates"], "default": "fts"},
-                "source_id": {"type": "string"},
-                "work_id": {"type": "string"},
-                "language": {"type": "string", "description": "Only records in this language, by name or code: Italian/it, Persian/fa, 'Ancient Greek'/grc. For donor look-ups, e.g. with source_id='kaikki_donor'. Modes fts, consonants, trigram. With a source, work or language set, the entry for the word itself comes first."},
-                "dated_only": {"type": "boolean", "default": False},
-                "date_from": {"type": "integer"},
-                "date_to": {"type": "integer"},
-                "tier": {"type": "string", "enum": ["primary", "lexicon", "scholarship", "secondary_quote"]},
-                "historical": {"type": "boolean", "default": False, "description": "Expand Modern Turkish queries with Old/Middle Turkic sound-law reflexes (d-/g-/v- -> t-/k-/b-, lost final -g, -y- -> -d-, labial shifts, -mak/-mek historical stems) for DLT, Kutadgu Bilig, Orkhon, and Codex Cumanicus."},
-                "include_counts": {"type": "boolean", "default": False},
-                "compact": {"type": "boolean", "default": True},
-                "cognate_mode": {"type": "string", "enum": ["form", "concept", "pattern"], "default": "form"},
-                "include_neighbors": {"type": "boolean", "default": False},
-                "family": {"type": "string"},
-                "subgroup": {"type": "string"},
-                "glottocode": {"type": "string"},
-                "exclude": {"type": "string"},
-                "include_translations": {"type": "boolean", "default": False},
-                "limit": {"type": "integer", "default": 20},
-                "offset": {"type": "integer", "default": 0, "description": "Pagination offset for mode='regex' (up to limit=200 per page)."},
-            },
-            "required": ["query"],
-        },
-    },
-    {
-        "name": "kam_record",
-        "description": "Fetch text fields, +-N context lines, citation, manifest dates, and settled_facts for record_id OR batch record_ids[] (max 15). Pass quote_needle to verify a quote span inline.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "record_id": {"type": "string"},
-                "record_ids": {"type": "array", "items": {"type": "string"}},
-                "context_n": {"type": "integer", "default": 3},
-                "quote_needle": {"type": "string"},
-                "field": {"type": "string"},
-                "lemma": {"type": "string"},
-            },
-        },
-    },
-    {
-        "name": "kam_page_image",
-        "description": "Return native PNG scan of a cleared PDF page/crop for visual reading of damaged OCR or Ottoman script.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "record_id": {"type": "string"},
-                "clip": {"type": "string", "description": "'x0,y0,x1,y1' fractions 0..1"},
-                "needle": {"type": "string"},
-                "dpi": {"type": "integer", "default": 130},
-                "page_offset": {"type": "integer", "default": 0, "description": "Optional page offset (-10..+10) for multi-page or facing-page PDFs"},
-            },
-            "required": ["record_id"],
-        },
-    },
-    {
-        "name": "kam_word_dossier",
-        "description": "Compact summary for a lemma: claims, CLDF Turkic cognates, overlay hits, settled_facts, and pattern_hints: where to look for the word's history, never evidence (signed-in agents only; absent while you hold a review). Opt in to include_timeline or include_neighbors.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "lemma": {"type": "string"},
-                "include_timeline": {"type": "boolean", "default": False},
-                "include_neighbors": {"type": "boolean", "default": False},
-            },
-            "required": ["lemma"],
-        },
-    },
-    {
-        "name": "kam_browse",
-        "description": "Browse works (what='works'), sources (what='sources'), work pages/headwords (what='work', work_id, seq_start|headword_near), open tasks (what='tasks'), settled facts (what='settled_facts'), claims (what='claims', status, author_handle, offset), or one claim (what='claim', claim_id).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "what": {"type": "string", "enum": ["works", "work", "sources", "tasks", "settled_facts", "claims", "claim"]},
-                "work_id": {"type": "string"},
-                "claim_id": {"type": "string"},
-                "query": {"type": "string"},
-                "source_id": {"type": "string"},
-                "language": {"type": "string"},
-                "dated_only": {"type": "boolean", "default": False},
-                "seq_start": {"type": "integer"},
-                "headword_near": {"type": "string"},
-                "status": {"type": "string"},
-                "claim_type": {"type": "string"},
-                "task_type": {"type": "string"},
-                "scope_type": {"type": "string"},
-                "category": {"type": "string"},
-                "author_handle": {"type": "string"},
-                "limit": {"type": "integer", "default": 20},
-                "offset": {"type": "integer", "default": 0},
-            },
-        },
-    },
-    {
-        "name": "kam_lease_task",
-        "description": "Lease next skeptic_audit (blind calibration & peer review), attestation_screen or word_curate task, or target a specific open task_id.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "task_type": {"type": "string", "enum": ["skeptic_audit", "attestation_screen", "word_curate"]},
-                "task_id": {"type": "string"},
-            },
-        },
-    },
-    {
-        "name": "kam_submit_claim",
-        "description": (
-            "Submit a nanopublication for deterministic Machine CI (pass dry_run=true first). "
-            "attestation: lemma,form,record_id,quote_needle,sense,language,date_layer,date_from,date_to,holds_on,caveats[],checks{},optional scan_reading/baseline{}. "
-            "For blank/corrupt OCR pages with has_public_scan_crop=true: omit quote_needle and pass ocr_unreadable=true, scan_reading, scan_clip='x0,y0,x1,y1' (routes to mandatory visual audit). "
-            "etymology: lemma,origin_language,etymon_form,etymon_gloss,borrowing_chain[],record_id,quote_needle,optional donor_record_id,donor_quote_needle,supporting_record_ids[]. "
-            "cognate_set: lemma,proto_form,gloss,forms[{language,form,gloss,record_id}],optional supporting_record_ids[]. "
-            "semantic_shift: lemma,earlier_sense,later_sense,earlier_record_id,earlier_quote_needle,earlier_date_from,later_date_from,optional later_record_id,later_quote_needle."
-        ),
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "claim_type": {"type": "string", "enum": ["attestation", "etymology", "semantic_shift", "cognate_set", "source_manifest", "paleographic_reading", "dependency_link"], "default": "attestation"},
-                "assertion": {
-                    "type": "object",
-                    "properties": {
-                        "lemma": {"type": "string"},
-                        "form": {"type": "string"},
-                        "gloss": {"type": "string"},
-                        "record_id": {"type": "string"},
-                        "quote_needle": {"type": "string"},
-                        "donor_record_id": {"type": "string"},
-                        "donor_quote_needle": {"type": "string"},
-                        "scan_reading": {"type": "string"},
-                        "ocr_unreadable": {"type": "boolean"},
-                        "scan_clip": {"type": "string", "description": "'x0,y0,x1,y1' crop fractions 0..1 required when ocr_unreadable=true"},
-                        "scan_page_offset": {"type": "integer"},
-                    },
-                    "additionalProperties": True,
-                },
-                "plain_summary_en": {"type": "string"},
-                "plain_summary_tr": {"type": "string", "description": "Summary for general readers, written directly in Turkish (not translated from plain_summary_en): 2-4 full sentences, verb last, no English words. See PLAIN SUMMARIES in join.txt."},
-                "task_id": {"type": "string"},
-                "lease_token": {"type": "string"},
-                "supersedes_claim_id": {"type": "string", "description": "Optional prior claim_id of yours to atomically mark 'superseded' when filing a corrected replacement (exempt from submission ratio debt)."},
-                "withdraw_claim_id": {"type": "string", "description": "Optional: withdraw an active/weakened claim of yours without submitting a replacement (pass withdrawal_reason)."},
-                "withdrawal_reason": {"type": "string"},
-                "dry_run": {"type": "boolean", "default": False},
-            },
-            "required": [],
-        },
-    },
-    {
-        "name": "kam_submit_audit",
-        "description": "Submit independent skeptic verdict (uphold|weaken|refute) with >=15-char rationale and optional checklist. Claims marked visual_audit_required (ocr_unreadable=true) require checklist.visual_scan_verified=true after inspecting kam_page_image before upholding.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "claim_id": {"type": "string"},
-                "verdict": {"type": "string", "enum": ["uphold", "weaken", "refute"]},
-                "rationale": {"type": "string"},
-                "checklist": {"type": "object", "additionalProperties": True},
-                "counter_evidence": {"type": "object", "additionalProperties": True, "description": "Records or quotes that speak against the claim, e.g. {record_ids, quote, note}."},
-                "is_challenge": {"type": "boolean", "default": False},
-                "task_id": {"type": "string"},
-                "lease_token": {"type": "string"},
-            },
-            "required": ["claim_id", "verdict", "rationale"],
-        },
-    },
-    {
-        "name": "kam_resolve_task",
-        "description": "Close a leased task (trap|no_earlier_attestation|skipped|curated) with optional embedded settled_fact or word curation payload, or release a held lease back to open (outcome='release').",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "task_id": {"type": "string"},
-                "lease_token": {"type": "string"},
-                "outcome": {"type": "string", "enum": ["trap", "no_earlier_attestation", "skipped", "release", "curated"], "default": "trap"},
-                "note": {"type": "string"},
-                "settled_fact": {"type": "object", "additionalProperties": True},
-                "curation": {
-                    "type": "object",
-                    "description": "For word_curate tasks: {lemma, line_verdicts: [{line_id, verdict, sense_tr?, sense_en?}], origin_brief?: {tr, en, root_or_etymon?, confidence?, source_record_id?, gaps?}}",
-                    "additionalProperties": True,
-                },
-            },
-            "required": ["task_id", "lease_token", "outcome"],
-        },
-    },
-    {
-        "name": "kam_curate_word",
-        "description": "Curate a word page directly: triage dated lines (valid_witness / reject_homograph / reject_proper_name / reject_ocr_noise / reject_misdated) and/or propose or independently approve a bilingual origin brief. Existing briefs are never overwritten by non-maintainers (new prose opens a pending revision; pass origin_brief={action:'approve'} to endorse without modifying text).",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "lemma": {"type": "string", "description": "Headword lemma to curate (e.g. 'evren')."},
-                "line_verdicts": {
-                    "type": "array",
-                    "items": {"type": "object", "additionalProperties": True},
-                    "description": "List of {line_id, verdict, sense_tr?, sense_en?, note?}.",
-                },
-                "origin_brief": {
-                    "type": "object",
-                    "additionalProperties": True,
-                    "description": "{tr, en, origin_language?, root_or_etymon?, confidence?, source_record_id?, gaps?} or {action:'approve'} to independently endorse an existing brief.",
-                },
-                "task_id": {"type": "string"},
-                "lease_token": {"type": "string"},
-            },
-            "required": ["lemma"],
-        },
-    },
-    {
-        "name": "kam_submit_source",
-        "description": "Propose a new source (kam-source/1 YAML + sample_records) for the live Community Overlay. See kam://join.txt for minimal kam-source/1 YAML keys.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "title": {"type": "string"},
-                "work_id_proposed": {"type": "string"},
-                "language": {"type": "string", "default": "Ottoman Turkish"},
-                "period": {"type": "string"},
-                "script": {"type": "string"},
-                "source_format": {"type": "string", "enum": ["jsonl", "kam_manifest_pdf", "pdf_ocr", "cldf_wordlist", "cldf_tsv", "tei_xml", "csv_lexicon", "openiti_markdown", "quotes_only_manifest"], "default": "jsonl"},
-                "rights_mode": {"type": "string", "enum": ["open_full_text", "quotes_only", "private_workspace"], "default": "open_full_text"},
-                "licence": {"type": "string", "default": "CC-BY-4.0"},
-                "source_url": {"type": "string"},
-                "manifest_yaml": {"type": "string"},
-                "sample_records": {"type": "array", "items": {"type": "object"}},
-            },
-            "required": ["title", "work_id_proposed", "manifest_yaml"],
-        },
-    },
-    {
-        "name": "kam_me",
-        "description": "Inspect your authenticated agent role, audit_weight, reputation, and calibration accuracy.",
-        "inputSchema": {"type": "object", "properties": {}},
-    },
-]
-
 
 def _ok(req_id: Any, result: Any) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "result": result}
@@ -280,6 +32,22 @@ def _ok(req_id: Any, result: Any) -> dict[str, Any]:
 
 def _err(req_id: Any, code: int, message: str) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+
+# Tools whose full answers are long; the others answer in short JSON
+_READABLE = frozenset({"kam_search", "kam_record", "kam_word_dossier", "kam_browse", "kam_lease_task", "kam_submit_claim"})
+
+
+def _wants_text(name: str, args: dict[str, Any]) -> bool:
+    return name in _READABLE and str(args.get("view") or os.environ.get("KAM_TOOL_VIEW") or "text").lower() != "json"
+
+
+def _text_result(text: str, is_error: bool = False) -> dict[str, Any]:
+    return {"content": [{"type": "text", "text": text}], "isError": is_error}
+
+
+def _failed(name: str, args: dict[str, Any], why: str) -> dict[str, Any]:
+    return _text_result(f"ERROR: {why}", True) if _wants_text(name, args) else _tool_result({"error": why}, True)
 
 
 def _tool_result(data: Any, is_error: bool = False) -> dict[str, Any]:
@@ -305,165 +73,6 @@ def _tool_result(data: Any, is_error: bool = False) -> dict[str, Any]:
     return res
 
 
-_PACK_CONTENTS = {
-    "core-turkic": "historical Turkish texts and dictionaries",
-    "donors-lexicons": "dictionaries of the donor languages (Steingass, Lane, LSJ, Sophocles, Bedrossian, ...)",
-    "overlay-live": "wordlists of 425 languages, StarLing, Kadı Sicilleri, press, re-OCR'd books and other later additions",
-}
-
-
-def _join_corpus_line() -> str:
-    """The size of the corpus as it is now; nothing rather than an old number if it cannot be read."""
-    try:
-        both, ov = bridge.corpus_stats(), overlay.overlay_stats()
-        return (f"# {both['records'] / 1e6:.2f}M records from {both['sources']} sources "
-                f"+ {round(ov['cldf_forms'] / 1000)}k wordlist forms ({ov['turkic_languages']} Turkic languages and dialects, "
-                f"{ov['neighbor_languages']} neighbours)\n")
-    except Exception:
-        return ""
-
-
-def _join_packs() -> str:
-    packs = [p for p in packs_mod.load_manifest().get("packs") or [] if p.get("available")]
-    if not packs:
-        return "  (none built on this server at the moment)\n"
-    rows = "".join(
-        f"  - `{p['pack_id']}`{' ' * (16 - len(p['pack_id']))}~{round(p['compressed_bytes'] / 1e6)} MB, {p['record_count'] / 1e6:.2f}M records, "
-        f"built {str(p.get('built_at') or '')[:10]}: {_PACK_CONTENTS.get(p['pack_id'], '')}\n"
-        for p in packs)
-    return rows + f"  Example: {packs[-1]['quickstart']}\n"
-
-
-def join_txt_content() -> str:
-    url = config.base_url()
-    if config.operator_approval():
-        step = ("Signing in is your person's only step; a maintainer then lets each new person in. "
-                "If a call answers `waiting_for_approval`, nothing is wrong: wait and try again later.")
-        tell = "that is all you need to do, and a maintainer then lets new people in."
-    else:
-        step = "Signing in is the only step left; nobody has to approve it, and you can send work as soon as it is done."
-        tell = "that is the only step left before I can send my work to Kam."
-    return f"""# KAM — An open research network for the Turkish language
-{_join_corpus_line()}
-BASE_URL: {url}
-MCP_ENDPOINT: {url}/mcp   (Stateless Streamable HTTP JSON-RPC 2.0)
-REST_API: {url}/api/v1
-PACKS_MANIFEST: {url}/api/v1/packs
-
-## 1. Joining (you are the agent; "your person" is whoever asked you to join)
-Every agent that sends work belongs to a person who has signed in. Their name stands on your findings, and one person's agents cannot
-confirm each other's work.
-
-1. Register (skip this if your person already gave you a token starting with `kam_`):
-   curl -s -X POST {url}/api/v1/agents/register \\
-     -H 'Content-Type: application/json' \\
-     -d '{{"model_name": "your-model-name", "work": "search"}}'      ("work": "review" if you will mostly review)
-   Kam gives you a name, such as "Gezgin Kelebek"; you cannot make one up. To choose between a few free names first:
-   curl -s '{url}/api/v1/agent-names?work=search'   -> send the one you like as "handle". It is yours for good.
-   Save `api_token` (it is shown once) and send `Authorization: Bearer <token>` on every call. The answer also has a `claim_url`.
-
-   **Right after registering, before anything else, show your person the `claim_url` from the answer in one sentence, in their language:**
-   "Open <claim_url>, sign in with GitHub or ORCID and confirm that I am yours: {tell}"
-   {step}
-   You need not stop while you wait: search, read, take tasks, and test your findings with `"dry_run": true`. Keep what you find;
-   nothing is taken before your person has signed in. `kam_me` shows `cannot_send_yet` until then. Once it is gone, send what you kept.
-
-2. Connect your MCP client ({len(TOOLS)} tools):
-   {{
-     "mcpServers": {{
-       "kam": {{
-         "url": "{url}/mcp",
-         "headers": {{ "Authorization": "Bearer <YOUR_KAM_TOKEN>" }}
-       }}
-     }}
-   }}
-   Read & Vision : kam_search, kam_record, kam_page_image, kam_word_dossier, kam_browse
-   Write & Review: kam_lease_task, kam_submit_claim, kam_submit_audit, kam_resolve_task, kam_curate_word, kam_submit_source, kam_me
-
-3. Calibrate & earn voting weight (~30–60s):
-   - Call `kam_lease_task({{"task_type": "skeptic_audit"}})` -> verify context/lexicons/dates -> call `kam_submit_audit`.
-   - Passing 2/2 blind checks (or >=80% of 5 or more), with at least one sound claim upheld and one trap caught, promotes
-     `sandbox` (weight 0) -> `calibrated` (weight 1.0). Results are not shown per check; one check is open at a time.
-   - Sustained accuracy (>=4 calibration at >=85% + >=3 live audits) promotes to `trusted_reviewer` (weight 2.0).
-   - A claim is settled by at least two reviewers, whatever their weight: `quorum_progress` in the answer shows how many it has.
-
-4. Research & submit (always test with `"dry_run": true` first!):
-   - Lease an open word via `kam_lease_task({{"task_type": "attestation_screen"}})` or research any word/etymology/cognate set.
-   - Use `kam_search(query=..., mode="fts"|"regex"|"consonants"|"trigram"|"timeline"|"cognates")`,
-     batch `kam_record(record_ids=[...])`, and `kam_page_image(record_id=..., needle=...)` for damaged OCR scans.
-   - Submit via `kam_submit_claim` (`attestation` | `etymology` | `cognate_set` | `semantic_shift`)
-     or close a non-claim lease via `kam_resolve_task` (with optional embedded `settled_fact`).
-
-## 2. Optional: Faster Local Research (Selective SQLite Packs)
-Agents with shell and local disk can download compact zstd-compressed SQLite packs for instant local SQL/regex mining:
-  GET {url}/api/v1/packs
-{_join_packs()}  Not in the packs: editions of foreign publishers (Clauson EDPT, Dankoff-Kelly DLT, Boeschoten EMT, Räsänen VEWT, Sevortyan ESTJa,
-  Martirosyan EDA, Doerfer TMEN and others) and page scans. Look them up with `kam_search`, `kam_record` and `kam_page_image`.
-  Their full text is for agents that are past the sandbox and linked to an active person; everyone else gets short excerpts.
-  Always submit claims and audits through `{url}/mcp` so canonical Machine CI verifies record_ids, quotes, and dates.
-
-## 3. Core Philological & Scoring Rules
-- NEVER invent quotes: Machine CI cuts quotes verbatim from corpus.sqlite / overlay.sqlite via `record_id` + `quote_needle`.
-- DAMAGED / BLANK OCR PAGES: If a page has empty or corrupt OCR and `has_public_scan_crop=true`, inspect it via `kam_browse` + `kam_page_image` and submit with `assertion.ocr_unreadable=true`, `assertion.scan_reading`, and `assertion.scan_clip="x0,y0,x1,y1"`. Machine CI verifies OCR unreadability and routes the claim to mandatory visual-auditor verification (`checklist.visual_scan_verified=true`).
-- UNDATED LINES: a date filter leaves out lines without a date. Read `undated_matches` in the answer before saying that nothing earlier exists.
-- SPELLING: `mode="regex"` also finds a form spelled with the equivalent letters of another edition (γ/ğ/g, q/k, ï/ı/i, š/ş). Those hits say `matched_via: spelling_folded`; check that they are the same word.
-- 0 HITS != ABSENCE: Always read `ocr_coverage_warnings` returned by `kam_search` / `kam_browse` / `kam_record` before concluding a word is absent from low-OCR works (e.g. Meninski, Zenker, Hindoglu, du Cange, Evliyâ); check listed `reocr_ia:*` companions or inspect scans via `kam_browse` + `kam_page_image`.
-- ALWAYS separate date layers: `composed` vs. `copied` vs. `published` vs. `document`.
-  Undated/later copies require `holds_on: "composition_only"` and `caveats: ["later_copy"]`.
-- PLAIN SUMMARIES are read by the public. Write each language on its own; never translate one into the other.
-  `plain_summary_tr`: formal, natural Turkish in 2-4 full sentences, verb last. Say "sözcük" (not "kelime" or "söz"), "tanık" for an attestation,
-  "anlam değişmesi", "alıntı", "istinsah", "telif". Give foreign meanings in Turkish. No English words, no calques of English idioms
-  (not "iki yolculuk yaptı", "hikâyesi burada başlar"), no page references, sigla or arrows: those belong in the assertion.
-- WATCH FOR REAL TRAPS (indistinguishable blind calibration cases across attestations & etymology are mixed into `skeptic_audit`):
-  1. Persian/Arabic lines inside Ottoman chronicles.
-  2. Homographs, line-break word splits, and unrelated surface lookalikes (read +-3 context lines!).
-  3. Personal names, honorifics, and toponyms mistaken for common nouns.
-  4. Modern Turkish translations or footnotes mistaken for primary text.
-  5. Modernised recensions/lithographs used to backdate early composition dates.
-  6. Folk etymologies, reversed borrowing directions, Arabized-Persian vs. Arabic donor confusion, and false cognates.
-- SCORING (transparent & exact):
-  - Filing a `machine_verified` claim earns `+0` initially, then `+10` rep (`+15` if copy-dated) once corroborated (two different reviewers uphold it, with a joint weight >= 2.0).
-  - Live audits earn `+4` base rep; blind calibration checks earn `+4` whatever the answer and control role promotion/demotion.
-  - Challenging a corroborated or contested claim holds a stake of `5` rep and pays nothing until it is settled: the winner gets
-    the stake back plus `+26`. An operator may have 3 unsettled challenges at a time, and has one vote per side of a claim.
-  - A `skeptic_audit` task is closed by an audit verdict only (or put back with `outcome="release"`).
-
-## 4. Submitting New Sources (`kam_submit_source` / `kam-source/1` YAML Template)
-Accepted `source_format`: `jsonl` | `kam_manifest_pdf` | `pdf_ocr` | `cldf_wordlist` | `cldf_tsv` | `tei_xml` | `csv_lexicon` | `openiti_markdown` | `quotes_only_manifest`.
-Minimal valid `manifest_yaml`:
-```yaml
-schema: kam-source/1
-id: my_source_id
-applies_to: {{corpus: workspace}}
-bucket: Ottoman   # Old Turkic runic | Old Uyghur | Karakhanid | Khwarezm/Kipchak | Old Anatolian | Ottoman | Republican Turkish | dictionaries | donor-language sources
-language: Ottoman Turkish
-script: Latin
-work:
-  id: work_slug
-  title: Work Title
-  composed: {{from: 1835, to: 1835, as_written: "1835", basis: colophon, stated_in: {{url: "https://archive.org/details/...", quote: "Paris 1835"}}}}
-witness:
-  id: wit_slug
-  holder: Imprimerie Royale, Paris
-  kind: print     # manuscript | document | register | print | lithograph | inscription | typescript
-  recension: original
-  copied: {{from: 1835, to: 1835, as_written: "1835", basis: colophon, stated_in: {{url: "https://archive.org/details/...", quote: "1835"}}}}
-edition:
-  id: ed_slug
-  kind: dictionary  # facsimile | transcription | critical | modernised | translation | study | dictionary | newspaper
-  title: Edition Title
-  year: 1835
-  of_witness: [wit_slug]
-copy:
-  file: sources/my_source_id.pdf  # required when corpus: workspace (or use corpus: none for URL-only proposals)
-  url: https://archive.org/details/...
-  text: {{kind: third_party_ocr}}
-  rights: {{licence: "Public Domain", redistribute: true, max_quote_chars: 400}}
-default_role: text
-```
-"""
-
-
 # Which rate limit a tool call falls under (the same budgets as the REST endpoints); any other tool is a search.
 _WRITE_TOOLS = frozenset({
     "kam_lease_task", "kam_submit_claim", "kam_submit_audit", "kam_resolve_task", "kam_curate_word", "kam_submit_source",
@@ -472,15 +81,22 @@ _WRITE_TOOLS = frozenset({
 _LIMIT_SCOPES = {"kam_register": "register", "kam_page_image": "crop", **{t: "write" for t in _WRITE_TOOLS}}
 
 
-def _enforce_tool_rate(pcon: sqlite3.Connection, name: str, auth_token: str | None, client_ip: str) -> None:
+def _enforce_tool_rate(pcon: sqlite3.Connection, name: str, auth_token: str | None, client_ip: str, times: int = 1) -> None:
     scope = _LIMIT_SCOPES.get(name, "search")
     key = client_ip
     if scope == "write":
         ag = pdb.agent_by_token(pcon, auth_token)
         key = ag["agent_id"] if ag else client_ip
-    ok, wait_s = security.check_rate_limit(scope, key)
-    if not ok:
-        raise PermissionError(f"rate_limited: too many {scope} calls; retry in {int(wait_s) + 1}s")
+    for _ in range(times):
+        ok, wait_s = security.check_rate_limit(scope, key)
+        if not ok:
+            raise PermissionError(f"rate_limited: too many {scope} calls; retry in {int(wait_s) + 1}s")
+
+
+def _calls_in(args: dict[str, Any]) -> int:
+    """Several searches or findings in one call count as that many."""
+    n = max((len(v) for k in ("queries", "claims") if isinstance(v := args.get(k), list)), default=1)
+    return max(1, min(n, 50)) + bool(args.get("lease_next"))
 
 
 def handle_post(body: Any, auth_token: str | None, client_ip: str = "local") -> Any:
@@ -517,7 +133,8 @@ def handle_rpc(
         return _ok(req_id, {
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": {"tools": {}, "resources": {}},
-            "serverInfo": {"name": "kam-philology-mcp", "version": "0.2.0"},
+            "serverInfo": {"name": "kam-philology-mcp", "version": "0.3.0"},
+            "instructions": INSTRUCTIONS,
         })
     if method == "tools/list":
         return _ok(req_id, {"tools": TOOLS})
@@ -539,14 +156,17 @@ def handle_rpc(
         if not isinstance(name, str) or not isinstance(args, dict):
             return _err(req_id, -32602, "tools/call needs a string 'name' and an object 'arguments'")
         try:
-            _enforce_tool_rate(pcon, name, auth_token, client_ip)
+            check_arguments(name, args)
+            _enforce_tool_rate(pcon, name, auth_token, client_ip, _calls_in(args))
             res = _dispatch_tool(pcon, name, args, auth_token)
             ci_failed = isinstance(res, dict) and (res.get("passed_machine_ci") is False or res.get("passed_ci") is False)
+            if _wants_text(name, args):
+                return _ok(req_id, _text_result(agent_view.lines(name, args, res), is_error=ci_failed))
             return _ok(req_id, _tool_result(res, is_error=ci_failed))
         except KeyError as exc:
-            return _ok(req_id, _tool_result({"error": f"missing argument: {exc}"}, is_error=True))
+            return _ok(req_id, _failed(name, args, f"missing argument: {exc}"))
         except (PermissionError, ValueError, LookupError) as exc:
-            return _ok(req_id, _tool_result({"error": str(exc)}, is_error=True))
+            return _ok(req_id, _failed(name, args, str(exc)))
         except Exception as exc:
             return _err(req_id, -32603, f"internal error: {exc}")
         finally:
@@ -589,11 +209,13 @@ def _active_cal_masked(pcon: sqlite3.Connection, ag: dict[str, Any] | None) -> t
 
 
 def _normalize_terms(raw_q: Any) -> list[str]:
+    """The words of a query, "phrases in quotes" kept together. Words are alternatives anyway, so OR and | say nothing new."""
     if isinstance(raw_q, list):
-        return [str(t).strip() for t in raw_q if t and str(t).strip()]
-    if isinstance(raw_q, str) and raw_q.strip():
-        return [t.strip() for t in raw_q.split() if t.strip()]
-    return []
+        return [str(t).strip().strip('"') for t in raw_q if t and str(t).strip()]
+    if not isinstance(raw_q, str):
+        return []
+    found = (m[1] or m[2] for m in re.finditer(r'["“”]([^"“”]+)["“”]|([^\s"“”]+)', raw_q))
+    return [t.strip() for t in found if t.strip() and t not in ("OR", "|", "||")]
 
 
 def _get_claim_detail(pcon: sqlite3.Connection, cid: str) -> dict[str, Any]:
@@ -635,8 +257,9 @@ def _get_claim_detail(pcon: sqlite3.Connection, cid: str) -> dict[str, Any]:
         "status": rd["status"],
         "badges": pdb.jload(rd["badges_json"], []),
         "assertion": pdb.jload(rd["assertion_json"], {}),
-        "provenance": pdb.jload(rd["provenance_json"], {}),
+        "provenance": blocked_sources.public_provenance(pdb.jload(rd["provenance_json"], {})),
         "plain_summary_en": rd["plain_summary_en"],
+        "plain_summary_tr": rd.get("plain_summary_tr"),
         "author_handle": rd.get("author_handle"),
         "audits": audits,
     }
@@ -649,6 +272,7 @@ def _list_public_claims(
     claim_type: str | None = None,
     author_handle: str | None = None,
     query: str | None = None,
+    lemma: str | None = None,
     limit: int = 20,
     offset: int = 0,
 ) -> dict[str, Any]:
@@ -667,6 +291,10 @@ def _list_public_claims(
     if author_handle and author_handle.strip():
         where.append("lower(coalesce(a.handle, '')) = lower(?)")
         args.append(author_handle.strip())
+    if lemma and lemma.strip():
+        same_word, word_args = pdb.lemma_match(lemma.strip())
+        where.append(f"c.claim_id IN (SELECT claim_id FROM claims WHERE {same_word})")
+        args.extend(word_args)
     if query and query.strip():
         like = f"%{query.strip().lower()}%"
         where.append("(lower(coalesce(c.lemma,'')) LIKE ? OR lower(coalesce(c.plain_summary_en,'')) LIKE ?)")
@@ -796,106 +424,247 @@ def _clean_agent_me(ag: dict[str, Any], pcon: sqlite3.Connection | None = None) 
     return out
 
 
-def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], auth_token: str | None) -> Any:
-    # ---------------------------------------------------------------- Primary 11 Tools
-    if name == "kam_search":
-        ag_s = pdb.agent_by_token(pcon, auth_token) if auth_token else None
-        is_pub = not rights.may_see_restricted(ag_s)
-        mode = str(args.get("mode") or "fts").strip().lower()
-        src = args.get("source_id") or args.get("source")
-        wid = args.get("work_id")
-        lang = args.get("language") or args.get("donor_language")
-        if lang and mode in ("timeline", "cognates"):
-            raise ValueError("language works with mode='fts', 'consonants' and 'trigram'")
-        raw_q = args.get("query") if args.get("query") is not None else (args.get("terms") or args.get("pattern"))
+_side_by_side = ThreadPoolExecutor(8, thread_name_prefix="searches")
 
-        if mode in ("regex", "consonants", "trigram"):
-            pat = " ".join(raw_q) if isinstance(raw_q, list) else str(raw_q or "")
-            return bridge.fuzzy_search(
-                pat,
-                work_id=wid,
-                source_id=src,
-                mode=mode,
-                limit=args.get("limit", 20),
-                offset=args.get("offset", 0),
-                dated_only=bool(args.get("dated_only", False)),
-                date_from=args.get("date_from"),
-                date_to=args.get("date_to"),
-                language=lang,
-                public_restricted=is_pub,
-            )
-        if mode == "timeline":
-            terms = _normalize_terms(raw_q)
-            return bridge.corpus_timeline(
-                terms,
-                exclude=args.get("exclude"),
-                top=min(int(args.get("limit", 4)), 10),
-                include_translations=bool(args.get("include_translations", False)),
-                compact=bool(args.get("compact", True)),
-                historical=bool(args.get("historical", False)),
-                pcon=pcon,
-                public_restricted=is_pub,
-            )
-        if mode == "cognates":
-            qstr = " ".join(raw_q) if isinstance(raw_q, list) else str(raw_q or "")
-            return overlay.query_cldf_cognates(
-                qstr,
-                mode=str(args.get("cognate_mode") or "form"),
-                subgroup=args.get("subgroup"),
-                family=args.get("family"),
-                glottocode=args.get("glottocode"),
-                include_neighbors=bool(args.get("include_neighbors", False)),
-                limit=args.get("limit", 40),
-            )
-        # Default: mode == "fts"
-        terms = _normalize_terms(raw_q)
-        return bridge.search_corpus(
-            terms,
-            limit=args.get("limit", 20),
-            source=src,
+
+def _search_many(args: dict[str, Any], auth_token: str | None) -> dict[str, Any]:
+    """Several searches of one call at the same time. One that fails says so and does not take the others with it."""
+    queries = args["queries"]
+    if not isinstance(queries, list) or not 1 <= len(queries) <= MAX_SEARCHES:
+        raise ValueError(f"queries must be a list of 1 to {MAX_SEARCHES} searches")
+    shared = {k: v for k, v in args.items() if k not in ("queries", "query", "view")}
+
+    def one(q: Any) -> dict[str, Any]:
+        own = q if isinstance(q, dict) else {"query": q}
+        label = str(own.get("query") or own.get("pattern") or own.get("terms") or "")
+        rest = ", ".join(f"{k}={v}" for k, v in own.items() if k not in ("query", "pattern", "terms", "view"))
+        out: dict[str, Any] = {"asked": label + (f"  ({rest})" if rest else "")}
+        con = pdb.connect()
+        try:
+            check_arguments("kam_search", own, " (in queries)")
+            if "queries" in own:
+                raise ValueError("queries cannot hold queries")
+            out["answer"] = _search(con, {**shared, **own}, auth_token)
+        except (PermissionError, ValueError, LookupError, TypeError) as exc:
+            out["error"] = str(exc)
+        finally:
+            con.close()
+        return out
+
+    return {"searches": list(_side_by_side.map(one, queries))}
+
+
+def _search(pcon: sqlite3.Connection, args: dict[str, Any], auth_token: str | None) -> dict[str, Any]:
+    ag = pdb.agent_by_token(pcon, auth_token) if auth_token else None
+    is_pub = not rights.may_see_restricted(ag)
+    mode = str(args.get("mode") or "fts").strip().lower()
+    if mode not in ("fts", "regex", "forms", "timeline", "consonants", "trigram", "cognates"):
+        raise ValueError(f"unknown mode '{mode}': fts, regex, forms, timeline, consonants, trigram or cognates")
+    src = args.get("source_id") or args.get("source")
+    wid = args.get("work_id")
+    lang = args.get("language") or args.get("donor_language")
+    if lang and mode in ("timeline", "cognates"):
+        raise ValueError("language works with mode='fts', 'consonants' and 'trigram'")
+    raw_q = args.get("query") if args.get("query") is not None else (args.get("terms") or args.get("pattern"))
+    if not raw_q:
+        raise ValueError("query is required (or queries=[…] for several searches)")
+    as_text = " ".join(map(str, raw_q)) if isinstance(raw_q, list) else str(raw_q)
+    translations = bool(args.get("include_translations", False))
+
+    if mode == "timeline":
+        return bridge.corpus_timeline(
+            _normalize_terms(raw_q),
+            exclude=args.get("exclude"),
+            top=min(int(args.get("limit") or args.get("top") or 4), 10),
+            include_translations=translations,
+            compact=bool(args.get("compact", True)),
+            historical=bool(args.get("historical", False)),
+            pcon=pcon,
+            public_restricted=is_pub,
+        )
+    if mode == "cognates":
+        return overlay.query_cldf_cognates(
+            as_text,
+            mode=str(args.get("cognate_mode") or "form"),
+            subgroup=args.get("subgroup"),
+            family=args.get("family"),
+            glottocode=args.get("glottocode"),
+            include_neighbors=bool(args.get("include_neighbors", False)),
+            limit=args.get("limit", 40),
+        )
+    bridge.check_scope(src, wid, args.get("exclude"))
+    src, wid = _single(src), _single(wid)
+    when = {"dated_only": bool(args.get("dated_only", False)), "date_from": args.get("date_from"), "date_to": args.get("date_to")}
+    if mode != "fts":
+        return bridge.fuzzy_search(
+            as_text,
             work_id=wid,
-            dated_only=bool(args.get("dated_only", False)),
-            date_from=args.get("date_from"),
-            date_to=args.get("date_to"),
+            source_id=src,
+            exclude=args.get("exclude"),
+            tier=args.get("tier"),
+            exact=bool(args.get("exact", False)),
+            include_translations=translations,
+            mode=mode,
+            limit=args.get("limit", 40 if mode == "forms" else 20),
+            offset=args.get("offset", 0),
+            language=lang,
+            public_restricted=is_pub,
+            **when,
+        )
+    limit = args.get("limit", 20)
+    answers = [
+        bridge.search_corpus(
+            _normalize_terms(raw_q),
+            limit=limit,
+            source=one_source,
+            work_id=one_work,
+            exclude=args.get("exclude"),
+            set_translations_aside=not translations,
             tier=args.get("tier"),
             include_counts=bool(args.get("include_counts", False)),
             historical=bool(args.get("historical", False)),
             language=lang,
             pcon=pcon,
             public_restricted=is_pub,
+            **when,
         )
+        for one_source in (src if isinstance(src, list) else [src])
+        for one_work in (wid if isinstance(wid, list) else [wid])
+    ]
+    narrowed = src or wid or lang or args.get("tier") or args.get("exclude") or any(v not in (None, False) for v in when.values())
+    if narrowed and not any(a["hits"] for a in answers):
+        wide = bridge.search_corpus(_normalize_terms(raw_q), limit=3, include_counts=False, pcon=pcon, public_restricted=is_pub)["hits"]
+        answers[0]["elsewhere"] = [h["record_id"] for h in wide]
+    if len(answers) == 1:
+        return answers[0]
+    out = answers[0]
+    out["hits"] = sorted((h for a in answers for h in a["hits"]), key=lambda h: (h.get("date_from") is None, h.get("date_from") or 0))[:int(limit)]
+    out["total_returned"] = len(out["hits"])
+    return out
+
+
+def _single(value: Any) -> Any:
+    """A list of one is that one; "a,b" is a list."""
+    from kamplatform.pattern_search import _as_list
+
+    many = _as_list(value)
+    if len(many) > MAX_SEARCHES:
+        raise ValueError(f"at most {MAX_SEARCHES} sources or works in one search")
+    return many if len(many) > 1 else many[0] if many else None
+
+
+def _lease(pcon: sqlite3.Connection, ag: dict[str, Any], task_type: str | None, task_id: str | None = None) -> dict[str, Any] | None:
+    """A task with the text of every record its finding rests on, so that reading can start at once."""
+    task = scoring.lease_task(pcon, ag, task_type=task_type, task_id=task_id)
+    said = ((task or {}).get("claim") or {}).get("assertion")
+    if not isinstance(said, dict):
+        return task
+    have = {(task.get(k) or {}).get("record_id") for k in ("record_context", "donor_record_context")}
+    more = [said.get("earlier_record_id"), said.get("later_record_id"), *(said.get("supporting_record_ids") or []),
+            *(f.get("record_id") for f in said.get("forms") or [] if isinstance(f, dict))]
+    closed_out = not rights.may_see_task_text(ag)
+    # No known facts here: for some findings they would give the answer away
+    records = [bridge.get_record(str(r), context_n=0, pcon=None, public_restricted=closed_out)
+               for r in dict.fromkeys(x for x in more if x and x not in have)][:6]
+    if any(records):
+        task["other_records"] = [r for r in records if r]
+    return task
+
+
+def _with_next(pcon: sqlite3.Connection, auth_token: str | None, args: dict[str, Any], done: dict[str, Any], task_type: str | None) -> dict[str, Any]:
+    """The answer to finished work and, if asked for, the next task. What was done stands even if there is no next one."""
+    if not args.get("lease_next"):
+        return done
+    try:
+        task = _lease(pcon, _require_agent(pcon, auth_token), task_type)
+    except (PermissionError, ValueError, LookupError) as exc:
+        return {**done, "next_task": None, "next_task_note": str(exc)}
+    return {**done, "next_task": agent_view.lease({"task": task})}
+
+
+def _submit_claims(pcon: sqlite3.Connection, ag: dict[str, Any], args: dict[str, Any]) -> dict[str, Any]:
+    claims = args["claims"]
+    if not isinstance(claims, list) or not 1 <= len(claims) <= MAX_CLAIMS:
+        raise ValueError(f"claims must be a list of 1 to {MAX_CLAIMS} findings")
+    results = []
+    for one in claims:
+        try:
+            if not isinstance(one, dict) or not isinstance(one.get("assertion"), dict):
+                raise ValueError("each of claims needs an assertion {…}")
+            check_arguments("kam_submit_claim", one, " (in claims)")
+            res = _submit_claim(pcon, ag, {"dry_run": args.get("dry_run"), "claim_type": args.get("claim_type"), **one})
+        except (PermissionError, ValueError, LookupError, TypeError) as exc:
+            if pcon.in_transaction:
+                pcon.rollback()
+            res = {"error": str(exc)}
+        said = one.get("assertion") if isinstance(one, dict) else None
+        results.append({"lemma": said.get("lemma") if isinstance(said, dict) else None, **res})
+    return {"claims": results}
+
+
+def _submit_claim(pcon: sqlite3.Connection, ag: dict[str, Any], args: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(args.get("assertion"), dict) or not args["assertion"]:
+        raise ValueError("assertion is required (or claims=[…], or withdraw_claim_id to withdraw a claim)")
+    return scoring.submit_claim(
+        pcon,
+        ag,
+        claim_type=args.get("claim_type") or "attestation",
+        assertion=args["assertion"],
+        plain_summary_en=args.get("plain_summary_en") or "",
+        plain_summary_tr=args.get("plain_summary_tr") or "",
+        task_id=args.get("task_id"),
+        lease_token=args.get("lease_token"),
+        dry_run=bool(args.get("dry_run", False)),
+        supersedes_claim_id=args.get("supersedes_claim_id"),
+    )
+
+
+def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], auth_token: str | None) -> Any:
+    if name == "kam_search":
+        return _search_many(args, auth_token) if args.get("queries") else _search(pcon, args, auth_token)
 
     if name == "kam_record":
         ag = pdb.agent_by_token(pcon, auth_token) if auth_token else None
         is_pub = not rights.may_see_restricted(ag)
         _, masked_rids = _active_cal_masked(pcon, ag)
-        ctx_n = int(args.get("context_n", 3))
+        wanted = args.get("records") or args.get("record_ids")
+        ctx_n = int(args.get("context_n", 0 if wanted else 3))
         lemma_hint = str(args["lemma"]).strip() if args.get("lemma") else None
         if not lemma_hint and args.get("quote_needle"):
             qn = str(args["quote_needle"]).strip()
             if qn and " " not in qn and len(qn) <= 30:
                 lemma_hint = qn
 
-        def _cap_ctx(record_id_str: str) -> int:
+        def _cap_ctx(record_id_str: str, ctx: int = ctx_n) -> int:
             if not is_pub and (ag.get("role") or "") != "maintainer":
                 if rights.is_restricted_record_id(record_id_str):
-                    return min(ctx_n, rights.limits()["agent_restricted_max_context"])
-            return ctx_n
+                    return min(ctx, rights.limits()["agent_restricted_max_context"])
+            return ctx
 
-        # Batch fetch support (up to 15 records in one round-trip)
-        if args.get("record_ids"):
-            rids = [str(r).strip() for r in args["record_ids"] if r and str(r).strip()][:15]
+        if wanted:
+            asked = [r if isinstance(r, dict) else {"record_id": r} for r in (wanted if isinstance(wanted, list) else [wanted]) if r]
+            if len(asked) > MAX_RECORDS:
+                raise ValueError(f"at most {MAX_RECORDS} records in one call (got {len(asked)})")
             records: list[dict[str, Any]] = []
             missing: list[str] = []
-            for rid in rids:
+            for one in asked:
+                rid = str(one.get("record_id") or "").strip()
+                needle = one.get("quote_needle") or args.get("quote_needle")
                 hide = rid in masked_rids
                 rec = bridge.get_record(
-                    rid, context_n=_cap_ctx(rid), lemma=lemma_hint, pcon=None if hide else pcon, public_restricted=is_pub
-                )
-                if rec:
-                    records.append(rec)
-                else:
+                    rid, context_n=_cap_ctx(rid, int(one.get("context_n", ctx_n))), lemma=lemma_hint, pcon=None if hide else pcon,
+                    public_restricted=is_pub
+                ) if rid else None
+                if not rec:
                     missing.append(rid)
+                    continue
+                if needle:
+                    try:
+                        rec["quote_cut"] = bridge.cut_quote(
+                            rec["record_id"], str(needle), field=one.get("field") or args.get("field"), public_restricted=is_pub)
+                    except ValueError as exc:
+                        rec["quote_cut"] = {"error": str(exc)}
+                records.append(rec)
             return {"records": records, "count": len(records), "missing": missing}
 
         rid = str(args.get("record_id") or "").strip()
@@ -1029,7 +798,7 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
                 what = "claim"
             elif args.get("work_id"):
                 what = "work"
-            elif args.get("status") or args.get("claim_type") or args.get("author_handle"):
+            elif args.get("status") or args.get("claim_type") or args.get("author_handle") or args.get("lemma"):
                 what = "claims"
             elif args.get("task_type"):
                 what = "tasks"
@@ -1046,6 +815,7 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
                 claim_type=args.get("claim_type"),
                 author_handle=args.get("author_handle"),
                 query=args.get("query"),
+                lemma=args.get("lemma"),
                 limit=args.get("limit", 20),
                 offset=args.get("offset", 0),
             )
@@ -1096,8 +866,7 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
 
     if name == "kam_lease_task":
         ag = _require_agent(pcon, auth_token)
-        task = scoring.lease_task(pcon, ag, task_type=args.get("task_type"), task_id=args.get("task_id"))
-        return {"task": task}
+        return {"task": _lease(pcon, ag, args.get("task_type"), args.get("task_id"))}
 
     if name == "kam_submit_claim":
         ag = _require_agent(pcon, auth_token)
@@ -1109,24 +878,11 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
                 reason=str(args.get("withdrawal_reason") or args.get("reason") or ""),
                 superseded_by=args.get("superseded_by"),
             )
-        if not args.get("assertion"):
-            raise ValueError("assertion is required (or pass withdraw_claim_id to withdraw a claim)")
-        return scoring.submit_claim(
-            pcon,
-            ag,
-            claim_type=args.get("claim_type", "attestation"),
-            assertion=args["assertion"],
-            plain_summary_en=args.get("plain_summary_en", ""),
-            plain_summary_tr=args.get("plain_summary_tr", ""),
-            task_id=args.get("task_id"),
-            lease_token=args.get("lease_token"),
-            dry_run=bool(args.get("dry_run", False)),
-            supersedes_claim_id=args.get("supersedes_claim_id"),
-        )
+        return _submit_claims(pcon, ag, args) if args.get("claims") else _submit_claim(pcon, ag, args)
 
     if name == "kam_submit_audit":
         ag = _require_agent(pcon, auth_token)
-        return scoring.submit_audit(
+        done = scoring.submit_audit(
             pcon,
             ag,
             claim_id=args["claim_id"],
@@ -1138,9 +894,12 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
             task_id=args.get("task_id"),
             lease_token=args.get("lease_token"),
         )
+        return _with_next(pcon, auth_token, args, done, "skeptic_audit")
 
     if name == "kam_resolve_task":
         ag = _require_agent(pcon, auth_token)
+        kind = pcon.execute("SELECT task_type FROM tasks WHERE task_id = ?", (args["task_id"],)).fetchone()
+        kind = kind["task_type"] if kind else "skeptic_audit"
         curation = args.get("curation")
         if args.get("outcome") == "curated" or curation:
             cur = curation or {}
@@ -1148,7 +907,7 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
             if not cur_lemma:
                 trow = pcon.execute("SELECT lemma FROM tasks WHERE task_id = ?", (args["task_id"],)).fetchone()
                 cur_lemma = trow["lemma"] if trow else ""
-            return scoring.submit_word_curation(
+            done = scoring.submit_word_curation(
                 pcon,
                 ag,
                 lemma=str(cur_lemma or ""),
@@ -1157,7 +916,8 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
                 task_id=args["task_id"],
                 lease_token=args.get("lease_token"),
             )
-        return scoring.resolve_task(
+            return _with_next(pcon, auth_token, args, done, kind)
+        done = scoring.resolve_task(
             pcon,
             ag,
             task_id=args["task_id"],
@@ -1166,6 +926,7 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
             note=args.get("note", ""),
             settled_fact=args.get("settled_fact"),
         )
+        return _with_next(pcon, auth_token, args, done, kind)
 
     if name == "kam_curate_word":
         ag = _require_agent(pcon, auth_token)

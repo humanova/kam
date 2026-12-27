@@ -1,6 +1,6 @@
 """Keeps word pages ready, in a process of its own so that readers never wait for it.
 
-It keeps the side index of the overlay current (see hit_index) and builds, one after another, the pages of words that
+It keeps the side index of the overlay (see hit_index) and the pattern index (see pattern_index) current and builds, one after another, the pages of words that
 agents have worked on and that have no stored page for the corpus as it is now. The server starts it; `KAM_WARM=0`
 turns it off. Only one runs per project folder, whoever starts it.
 """
@@ -21,7 +21,7 @@ from pathlib import Path
 from kamcorpus import config as corpus_config
 from kamplatform import config
 from kamplatform import db as pdb
-from kamplatform import hit_index, word_entry
+from kamplatform import hit_index, pattern_index, word_entry
 
 
 def missing(con) -> list[str]:
@@ -38,6 +38,14 @@ def missing(con) -> list[str]:
         if key not in have:
             words[key] = None
     return list(words)
+
+
+def index_patterns() -> subprocess.Popen | None:
+    """Rebuild the pattern index, if it is out of date, behind everything else the machine has to do."""
+    if all(pattern_index.is_current(p) for _, p in pattern_index.databases() if p.exists()):
+        return None
+    workers = max(1, (os.cpu_count() or 2) // 2)
+    return subprocess.Popen([sys.executable, "-m", "kamplatform.pattern_index", str(workers)], preexec_fn=lambda: os.nice(15))
 
 
 def run(parent: int | None = None) -> None:
@@ -58,11 +66,14 @@ def run(parent: int | None = None) -> None:
     threading.Thread(target=hit_index.keep_current, args=(stop,), daemon=True).start()
     db = config.overlay_db_path()
     failed: set[str] = set()
+    indexing, next_try = None, 0.0
     while not orphaned():
         # Without the side index a common word takes minutes, and an import would make every page stale again.
         if not hit_index.is_current(db):
             time.sleep(5)
             continue
+        if (indexing is None or indexing.poll() is not None) and time.monotonic() >= next_try:
+            indexing, next_try = index_patterns(), time.monotonic() + 300      # an import may outdate it while it is built
         with contextlib.closing(pdb.connect()) as con:
             todo = [w for w in missing(con) if w not in failed]
             for word in todo[:50]:
@@ -78,6 +89,8 @@ def run(parent: int | None = None) -> None:
         if not todo:
             time.sleep(20)
     stop.set()
+    if indexing and indexing.poll() is None:
+        indexing.terminate()
 
 
 def _same_data() -> dict:
@@ -87,7 +100,7 @@ def _same_data() -> dict:
         for p in sorted(d.glob("*.yaml")):
             h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
     dbs = (config.overlay_db_path(), corpus_config.corpus_db())
-    return {"entry_version": word_entry.ENTRY_VERSION, "manifests": h.hexdigest(),
+    return {"entry_version": f"{word_entry.ENTRY_VERSION}|{word_entry.ENTRY_RULES}", "manifests": h.hexdigest(),
             "databases": [[p.stat().st_size, int(p.stat().st_mtime)] if p.exists() else None for p in dbs]}
 
 

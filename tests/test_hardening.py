@@ -12,7 +12,7 @@ import urllib.parse
 import pytest
 from fastapi.testclient import TestClient
 
-from kamplatform import backup, blocked_sources, config, corpus_bridge as bridge, db as pdb, mcp, operators as ops, overlay
+from kamplatform import backup, blocked_sources, config, corpus_bridge as bridge, db as pdb, mcp, operators as ops, overlay, pattern_index
 from kamplatform import scoring, security, verifier, word_entry
 from kamplatform.app import create_app
 
@@ -411,6 +411,34 @@ def test_remarks_about_a_blocked_source_are_left_out_of_notes(monkeypatch):
     assert blocked_sources.drop_remarks("Nothing to leave out?") == "Nothing to leave out?" and blocked_sources.drop_remarks(None) is None
     monkeypatch.setenv("KAM_BLOCKED_SOURCES", "/nowhere/names.txt")
     assert blocked_sources.drop_remarks(note) == note and not blocked_sources.named_in(note)
+
+
+def test_date_notes_leave_out_such_remarks_in_every_answer(con, monkeypatch):
+    note, told = "Written 1350? Çınarşi cites 1354?", "Written 1350?"
+    c = overlay.connect(create=True)
+    c.execute("INSERT INTO sources (source_id, name, created_at) VALUES ('press', 'Press', 'x')")
+    c.execute("INSERT INTO works (work_id, source_id, title, date_text, metadata_json, created_at) VALUES ('press:w', 'press', 'W', ?, '{}', 'x')", (note,))
+    overlay._insert_record(c, {"record_id": "press:w:1", "source_id": "press", "work_id": "press:w", "body": "kocaman zurnapa geldi", "date_text": note, "date_from": 1350})
+    c.commit()
+    c.close()
+    monkeypatch.setattr(pattern_index, "usable", lambda: False)
+    answers = {
+        "record": bridge.get_record("press:w:1"),
+        "overlay": overlay.search_overlay(["zurnapa"], limit=5),
+        "search": bridge.search_corpus(["zurnapa"]),
+        "timeline": bridge.corpus_timeline(["zurnapa"]),
+        "pattern": bridge.fuzzy_search("zurn[ae]pa", work_id="press:w"),
+        "works": bridge.list_works(source_id="press"),
+    }
+    assert pattern_index.build(config.overlay_db_path(), workers=1)
+    monkeypatch.setattr(pattern_index, "usable", lambda: True)
+    answers["indexed pattern"] = bridge.fuzzy_search("zurn[ae]pa", work_id="press:w")
+    for name, answer in answers.items():
+        text = json.dumps(answer, ensure_ascii=False, default=str)
+        assert "press:w" in text and not blocked_sources.named_in(text), name
+    assert answers["record"]["date_text"] == answers["overlay"][0]["date_text"] == told
+    kept = blocked_sources.public_provenance({"date_text": note, "quote": "Çınarşi der ki"})
+    assert kept == {"date_text": told, "quote": "Çınarşi der ki"}, "a quoted line is never changed"
 
 
 def test_reviewers_are_told_when_a_loan_hypothesis_meets_a_pan_turkic_root(con, monkeypatch):

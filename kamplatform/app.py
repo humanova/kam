@@ -61,10 +61,7 @@ _DETAIL_PROVENANCE = frozenset({
 
 
 def _public_provenance(stored: str | None) -> dict[str, Any]:
-    prov = pdb.jload(stored, {})
-    if isinstance(prov, dict) and prov.get("date_text"):
-        prov["date_text"] = blocked_sources.drop_remarks(prov["date_text"])
-    return prov
+    return blocked_sources.public_provenance(pdb.jload(stored, {}))
 
 
 def _serialize_claim(row: dict[str, Any], include_audits: list[dict[str, Any]] | None = None) -> dict[str, Any]:

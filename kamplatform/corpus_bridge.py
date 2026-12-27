@@ -9,6 +9,7 @@ import re
 import sqlite3
 import threading
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,7 @@ from kamplatform import blocked_sources
 from kamplatform import config
 from kamplatform import db as pdb
 from kamplatform import overlay
+from kamplatform import pattern_index, pattern_search
 from kamplatform import rights
 
 # Rights gating per corpus/curation/RIGHTS.md:
@@ -162,6 +164,60 @@ def _known_source_ids() -> set[str]:
         finally:
             ocon.close()
     return sids
+
+
+def check_scope(source_id: Any = None, work_id: Any = None, exclude: Any = None) -> None:
+    """ValueError for a source or work Kam does not have: without it a typing error reads like "not found in this book"."""
+    import difflib
+
+    def wrong(given: Any, known: set[str], what: str) -> None:
+        for one in pattern_search._as_list(given):
+            if one not in known:
+                tail = one.rsplit(":", 1)[-1].lower()
+                near = difflib.get_close_matches(one, known, n=4, cutoff=0.6) or [k for k in sorted(known) if tail and tail in k.lower()][:4]
+                raise ValueError(f"there is no {what} '{one}'." + (f" Did you mean: {', '.join(near)}?" if near else
+                                 f" kam_browse(what='{what}s', query=…) lists them."))
+
+    if source_id:
+        wrong(source_id, _known_source_ids(), "source")
+    if work_id:
+        wrong(work_id, _known_work_ids(), "work")
+    if exclude:
+        wrong(exclude, _known_source_ids() | _known_work_ids(), "source")
+
+
+@functools.lru_cache(maxsize=1)
+def _base_work_ids() -> frozenset[str]:
+    con = _ro_con()
+    try:
+        return frozenset(r[0] for r in con.execute("SELECT work_id FROM works"))
+    finally:
+        con.close()
+
+
+def _known_work_ids() -> set[str]:
+    return set(_base_work_ids()) | set(overlay.work_record_counts())
+
+
+def _add_entry_text(hits: list[dict[str, Any]]) -> None:
+    """A dictionary hit on the headword shows only the headword; add the beginning of the entry, so that it can be judged
+    without fetching the record."""
+    bare = [h for h in hits if h.get("tier") == "lexicon" and len(h.get("context") or "") < 80 and h.get("record_id")]
+    for in_overlay in (False, True):
+        ids = [h["record_id"] for h in bare if bool(h.get("in_overlay")) == in_overlay]
+        con = (overlay.connect(create=False) if in_overlay else _ro_con()) if ids else None
+        if con is None:
+            continue
+        try:
+            text = {r[0]: r for r in con.execute(
+                f"SELECT record_id, gloss, body{', NULL' if in_overlay else ', extra'} FROM records WHERE record_id IN ({','.join('?' * len(ids))})", ids)}
+        finally:
+            con.close()
+        for h in bare:
+            r = text.get(h["record_id"])
+            entry = max((decode_display_text({"extra": r[3]}, x) for x in (r[1], r[2]) if x), key=len, default="") if r else ""
+            if len(entry) > len(h.get("context") or ""):
+                h["entry_text"] = entry[:420]
 
 
 def _base_work_counts() -> dict[str, int]:
@@ -433,6 +489,15 @@ def validate_scan_clip(clip: Any) -> str:
 
 VALID_TIERS = ("primary", "lexicon", "scholarship", "secondary_quote")
 
+
+def wanted_tiers(tier: str | list[str] | None) -> frozenset[str]:
+    """One tier, several, or "a,b". Empty means all of them."""
+    wanted = frozenset(t.lower() for t in pattern_search._as_list(tier))
+    unknown = sorted(wanted - set(VALID_TIERS))
+    if unknown:
+        raise ValueError(f"invalid tier={', '.join(unknown)!r}; allowed: {', '.join(VALID_TIERS)}")
+    return wanted
+
 # Non-primary modern translations / Wiktionary / DLT index works dated <=1072 in base corpus.sqlite
 # that otherwise starve ORDER BY date_from LIMIT before 1257-1550 primary witnesses are even fetched.
 _PRIMARY_PASS_EXCL_SOURCES = frozenset({
@@ -510,12 +575,12 @@ def language_name(language: str | None) -> str | None:
 
 def _undated_matches(
     terms: list[str], source: str | None, work_id: str | None, manifest_dated: frozenset[str] | None,
-    exclude: dict[str, Any], tier: str | None, date_to: int | None, language: str | None = None,
+    exclude: dict[str, Any], tiers: frozenset[str], date_to: int | None, language: str | None = None,
 ) -> dict[str, Any] | None:
     """How many lines of old texts match `terms` but have no date, with a few of them."""
     if not work_id:
         exclude = {**exclude, "exclude_units": _NOT_OLD_TEXT_UNITS}
-    want = tier or (None if work_id else "primary")
+    want = tiers or (None if work_id else {"primary"})
 
     def keep(h: dict[str, Any]) -> bool:
         if language and not ksearch.language_is(h["language"], language.lower()):
@@ -524,7 +589,7 @@ def _undated_matches(
             period = ktimeline.bucket(h["source_id"], h["work_id"], h["language"], h["unit_type"], h["script"])
             if PERIOD_BEGINS.get(period, 0) > int(date_to):
                 return False
-        return not want or kledger.tier_of(h)[0] == want
+        return not want or kledger.tier_of(h)[0] in want
 
     con = _search_con()
     try:
@@ -545,6 +610,87 @@ def _undated_matches(
     return _undated_note(n + n_ov, (examples + extra)[:UNDATED_EXAMPLES])
 
 
+# Sound laws of inherited words say nothing about a word borrowed from these languages.
+_LENDERS = re.compile(r"\b(?:Arabic|Persian|French|Italian|Venetian|Greek|Latin|English|German|Russian|Armenian|Spanish|Hungarian)\b")
+_INHERITED = re.compile(r"\b(?:Proto|Common|Old|Middle|Oghuz|Kipchak)[- ]Turkic\b|Karakhanid")
+_SAME_CONSONANT = str.maketrans({"b": "p", "d": "t", "g": "k", "c": "ç", "ğ": "k", "q": "k"})
+
+
+@functools.lru_cache(maxsize=4096)
+def _said_of_origin(word: str) -> tuple[str, ...]:
+    con = _ro_con()
+    try:
+        return tuple(r[0] for r in con.execute(
+            "SELECT etymology FROM records WHERE headword = ? AND source_id = 'kaikki' AND language = 'Turkish' AND etymology <> ''", (word,)))
+    except sqlite3.Error:
+        return ()
+    finally:
+        con.close()
+
+
+def is_loan(word: str, lender: str = "") -> bool:
+    """True if the dictionary derives every Turkish word of this spelling from a language that is not Turkic
+    (and, if `lender` is given, names that language)."""
+    said = _said_of_origin(word)
+    return all(lender in s for s in said) and bool(said) and all(_LENDERS.search(s) and not _INHERITED.search(s) for s in said)
+
+
+def older_shapes(terms: list[str]) -> tuple[list[str], list[str]]:
+    """(older shapes to search, shapes made by rule that are left out). A loan can change its vowels and its voicing
+    (hesap, hisab), but not by the laws of inherited words: künye has no older *künde, which is another word."""
+    keep, drop = [], []
+    for shape in ktimeline.diachronic_variants(terms):
+        keep.append(shape)
+    loans = {t for t in terms if is_loan(t.strip().lower())}
+    if not loans or len(loans) < len([t for t in terms if t.strip()]):
+        return keep, drop                   # whose shape is whose is not known when words are mixed
+    read = {f for t in loans for f in (*old_forms.search_forms(t.lower()), *ktimeline._HISTORICAL_REFLEXES.get(t.lower(), ()))}
+    bones = {_bones(t) for t in loans}
+    for shape in list(keep):
+        if shape not in read and _bones(shape) not in bones:
+            keep.remove(shape)
+            drop.append(shape)
+    return keep, drop
+
+
+def _bones(word: str) -> str:
+    return re.sub(r"[aâeıîioöuûü]", "", word.lower().strip("=*")).translate(_SAME_CONSONANT)
+
+
+_CUT_WORD = re.compile(r"\w[-¬]\s*$")
+
+
+def is_cut_word(terms: list[str], context: str | None) -> bool:
+    """True if the term stands in the line only as the tail of a hyphenated word: `nen` in "görü- nen"."""
+    text = ksearch.skeleton(context or "")
+    seen = False
+    for t in terms:
+        t = ksearch.skeleton(t.strip("=* "))
+        if not t or " " in t:
+            return False
+        for m in re.finditer(rf"(?<!\w){re.escape(t)}(?!\w)", text):
+            if not _CUT_WORD.search(text[max(0, m.start() - 4):m.start()]):
+                return False
+            seen = True
+    return seen
+
+
+def _that_occur(forms: list[str]) -> list[str]:
+    """Those of the forms that the corpus really has, so that nobody goes looking for a spelling made up by rule."""
+    if not forms:
+        return []
+    try:
+        cons = [c for _, c in ksearch.connections()]
+        try:
+            return [f for f in forms if (q := ksearch.term(f)) and any(
+                c.execute("SELECT 1 FROM n.records_norm x WHERE x.sk MATCH ? LIMIT 1", (q,)).fetchone() for c in cons)]
+        finally:
+            for c in cons:
+                c.close()
+    except sqlite3.Error:
+        return forms
+
+
 def search_corpus(
     terms: list[str],
     *,
@@ -554,24 +700,28 @@ def search_corpus(
     dated_only: bool = False,
     date_from: int | None = None,
     date_to: int | None = None,
-    tier: str | None = None,
+    tier: str | list[str] | None = None,
     include_counts: bool = True,
     historical: bool = False,
     language: str | None = None,
     pcon: sqlite3.Connection | None = None,
     public_restricted: bool = True,
+    exclude: str | list[str] | None = None,
+    set_translations_aside: bool = False,
 ) -> dict[str, Any]:
+    """`set_translations_aside`: count hits in a modern translator's or editor's words instead of listing them among the
+    old lines (searches over all texts only)."""
     import difflib
 
     language = language_name(language)
+    left_out = set(pattern_search._as_list(exclude))
     clean_terms = list(dict.fromkeys(t.strip() for t in terms if t and t.strip()))
     if not clean_terms:
         raise ValueError("at least one non-empty search term is required")
     limit = max(1, min(int(limit), 100))
 
-    tier_clean = tier.strip().lower() if (tier and str(tier).strip()) else None
-    if tier_clean and tier_clean not in VALID_TIERS:
-        raise ValueError(f"invalid tier={tier_clean!r}; allowed: {', '.join(VALID_TIERS)}")
+    tiers = wanted_tiers(tier)
+    only_old_texts = tiers <= {"primary"}               # true too when no tier is asked for
 
     warnings: list[str] = []
     src_clean = source.strip() if (source and source.strip()) else None
@@ -587,7 +737,7 @@ def search_corpus(
     # (final stop voicing, voiced inflections like kiremit->kiremid*, Arabic vowel syncope devir->devr, etc.)
     expanded_variants = ktimeline.morph_variants(clean_terms)
     arabic_twin_variants = kottoman.expand_arabic_script_terms(clean_terms)
-    historical_variants = ktimeline.diachronic_variants(clean_terms) if historical else []
+    historical_variants, shapes_left_out = older_shapes(clean_terms) if historical else ([], [])
     # Allow inflectional suffixes on >=4-char single-word historical stems (e.g. oğul->oğul*, ögünç->ögünçke, hisab->hisabda)
     historical_search_terms = list(historical_variants)
     for hv in historical_variants:
@@ -653,7 +803,10 @@ def search_corpus(
         clean_terms, expanded_variants + arabic_twin_variants + historical_variants + old_heads) if scoped else None
     # Dictionaries list a verb under its stem (gel-), which a search for gelmek does not reach
     stems = ksearch.verb_stems(t.lower() for t in clean_terms) + [h[:-1] for h in old_heads if h.endswith("-")]
-    use_primary_exclusions = (not scoped) and (tier_clean in (None, "primary"))
+    use_primary_exclusions = (not scoped) and only_old_texts
+    set_translations_aside = set_translations_aside and not scoped and only_old_texts
+    if left_out or set_translations_aside:
+        fetch_limit = min(400, fetch_limit * 4)         # what is left out must not leave the page empty
     con = _search_con()
     try:
         skip_base = False
@@ -691,7 +844,7 @@ def search_corpus(
                 hits = [h for h in verb_entries if h["headword_rank"] <= 3] + hits
             # If caller did not restrict tier and primary-filtered pass returned fewer than limit,
             # top up from unfiltered search so lexicon/dictionary/Wiktionary queries still return results.
-            if use_primary_exclusions and tier_clean is None and len(hits) < limit:
+            if use_primary_exclusions and not tiers and len(hits) < limit:
                 extra_unfilt = ksearch.search(
                     search_terms,
                     limit=limit,
@@ -753,7 +906,7 @@ def search_corpus(
             continue
         if date_to is not None and (h.get("date_from") or h.get("date_to") or 999999) > int(date_to):
             continue
-        if tier_clean and h_tier != tier_clean:
+        if tiers and h_tier not in tiers:
             continue
         base_hits.append(h)
 
@@ -766,7 +919,7 @@ def search_corpus(
         dated_only=dated_only,
         date_from=date_from,
         date_to=date_to,
-        primary_first=(tier_clean in (None, "primary")),
+        primary_first=only_old_texts,
         language=language,
         headword_rank=headword_rank,
     )
@@ -787,7 +940,7 @@ def search_corpus(
                 date_from=oh.get("date_from"),
             )[0]
         oh["tier"] = oh_tier
-        if tier_clean and oh_tier != tier_clean:
+        if tiers and oh_tier not in tiers:
             continue
         ov_filtered.append(oh)
     ov_hits = ov_filtered
@@ -821,8 +974,9 @@ def search_corpus(
         non_text = 1 if (role and role not in kmf.TEXT_ROLES) else 0
         # For broad corpus-wide queries, sort primary texts chronologically (earliest first) across base + overlay
         return (
-            tr if not tier_clean else 0,
+            tr if len(tiers) != 1 else 0,
             non_text,
+            1 if item.get("cut_word") else 0,
             item.get("headword_rank", 0),
             0 if df is not None else 1,
             int(df) if df is not None else 999999,
@@ -830,6 +984,25 @@ def search_corpus(
             item.get("record_id") or "",
         )
 
+    aside: dict[str, int] = {}
+    aside_ids: list[str] = []
+    if left_out:
+        combined = [h for h in combined if not left_out & {h.get("source_id"), h.get("work_id")}]
+    if set_translations_aside:
+        kept = []
+        for h in combined:
+            voice = pattern_search.modern_voice(h["record_id"], h.get("work_id"), h.get("source_id"), h.get("unit_type")) or (
+                "translation" if h.get("hit_field") == "translation" else None)
+            if voice:
+                aside[voice] = aside.get(voice, 0) + 1
+                aside_ids.append(h["record_id"])
+            else:
+                kept.append(h)
+        combined = kept
+
+    for item in combined:
+        if is_cut_word(clean_terms, item.get("context")):
+            item["cut_word"] = True
     combined.sort(key=_hit_sort_key)
 
     for item in combined:
@@ -857,8 +1030,10 @@ def search_corpus(
         hits = selected[:limit]
 
     for h in hits:
-        if h.get("date_text") and "?" in str(h["date_text"]):
-            h["date_uncertain"] = True
+        if h.get("date_text"):
+            h["date_text"] = blocked_sources.drop_remarks(str(h["date_text"]))
+            if "?" in h["date_text"]:
+                h["date_uncertain"] = True
         if h.get("work_id"):
             work_ids.append(h["work_id"])
         if h.get("source_id"):
@@ -896,12 +1071,17 @@ def search_corpus(
         "hits": hits,
         "settled_facts": facts,
     }
+    if aside:
+        out["set_aside"] = {
+            "count": sum(aside.values()), "whose": aside, "examples": aside_ids[:5],
+            "note": "Matches in the words of modern translators and editors, not in the old text. "
+                    "Pass include_translations=true to see them."}
     if dated_only or date_from is not None or date_to is not None:
         und = _undated_matches(
             search_terms, src_clean, wid_clean, manifest_dated or _manifest_dated_primary_works(),
             {"exclude_sources": _PRIMARY_PASS_EXCL_SOURCES, "exclude_works": _PRIMARY_PASS_EXCL_WORKS,
              "exclude_units": _PRIMARY_PASS_EXCL_UNITS} if use_primary_exclusions else {},
-            tier_clean, date_to, language,
+            tiers, date_to, language,
         )
         if und:
             out["undated_matches"] = und
@@ -922,9 +1102,11 @@ def search_corpus(
             if h.get("tier") == "primary" and h.get("date_from") is not None
         ]
         if not dated_prim_years or min(dated_prim_years) > 1350:
-            hint_vars = ktimeline.diachronic_variants(clean_terms, max_per_term=6)
+            hint_vars = _that_occur(older_shapes(clean_terms)[0])
             if hint_vars:
                 out["historical_variants_hint"] = hint_vars[:8]
+    if shapes_left_out:
+        out["shapes_left_out"] = shapes_left_out
     if companion_wids:
         out["manifest_companion_work_ids"] = companion_wids
     if ocr_warns:
@@ -939,6 +1121,7 @@ def search_corpus(
                 "Persian, Greek or Ancient Greek; a missing entry does not show that the word is absent from the language.")
     if warnings:
         out["warnings"] = warnings
+    _add_entry_text(out["hits"])
     if public_restricted:
         focus_term = clean_terms[0].lstrip("=").rstrip("*") if clean_terms else None
         out["hits"] = rights.redact_search_hits(out["hits"], focus=focus_term)
@@ -978,7 +1161,7 @@ def _clean_timeline_hit(item: dict[str, Any], compact: bool) -> dict[str, Any]:
             "context": ctx,
         }
         if d.get("date_text") and "?" in str(d.get("date_text")):
-            out_item["date_text"] = str(d["date_text"])[:120]
+            out_item["date_text"] = blocked_sources.drop_remarks(str(d["date_text"]))[:120]
             out_item["date_uncertain"] = True
         if d.get("in_overlay"):
             out_item["in_overlay"] = True
@@ -1002,7 +1185,7 @@ def corpus_timeline(
         raise ValueError("at least one non-empty search term is required")
     top = max(1, min(int(top), 15))
     morph_added = ktimeline.morph_variants(clean_terms)
-    hist_added = ktimeline.diachronic_variants(clean_terms) if historical else []
+    hist_added, shapes_left_out = older_shapes(clean_terms) if historical else ([], [])
     hist_search_terms = list(hist_added)
     for hv in hist_added:
         if hv and not hv.startswith("=") and not hv.endswith("*") and " " not in hv and len(hv) >= 5 and hv not in old_forms.WHOLE_WORD_ONLY:
@@ -1029,6 +1212,8 @@ def corpus_timeline(
         res["variants"] = list(dict.fromkeys(morph_added + hist_added + existing_vars))
     if hist_added:
         res["historical_variants"] = hist_added
+    if shapes_left_out:
+        res["shapes_left_out"] = shapes_left_out
 
     # Merge primary & dictionary hits from live Community Overlay (kadi_sicilleri, open_chronicles, open_press, reocr_ia, etc.)
     ex_re = re.compile(exclude, re.I) if exclude else None
@@ -1072,7 +1257,7 @@ def corpus_timeline(
             "date_from": oh.get("date_from"),
             "date_to": oh.get("date_to"),
             "date_basis": oh.get("date_basis"),
-            "date_text": oh.get("date_text"),
+            "date_text": blocked_sources.drop_remarks(oh.get("date_text")),
             "composed_to": oh.get("composed_to"),
             "safe_date": oh.get("safe_date"),
             "manifest": oh.get("manifest"),
@@ -1919,6 +2104,7 @@ def _trigrams(s: str) -> set[str]:
 
 REGEX_FIELD_TIMEOUT_S = 0.5     # one text
 REGEX_TOTAL_TIMEOUT_S = 8.0     # one request
+MAX_PATTERN = 300
 
 
 class RegexBudgetSpent(Exception):
@@ -1934,10 +2120,11 @@ class BoundedRegex:
         self._rx = pattern
         self._clock = shares_with or self           # two patterns of one request use up one time allowance
         self._spent = 0.0
+        self.allowance = REGEX_TOTAL_TIMEOUT_S
         self.skipped = 0
 
     def search(self, text: str) -> regex.Match[str] | None:
-        left = REGEX_TOTAL_TIMEOUT_S - self._clock._spent
+        left = self._clock.allowance - self._clock._spent
         if left <= 0:
             raise RegexBudgetSpent
         t0 = time.perf_counter()
@@ -1951,8 +2138,8 @@ class BoundedRegex:
 
 
 def _validate_safe_regex(pattern: str) -> BoundedRegex:
-    if not pattern or len(pattern) > 80:
-        raise ValueError("regex pattern must be 1..80 characters")
+    if not pattern or len(pattern) > MAX_PATTERN:
+        raise ValueError(f"regex pattern must be 1..{MAX_PATTERN} characters")
     # The clearest catastrophic patterns (nested quantifiers) are refused at once; the timeout deals with the rest.
     if re.search(r"\([^)]*[+*][^)]*\)[+*?{]", pattern):
         raise ValueError("nested quantifier regex rejected for safety; simplify your pattern")
@@ -2269,8 +2456,14 @@ def list_works(
         for wid in ap.get("work_ids") or []:
             reg_wids.add(wid)
 
+    def plain(text: str | None) -> str:
+        letters = unicodedata.normalize("NFKD", overlay.fold_turkic(text or ""))
+        return "".join(ch for ch in letters if not unicodedata.combining(ch))
+
+    wanted = plain(query).split()
     items: list[dict[str, Any]] = []
     con = _ro_con()
+    con.create_function("has_words", 1, lambda t: all(w in t for t in [plain(t)] for w in wanted), deterministic=True)
     try:
         where = ["1=1"]
         args: list[Any] = []
@@ -2283,17 +2476,15 @@ def list_works(
         if dated_only:
             where.append("(w.date_from IS NOT NULL OR w.date_to IS NOT NULL)")
         if query and query.strip():
-            like = f"%{query.strip().lower()}%"
-            where.append("(lower(coalesce(w.title,'')) LIKE ? OR lower(w.work_id) LIKE ? OR lower(coalesce(w.period,'')) LIKE ?)")
-            args.extend([like, like, like])
+            where.append("has_words(coalesce(w.title,'') || ' ' || w.work_id || ' ' || coalesce(w.alt_names,'') || ' ' || coalesce(w.period,''))")
         rows = con.execute(
             f"""SELECT w.work_id, w.source_id, w.title, w.language, w.period, w.script,
                        w.date_from, w.date_to, w.date_text
                 FROM works w
                 WHERE {' AND '.join(where)}
                 ORDER BY CASE WHEN w.date_from IS NULL THEN 1 ELSE 0 END, w.date_from ASC, w.work_id ASC
-                LIMIT ? OFFSET ?""",
-            args + [limit, offset],
+                LIMIT ?""",
+            args + [offset + limit],
         ).fetchall()
         for r in rows:
             d = dict(r)
@@ -2321,12 +2512,14 @@ def list_works(
             if dated_only:
                 owhere.append("(date_from IS NOT NULL OR date_to IS NOT NULL)")
             if query and query.strip():
-                like = f"%{query.strip().lower()}%"
-                owhere.append("(lower(coalesce(title,'')) LIKE ? OR lower(work_id) LIKE ?)")
-                oargs.extend([like, like])
+                ocon.create_function(
+                    "has_words", 1, lambda t: all(w in t for t in [plain(t)] for w in wanted), deterministic=True)
+                owhere.append("has_words(coalesce(title,'') || ' ' || work_id || ' ' || coalesce(period,''))")
             for r in ocon.execute(
-                f"SELECT work_id, source_id, title, language, period, script, date_from, date_to, date_text FROM works WHERE {' AND '.join(owhere)} LIMIT ?",
-                oargs + [max(10, limit)],
+                f"""SELECT work_id, source_id, title, language, period, script, date_from, date_to, date_text
+                    FROM works WHERE {' AND '.join(owhere)}
+                    ORDER BY date_from IS NULL, date_from, work_id LIMIT ?""",
+                oargs + [offset + limit],
             ):
                 d = dict(r)
                 d["has_manifest"] = d["work_id"] in reg_wids
@@ -2338,7 +2531,12 @@ def list_works(
         finally:
             ocon.close()
 
-    return {"works": items[:limit], "count": min(len(items), limit), "offset": offset}
+    items.sort(key=lambda d: (d["date_from"] is None, d["date_from"] or 0, d["work_id"]))
+    page = items[offset: offset + limit]
+    if not page and offset == 0 and any(len(w) > 5 for w in wanted):        # Kâşgarî, Kaşgarlı: try without the ending
+        shorter = " ".join(w[:-2] if len(w) > 6 else w[:-1] if len(w) > 5 else w for w in wanted)
+        return list_works(query=shorter, source_id=source_id, language=language, dated_only=dated_only, limit=limit)
+    return {"works": page, "count": len(page), "offset": offset}
 
 
 def browse_work(
@@ -2625,9 +2823,13 @@ def browse_work(
 
 def _fold_regex_text(text: str) -> str:
     """Fold mixed Cyrillic-in-Latin homoglyphs and strip intra-word epigraphic brackets for fallback regex matching."""
-    t = ksearch._fold_latin_dominant_cyrillic(text)
-    t = re.sub(r"(?<=\w)[\[\]()<>]+(?=\w)", "", t)
-    return t
+    if _CYRILLIC.search(text):
+        text = ksearch._fold_latin_dominant_cyrillic(text)
+    return _INNER_BRACKETS.sub("", text)
+
+
+_CYRILLIC = re.compile("[\u0370-\u052f]")
+_INNER_BRACKETS = re.compile(r"[\[\]()<>](?<=\w.)[\[\]()<>]*(?=\w)")    # the bracket first: found many times faster
 
 
 def _fold_table(groups: dict[str, str]) -> dict[int, str]:
@@ -2646,14 +2848,66 @@ _FOLD_RUNIC = _fold_table({**_SPELLING, "s": _SPELLING["s"] + "şŞšŠ", "ş": 
 _PATTERN_PIECE = re.compile(r"\\[pPN]\{[^}]*\}|\\.|\(\?P?<\w+>|.", re.S)
 
 
+def _letter_groups(table: dict[int, str]) -> dict[str, str]:
+    """For each letter, all letters that count as the same one."""
+    groups: dict[str, set[str]] = {}
+    for ch, to in table.items():
+        groups.setdefault(to, {to}).add(chr(ch))
+    return {ch: "".join(sorted(g)) for g in groups.values() for ch in g}
+
+
+_PIECES = re.compile(r"""
+    (?P<never>\\[1-9] | \\g< | \(\?P= | \(\?\(| \[\[: | [&|~-]{2}(?=[^\]]*\]))   # repeated groups, conditions, POSIX classes, set operations
+  | (?P<keep>\\[pPN]\{[^}]*\} | \\. | \(\?(?:P?<\w+> | <[=!] | [=!:>|] | [a-zA-Z0-9-]*[:)]) | \{[^}]*\})
+  | (?P<range>[^\W_]-[^\W_]) | (?P<letter>.)""", re.S | re.X)
+
+
+def _allow_spellings(pattern: str, table: dict[int, str]) -> str | None:
+    """The pattern with every letter widened to all letters it may be written with, so that a text can be searched as it
+    is: a copy of each text with its letters folded takes many times longer than the search. None: cannot be put this way."""
+    groups = _letter_groups(table)
+    out: list[str] = []
+    in_class = False
+    for m in _PIECES.finditer(pattern):
+        piece = m[0]
+        if m["never"]:
+            return None
+        if m["range"] and in_class:
+            if not piece.isascii():
+                return None
+            lo, hi = piece[0], piece[2]
+            out.append(piece + "".join(chr(ch) for ch, to in table.items() if lo <= to <= hi))
+        elif m["range"]:                            # outside [ ] a hyphen is a hyphen
+            out += [f"[{groups[c]}]" if c in groups else c for c in piece]
+        elif m["keep"]:
+            out.append(re.escape(piece) if in_class and piece[0] == "{" else piece)
+        elif in_class:
+            in_class = piece != "]" or out[-1] in ("[", "[^")
+            if piece == "^" and out[-1] == "[":
+                out[-1] = "[^"
+            else:
+                out.append(groups.get(piece, piece))
+        else:
+            in_class = piece == "["
+            out.append(f"[{groups[piece]}]" if piece in groups else piece)
+    return "".join(out)
+
+
 class SpellingSearch:
     """A pattern searched as written and, failing that, with the spelling differences between editions ignored."""
 
-    def __init__(self, pattern: str) -> None:
+    def __init__(self, pattern: str, exact: bool = False) -> None:
         self.exact = _validate_safe_regex(pattern)
         self._folded = {}
+        self._folded_covers_exact = False
+        if exact:                                   # the letters as written, nothing folded
+            return
         for runic, table in ((False, _FOLD_SPELLING), (True, _FOLD_RUNIC)):
-            pat = _PATTERN_PIECE.sub(lambda m: m[0] if len(m[0]) > 1 else m[0].translate(table), pattern)
+            pat = _allow_spellings(pattern, table)
+            if pat is not None:
+                table = None                        # the text can stay as it is
+            else:
+                pat = _PATTERN_PIECE.sub(lambda m: m[0] if len(m[0]) > 1 else m[0].translate(table), pattern)
             try:
                 rx = regex.compile(pat, regex.IGNORECASE | regex.UNICODE)
             except regex.error:                     # e.g. a range such as [a-ŋ] that no longer runs upwards
@@ -2669,7 +2923,7 @@ class SpellingSearch:
         entry = self._folded.get(source_id in RUNIC_EDITIONS)
         if entry:
             rx, table = entry
-            m = rx.search(plain.translate(table))
+            m = rx.search(plain.translate(table) if table else plain)
             if m is None and self._folded_covers_exact and len(plain) == len(text):
                 return None
         raw = self.exact.search(text)
@@ -2688,11 +2942,42 @@ class SpellingSearch:
         return plain[m.start():m.end()], int(m.start() * ratio), int(m.end() * ratio), how
 
 
+def _finish_pattern_answer(out: dict[str, Any], pattern: str, source_id: Any, work_id: Any, public_restricted: bool) -> dict[str, Any]:
+    """Notes on spelling and scan quality, and the limits on what may be shown."""
+    hits = out["hits"]
+    n_folded = sum(1 for h in hits if h.get("matched_via") == "spelling_folded")
+    if n_folded:
+        out["spelling_folded"] = {
+            "count": n_folded,
+            "note": "These match only when spelling differences between editions (γ/ğ/g, q/k, ï/ı/i, š/ş, in runic "
+                    "texts also š/s and j/y) are ignored. Check each one: some are other words. exact=true leaves them out.",
+        }
+    warns = build_ocr_coverage_warnings(
+        terms=[pattern],
+        source_id=source_id if isinstance(source_id, str) else None,
+        work_id=work_id if isinstance(work_id, str) else None,
+        returned_work_ids=[h["work_id"] for h in hits if h.get("work_id")],
+        total_hits=len(hits),
+    )
+    if warns:
+        out["ocr_coverage_warnings"] = warns
+    if public_restricted:
+        out["hits"] = rights.redact_search_hits(hits)
+        und = out.get("undated_matches")
+        if isinstance(und, dict) and isinstance(und.get("examples"), list):
+            und["examples"] = rights.redact_search_hits(und["examples"])
+    return out
+
+
 def fuzzy_search(
     pattern: str,
     *,
-    work_id: str | None = None,
-    source_id: str | None = None,
+    work_id: str | list[str] | None = None,
+    source_id: str | list[str] | None = None,
+    exclude: str | list[str] | None = None,
+    tier: str | list[str] | None = None,
+    exact: bool = False,
+    include_translations: bool = False,
     mode: str = "regex",
     limit: int = 25,
     offset: int = 0,
@@ -2708,12 +2993,12 @@ def fuzzy_search(
     limit = max(1, min(int(limit), 200))
     offset = max(0, int(offset))
     mode = (mode or "regex").strip().lower()
-    if mode not in ("regex", "consonants", "trigram"):
-        raise ValueError("mode must be regex | consonants | trigram")
+    if mode not in ("regex", "consonants", "trigram", "forms"):
+        raise ValueError("mode must be regex | forms | consonants | trigram")
     if not pattern or not pattern.strip():
         raise ValueError("non-empty pattern/query is required")
     language = language_name(language)
-    if language and mode == "regex":
+    if language and mode in ("regex", "forms"):
         raise ValueError("language works with mode='fts', 'consonants' and 'trigram'; for regex pick a work_id")
 
     MAX_SCAN = 60_000
@@ -2721,10 +3006,29 @@ def fuzzy_search(
     scanned = 0
     scan_limit_hit = False
 
+    if mode == "forms":
+        if not pattern_index.usable():
+            raise ValueError("mode='forms' needs the pattern index, which is being rebuilt; try again later")
+        return pattern_search.forms(
+            SpellingSearch(pattern.strip(), exact), pattern.strip(), works=work_id, sources=source_id, exclude=exclude,
+            limit=limit, dated_only=dated_only, date_from=date_from, date_to=date_to, tier=tier, translations=include_translations)
+    if mode == "regex" and pattern_index.usable():
+        out_all = pattern_search.search(
+            SpellingSearch(pattern.strip(), exact), pattern.strip(), works=work_id, sources=source_id, exclude=exclude,
+            limit=limit, offset=offset, dated_only=dated_only, date_from=date_from, date_to=date_to, tier=tier,
+            translations=include_translations)
+        return _finish_pattern_answer(out_all, pattern, source_id, work_id, public_restricted)
+    if isinstance(work_id, (list, tuple)) or isinstance(source_id, (list, tuple)):
+        if len([*(work_id or ()), *(source_id or ())] if not isinstance(work_id, str) and not isinstance(source_id, str) else "ab") > 1:
+            raise ValueError("several works or sources in one search need the pattern index, which is being rebuilt; name one for now")
+        work_id = work_id[0] if isinstance(work_id, (list, tuple)) and work_id else work_id or None
+        source_id = source_id[0] if isinstance(source_id, (list, tuple)) and source_id else source_id or None
+
     if mode == "regex":
         if not work_id and not source_id:
-            raise ValueError("mode='regex' requires work_id or source_id (use kam_browse to pick a work or source)")
-        find = SpellingSearch(pattern.strip())
+            raise ValueError("the index for searching all texts at once is being rebuilt; until it is ready mode='regex' "
+                             "needs a source_id or work_id")
+        find = SpellingSearch(pattern.strip(), exact)
         rx = find.exact
         budget_spent = False
         by_date = dated_only or date_from is not None or date_to is not None
@@ -2810,7 +3114,7 @@ def fuzzy_search(
                                     "in_overlay": False,
                                 }
                                 if dt_raw and "?" in str(dt_raw):
-                                    hit_obj["date_text"] = str(dt_raw)[:120]
+                                    hit_obj["date_text"] = blocked_sources.drop_remarks(str(dt_raw))[:120]
                                     hit_obj["date_uncertain"] = True
                                 if matched_via != "raw":
                                     hit_obj["matched_via"] = matched_via
@@ -2869,7 +3173,7 @@ def fuzzy_search(
                                     "in_overlay": True,
                                 }
                                 if dt_raw and "?" in str(dt_raw):
-                                    hit_obj["date_text"] = str(dt_raw)[:120]
+                                    hit_obj["date_text"] = blocked_sources.drop_remarks(str(dt_raw))[:120]
                                     hit_obj["date_uncertain"] = True
                                 if matched_via != "raw":
                                     hit_obj["matched_via"] = matched_via
@@ -2906,13 +3210,6 @@ def fuzzy_search(
             "scan_limit_hit": scan_limit_hit,
             "hits": page_hits,
         }
-        n_folded = sum(1 for h in hits if h.get("matched_via") == "spelling_folded")
-        if n_folded:
-            out_rx["spelling_folded"] = {
-                "count": n_folded,
-                "note": "These match only when spelling differences between editions (γ/ğ/g, q/k, ï/ı/i, š/ş, in runic "
-                        "texts also š/s and j/y) are ignored. Check each one: some are other words.",
-            }
         if by_date and undated:
             out_rx["undated_matches"] = _undated_note(len(undated), undated[:UNDATED_EXAMPLES])
         if budget_spent or rx.skipped:
@@ -2922,20 +3219,7 @@ def fuzzy_search(
                 + (f" and the search stopped after {scanned} records" if budget_spent else "")
                 + ". This does not show that the form is absent; simplify the pattern (fewer '*' and '+', no '(a|b)+') or narrow it to one work."
             )
-        rx_warns = build_ocr_coverage_warnings(
-            terms=[pattern],
-            source_id=source_id,
-            work_id=work_id,
-            returned_work_ids=[h["work_id"] for h in page_hits if h.get("work_id")],
-            total_hits=len(page_hits),
-        )
-        if rx_warns:
-            out_rx["ocr_coverage_warnings"] = rx_warns
-        if public_restricted:
-            out_rx["hits"] = rights.redact_search_hits(out_rx["hits"])
-            if isinstance(out_rx.get("undated_matches"), dict) and isinstance(out_rx["undated_matches"].get("examples"), list):
-                out_rx["undated_matches"]["examples"] = rights.redact_search_hits(out_rx["undated_matches"]["examples"])
-        return out_rx
+        return _finish_pattern_answer(out_rx, pattern, source_id, work_id, public_restricted)
 
     # Headword fuzzy search (consonants or trigram) across target lexicon(s)
     DEFAULT_LEXICONS = (

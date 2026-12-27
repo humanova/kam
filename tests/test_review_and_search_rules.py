@@ -3,6 +3,7 @@ searches that ignore spelling differences and do not hide undated lines."""
 from __future__ import annotations
 
 import json
+import sqlite3
 
 import pytest
 
@@ -233,3 +234,15 @@ def test_earlier_lines_count_however_small_the_gap(monkeypatch):
     out = verifier._find_earlier_corpus_candidates("su", 1069)
     assert [c["record_id"] for c in out["earlier"]] == ["a:b:1"]
     assert out["undated"] == 2                          # an undated Ottoman line cannot be older than 1069
+
+
+def test_lines_already_judged_are_not_offered_again(monkeypatch):
+    lines = [{"record_id": f"a:{w}:1", "work_id": f"a:{w}", "date_from": 1400, "context": "korsaŋ"} for w in ("b", "c", "d")]
+    monkeypatch.setattr(verifier.bridge, "corpus_timeline", lambda *a, **k: {"buckets": {"Ottoman": {"earliest": lines}}})
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE word_line_curations (lemma_norm, record_id, verdict, reverted, effective_weight, is_maintainer_override, created_at)")
+    for rid, verdict, weight in (("a:b:1", "reject_homograph", 2), ("a:c:1", "reject_homograph", 2), ("a:c:1", "valid_witness", 2), ("a:d:1", "reject_homograph", 0)):
+        con.execute("INSERT INTO word_line_curations VALUES ('korsan', ?, ?, 0, ?, 0, '')", (rid, verdict, weight))
+    out = verifier._find_earlier_corpus_candidates("korsan", 1520, pcon=con)
+    assert [(c["record_id"], c["verdict"]) for c in out["judged"]] == [("a:b:1", "another word")]
+    assert [c["record_id"] for c in out["earlier"]] == ["a:c:1", "a:d:1"]      # disputed, or judged by someone without a vote yet

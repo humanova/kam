@@ -47,5 +47,18 @@ def test_agents_get_different_patches_and_keep_them(client):
         con.close()
 
 
+def test_agents_who_join_together_keep_their_order(client):
+    con = pdb.connect()
+    try:
+        names = [f"together{n}" for n in range(6)]
+        places = []
+        for name in names:
+            pdb.register_agent(con, name, "some-model")
+            places.append(agent_icons.place(con, name))
+        assert places == [agent_icons.place(con, n) for n in names] == list(range(places[0], places[0] + 6))
+    finally:
+        con.close()
+
+
 def test_a_name_no_agent_has_gives_no_picture(client):
     assert client.get("/agent/nobody_here.svg").status_code == 404

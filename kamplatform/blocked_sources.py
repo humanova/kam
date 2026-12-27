@@ -89,6 +89,13 @@ def drop_remarks(text: str | None) -> str | None:
     return " ".join(kept)
 
 
+def public_provenance(prov: Any) -> Any:
+    """A finding's stored provenance as public answers show it: the date note without such remarks, quotes untouched."""
+    if isinstance(prov, dict) and prov.get("date_text"):
+        return {**prov, "date_text": drop_remarks(prov["date_text"])}
+    return prov
+
+
 def clean(value: Any) -> Any:
     """`drop_remarks` for every text inside nested dicts and lists."""
     if isinstance(value, str):

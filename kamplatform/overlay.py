@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from kamcorpus.phase2.search import language_is
+from kamplatform import blocked_sources
 from kamplatform import config, hit_index
 
 SCHEMA_SQL = """
@@ -1781,6 +1782,30 @@ def undated_matches(
     q = _fts_query(terms)
     if con is None or not q:
         return 0, []
+
+    def counts(r: Any) -> bool:
+        if language and not language_is(r["language"], language.lower()):
+            return False
+        tier, period = classify_overlay_record(r["source_id"], r["work_id"], r["unit_type"], language=r["language"],
+                                               period=r["period"], date_from=None)
+        return bool(source or work_id or tier == "primary") and (date_to is None or PERIOD_BEGINS.get(period, 0) <= int(date_to))
+
+    def example(r: Any) -> dict[str, Any]:
+        return {"record_id": r["record_id"], "source_id": r["source_id"], "work_id": r["work_id"], "locator": r["locator"],
+                "context": (r["text"] or r["headword"] or "")[:260].replace("\n", " "), "in_overlay": True}
+
+    columns = ("r.record_id, r.source_id, r.work_id, r.unit_type, r.language, r.period, r.locator, r.headword, "
+               "coalesce(r.transcription, r.transliteration, r.body, r.gloss) AS text")
+    groups = hit_index.undated_groups(con, db_path or config.overlay_db_path(), q, source=source, work_id=work_id, sample=limit)
+    if groups is not None:
+        try:
+            groups = [g for g in groups if counts(g)]
+            first = [row for g in groups for row in g["rows"]][:limit]
+            found = con.execute(f"SELECT {columns} FROM records r WHERE r.rowid IN ({','.join('?' * len(first))})", first).fetchall()
+            return sum(g["count"] for g in groups), [example(r) for r in found]
+        finally:
+            con.close()
+
     where, args = ["records_fts MATCH ?"], [q]
     for col, val in (("source_id", source), ("work_id", work_id)):
         if val:
@@ -1789,26 +1814,14 @@ def undated_matches(
     try:
         rows = con.execute(
             f"""WITH f AS MATERIALIZED (SELECT record_id FROM records_fts WHERE {' AND '.join(where)})
-                SELECT r.record_id, r.source_id, r.work_id, r.unit_type, r.language, r.period, r.locator, r.headword,
-                       coalesce(r.transcription, r.transliteration, r.body, r.gloss) AS text
+                SELECT {columns}
                 FROM f JOIN records r ON r.record_id = f.record_id WHERE r.date_from IS NULL""", args).fetchall()
     except sqlite3.OperationalError:
         return 0, []
     finally:
         con.close()
-    kept = []
-    for r in rows:
-        if language and not language_is(r["language"], language.lower()):
-            continue
-        tier, period = classify_overlay_record(r["source_id"], r["work_id"], r["unit_type"], language=r["language"],
-                                               period=r["period"], date_from=None)
-        if (source or work_id or tier == "primary") and (date_to is None or PERIOD_BEGINS.get(period, 0) <= int(date_to)):
-            kept.append(r)
-    return len(kept), [
-        {"record_id": r["record_id"], "source_id": r["source_id"], "work_id": r["work_id"], "locator": r["locator"],
-         "context": (r["text"] or r["headword"] or "")[:260].replace("\n", " "), "in_overlay": True}
-        for r in kept[:limit]
-    ]
+    kept = [r for r in rows if counts(r)]
+    return len(kept), [example(r) for r in kept[:limit]]
 
 
 # A volume known only to fall somewhere in a span ("publication_range") sorts by the span's end, so a word is never
@@ -1856,6 +1869,10 @@ def search_overlay(
         q = _fts_query(terms)
         if not q:
             return []
+        # Nothing of this source or work here: say so at once, without reading every line that has the word
+        for col, value in (("source_id", source), ("work_id", work_id)):
+            if value and not con.execute(f"SELECT 1 FROM records WHERE {col} = ? LIMIT 1", (value,)).fetchone():
+                return []
         fts_where = ["records_fts MATCH ?"]
         fts_args: list[Any] = [q]
         if source:
@@ -1958,7 +1975,7 @@ def search_overlay(
                 "period": d.get("period"),
                 "date_from": d.get("date_from"),
                 "date_to": d.get("date_to"),
-                "date_text": d.get("date_text"),
+                "date_text": blocked_sources.drop_remarks(d.get("date_text")),
                 "date_basis": d.get("date_basis"),
                 "tier": ov_tier,
                 "bucket": ov_bucket,
@@ -2029,7 +2046,7 @@ def _synthesize_cldf_record(
         "is_turkic": is_turkic,
         "period": f"Comparative ({fam_tag})",
         "script": "Latin / IPA",
-        "date_text": w_dict.get("date_text"),
+        "date_text": blocked_sources.drop_remarks(w_dict.get("date_text")),
         "date_from": None,
         "date_to": None,
         "date_basis": "comparative_wordlist",
@@ -2096,7 +2113,7 @@ def get_overlay_record(record_id: str, *, context_n: int = 3, db_path: Path | No
             "language": d.get("language"),
             "period": d.get("period"),
             "script": d.get("script"),
-            "date_text": d.get("date_text"),
+            "date_text": blocked_sources.drop_remarks(d.get("date_text")),
             "date_from": d.get("date_from"),
             "date_to": d.get("date_to"),
             "date_basis": d.get("date_basis"),

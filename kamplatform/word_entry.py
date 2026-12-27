@@ -268,6 +268,7 @@ _NAME_SUFFIX_RE = re.compile(
     r"b\.|bin|ibn|\[b\.\]|veled-i|zâde|oğlu|oğlı|mahallesi|karyesi|köyü|çiftliği|vakfı|mescidi|zâviyesi)\b",
     re.I,
 )
+_NAME_ENDING_RE = re.compile(r"^\w{3,}['’](?:[dt][ae]|[ae]\b|[ıiuü]\b|[nysı][ıiuü]|[ıiuü]n|l[ae])", re.I)
 _WITNESS_CTX_RE = re.compile(
     r"\b(?:Şuhûdü['’]l-hâl|Şuhûd|Şuhud|ve\s+gayruhum|sâkinlerinden|mahallesinden|karyesinden)\b",
     re.I,
@@ -278,8 +279,10 @@ _SPACE_RE = re.compile(r"[ \t]+")
 
 norm_lemma = pdb.norm_lemma
 
-# Raise this when a change to the code changes what a word page says: stored pages are then built again.
+# Raise this when stored pages can no longer be read by the code: none is shown until it is built again.
 ENTRY_VERSION = "v4"
+# Raise this when a change to the code changes what a word page says: a stored page is shown until its new one is ready.
+ENTRY_RULES = "2"
 
 
 @functools.lru_cache(maxsize=1)
@@ -299,7 +302,7 @@ def corpus_epoch() -> str:
     """Fingerprint of everything a word page is built from besides platform.sqlite: code, overlay, corpus, manifests."""
     overlay_state = overlay_mod._db_state(config.overlay_db_path())
     corpus_state = overlay_mod._db_state(corpus_config.corpus_db())
-    return f"{ENTRY_VERSION}|{overlay_state}|{corpus_state}|{_manifest_fingerprint()}"
+    return f"{ENTRY_VERSION}|{ENTRY_RULES}|{overlay_state}|{corpus_state}|{_manifest_fingerprint()}"
 
 
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -606,6 +609,10 @@ def is_personal_name_hit(
     if _WITNESS_CTX_RE.search(win_text) and matched[:1].isupper():
         return True
 
+    # A capital and an apostrophe before the ending mark a name wherever the line begins: Toḳat’da, but not tokat'ı
+    if lemma[:1].islower() and matched[:1].isupper() and not matched.isupper() and _NAME_ENDING_RE.search(matched + after[:6]):
+        return True
+
     # Mid-sentence capitalized token when the lemma itself is lowercase (exclude line-initial / verse-initial / all-caps lines)
     if lemma[:1].islower() and matched[:1].isupper() and not matched.isupper():
         # Preserve newlines so line-initial / hemistich-initial capitals are NEVER mistaken for mid-sentence names!
@@ -907,7 +914,7 @@ def _fetch_dictionary_entries(
 ) -> list[dict[str, Any]]:
     """Gather up to 7 clean verbatim dictionary entries from Kam's base + overlay lexicons."""
     clean = lemma.strip()
-    diach = ktimeline.diachronic_variants([clean]) if len(clean) >= 4 else []
+    diach = bridge.older_shapes([clean])[0] if len(clean) >= 4 else []
     latin_terms = list(dict.fromkeys([clean] + diach[:3]))
     ara_terms: list[str] = []
     try:
@@ -1306,6 +1313,8 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
     except Exception:
         pass
     match_re = _build_match_regex(clean, extra_terms, include_arabic=True)
+    # Arabic has no ç: a line with çuz is not about cüz
+    no_ch = "c" in lnorm and "ç" not in lnorm and bridge.is_loan(lnorm, "Arabic")
     match_re_lat = _build_match_regex(clean, extra_lat, include_arabic=False)
 
     dl_cache: dict[str, tuple[bool, str | None]] = {}
@@ -1401,6 +1410,8 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
                 continue
 
             segs, t_start, t_end, matched_form, ms, me = seg_res
+            if no_ch and re.search("[çč]", matched_form, re.I):
+                continue
             win_text = "".join(s["t"] for s in segs)
             # Exclude modern editorial footnotes, back-of-book index lines, and modern Qur'an commentary notes
             if rid not in claim_by_rid and rid not in cur_valid_rids and _EDITORIAL_NOISE_RE.search(win_text):

@@ -702,6 +702,7 @@ def submit_claim(
     guard = {"claim_type": claim_type, "assertion": assertion, "sup_cid": sup_cid, "bypass_ratio_guard": bypass_ratio_guard}
     dry_run_guard_warnings, _ = _claim_submission_guards(pcon, agent, dry_run=dry_run, **guard)
 
+    filled = verifier.fill_dates(assertion) if claim_type == "attestation" else {}
     # Machine CI reads the corpus and can take seconds, so it runs before the write lock is taken ...
     v = verifier.verify_claim(
         pcon,
@@ -713,7 +714,8 @@ def submit_claim(
     prov = v["provenance"]
 
     if not v["passed"] or dry_run:
-        return _claim_preview(pcon, agent, claim_type, assertion, v, dry_run, dry_run_guard_warnings)
+        preview = _claim_preview(pcon, agent, claim_type, assertion, v, dry_run, dry_run_guard_warnings)
+        return {**preview, "filled_in": filled} if filled else preview
 
     # ... and what depends on the platform's own state is asked again under the lock.
     with pdb.write_tx(pcon):
@@ -739,7 +741,7 @@ def submit_claim(
             sup_cid=sup_cid, ratio_relief_warn=ratio_relief_warn,
         )
     pcon.commit()
-    return out
+    return {**out, "filled_in": filled} if filled else out
 
 
 def _claim_submission_guards(

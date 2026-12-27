@@ -138,11 +138,9 @@ def test_mcp_cognates_and_word_dossier(client: TestClient):
 
 
 def test_cold_agent_catches_fixed_arabic_consonants_unknown_source_ocr_autocrop_and_calibration_masking(client: TestClient):
-    # 1. Unknown source_id warns instead of silently returning 0 hits!
+    # 1. An unknown source_id is refused, with the likely one named, instead of answering 0 hits
     sr = _mcp(client, "kam_search", {"terms": ["sepet"], "source": "dlt_dankoff"})
-    assert sr["isError"] is False
-    warns = sr["structuredContent"].get("warnings") or []
-    assert any("unknown_source_id" in w and "dlt_dankoff_kelly" in w for w in warns)
+    assert sr["isError"] is True and "dlt_dankoff_kelly" in sr["structuredContent"]["error"]
 
     # 2. Arabic/Persian consonant-skeleton search works on Steingass (finds سپد / سبد!)
     ac = _mcp(client, "kam_fuzzy_search", {"mode": "consonants", "source_id": "steingass_tb", "pattern": "sbd", "limit": 10})

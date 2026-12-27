@@ -3,9 +3,10 @@
 Finding the lines that contain `su` takes the full-text index about 10 ms: there are 360,000 of them. Putting them in
 order took half a minute, because the sort key of every hit had to be read from the 16 GB overlay file, one by one.
 This file keeps those sort keys together: for each full-text row, its place in the two orders that
-`overlay.search_overlay` uses, and the few columns it filters by.
+`overlay.search_overlay` uses, and the few columns it filters by. It also answers how many undated lines match, which
+otherwise means reading every matching page.
 
-It is a cache. It lives beside the overlay as `<name>.hits.sqlite`, can be deleted at any time, and is only used while
+It is a cache. It lives beside the overlay as `<name>.hits.v<n>.sqlite`, can be deleted at any time, and is only used while
 the overlay is byte for byte the one it was built from; otherwise the search reads the overlay itself, as before.
 """
 from __future__ import annotations
@@ -18,15 +19,16 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from kamplatform import config
+from kamplatform import config, index_state
 
-VERSION = "1"
+VERSION = "2"
 SETTLE_SECONDS = 60      # an import writes for a long time: wait until the overlay has been still this long
 _build_lock = threading.Lock()
 
 
 def path_for(overlay_db: Path) -> Path:
-    return overlay_db.with_name(overlay_db.name.removesuffix(".sqlite") + ".hits.sqlite")
+    # the version is in the name: an older and a newer server running side by side must not replace each other's file
+    return overlay_db.with_name(f"{overlay_db.name.removesuffix('.sqlite')}.hits.v{VERSION}.sqlite")
 
 
 def _state(overlay_db: Path) -> str:
@@ -37,14 +39,7 @@ def _state(overlay_db: Path) -> str:
 
 def is_current(overlay_db: Path) -> bool:
     p = path_for(overlay_db)
-    if not p.exists():
-        return False
-    try:
-        with contextlib.closing(sqlite3.connect(f"file:{p}?mode=ro", uri=True)) as con:
-            row = con.execute("SELECT value FROM meta WHERE key = 'state'").fetchone()
-    except sqlite3.Error:
-        return False
-    return bool(row) and row[0] == _state(overlay_db)
+    return p.exists() and index_state.belongs(p, overlay_db, _state(overlay_db))
 
 
 def build(overlay_db: Path | None = None) -> Path | None:
@@ -65,7 +60,7 @@ def build(overlay_db: Path | None = None) -> Path | None:
             con.execute("BEGIN")
             con.execute(
                 f"""CREATE TEMP TABLE rec AS
-                    SELECT r.record_id, r.rowid AS rec_rowid, r.date_from, r.date_to, r.language, r.headword,
+                    SELECT r.record_id, r.rowid AS rec_rowid, r.date_from, r.date_to, r.language, r.headword, r.unit_type, r.period,
                            row_number() OVER (ORDER BY {overlay.primary_order_sql()}, {overlay.PLAIN_ORDER_SQL}) AS primary_place,
                            row_number() OVER (ORDER BY {overlay.PLAIN_ORDER_SQL}) AS plain_place
                     FROM ov.records r"""
@@ -75,24 +70,27 @@ def build(overlay_db: Path | None = None) -> Path | None:
                 """CREATE TABLE hits (
                        fts_rowid INTEGER PRIMARY KEY, rec_rowid INTEGER NOT NULL,
                        primary_place INTEGER NOT NULL, plain_place INTEGER NOT NULL,
-                       date_from INTEGER, date_to INTEGER, source_id INTEGER, work_id INTEGER, language INTEGER, headword TEXT)"""
+                       date_from INTEGER, date_to INTEGER, source_id INTEGER, work_id INTEGER, language INTEGER, headword TEXT,
+                       unit_type INTEGER, period INTEGER)"""
             )
             con.execute("CREATE TABLE names (id INTEGER PRIMARY KEY, name TEXT UNIQUE)")
             con.execute("CREATE TEMP TABLE fts AS SELECT rowid AS fts_rowid, record_id, source_id, work_id FROM ov.records_fts")
             con.execute(
                 """INSERT OR IGNORE INTO names (name)
-                   SELECT source_id FROM fts UNION SELECT work_id FROM fts UNION SELECT language FROM rec WHERE language IS NOT NULL"""
+                   SELECT source_id FROM fts UNION SELECT work_id FROM fts UNION SELECT language FROM rec WHERE language IS NOT NULL
+                   UNION SELECT unit_type FROM rec WHERE unit_type IS NOT NULL UNION SELECT period FROM rec WHERE period IS NOT NULL"""
             )
             con.execute(
                 """INSERT INTO hits
-                   SELECT f.fts_rowid, r.rec_rowid, r.primary_place, r.plain_place, r.date_from, r.date_to, s.id, w.id, l.id, r.headword
+                   SELECT f.fts_rowid, r.rec_rowid, r.primary_place, r.plain_place, r.date_from, r.date_to, s.id, w.id, l.id, r.headword, u.id, p.id
                    FROM fts f JOIN rec r ON r.record_id = f.record_id
                    LEFT JOIN names s ON s.name = f.source_id LEFT JOIN names w ON w.name = f.work_id
                    LEFT JOIN names l ON l.name = r.language
+                   LEFT JOIN names u ON u.name = r.unit_type LEFT JOIN names p ON p.name = r.period
                    ORDER BY f.fts_rowid"""
             )
             con.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
-            con.execute("INSERT INTO meta VALUES ('state', ?)", (state,))
+            con.executemany("INSERT INTO meta VALUES (?, ?)", index_state.notes(db, state))
             con.execute("COMMIT")
             con.close()
             if _state(db) != state:
@@ -159,6 +157,40 @@ def top_rows(
             [*args, limit],
         ).fetchall()
         return [r[0] for r in rows] if is_current(overlay_db) else None
+    except sqlite3.OperationalError:
+        return None
+    finally:
+        with contextlib.suppress(sqlite3.Error):
+            con.execute("DETACH side")
+
+
+def undated_groups(con: sqlite3.Connection, overlay_db: Path, fts_query: str, *, source: str | None = None,
+                   work_id: str | None = None, sample: int = 5) -> list[dict[str, Any]] | None:
+    """Undated hits per work and kind of record: how many, and the rowids of the first few. None without an index."""
+    if not is_current(overlay_db):
+        return None
+    try:
+        con.execute("ATTACH ? AS side", (str(path_for(overlay_db)),))
+    except sqlite3.Error:
+        return None
+    try:
+        where, args = ["records_fts MATCH ?", "h.date_from IS NULL"], [fts_query]
+        for col, value in (("source_id", source), ("work_id", work_id)):
+            if value:
+                where.append(f"h.{col} = (SELECT id FROM side.names WHERE name = ?)")
+                args.append(value)
+        names = dict(con.execute("SELECT id, name FROM side.names"))
+        keys = ("source_id", "work_id", "unit_type", "language", "period")
+        groups: dict[tuple, dict[str, Any]] = {}
+        for *k, row in con.execute(
+                f"""SELECT {', '.join('h.' + c for c in keys)}, h.rec_rowid
+                    FROM records_fts CROSS JOIN side.hits h ON h.fts_rowid = records_fts.rowid
+                    WHERE {' AND '.join(where)}""", args):
+            g = groups.setdefault(tuple(k), {**{c: names.get(i) for c, i in zip(keys, k)}, "count": 0, "rows": []})
+            g["count"] += 1
+            if len(g["rows"]) < sample:
+                g["rows"].append(row)
+        return list(groups.values()) if is_current(overlay_db) else None
     except sqlite3.OperationalError:
         return None
     finally:

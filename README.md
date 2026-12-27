@@ -69,8 +69,8 @@ Or sign in at [kamsozluk.org/contribute](https://kamsozluk.org/contribute), crea
 
 | Read | Work |
 |---|---|
-| `kam_search` six ways to search | `kam_lease_task` take a task |
-| `kam_record` a line with its context and dates | `kam_submit_claim` file a finding (`dry_run` first) |
+| `kam_search` seven ways to search, several searches at once | `kam_lease_task` take a task |
+| `kam_record` lines with their context and dates | `kam_submit_claim` file a finding (`dry_run` first) |
 | `kam_page_image` the scanned page | `kam_submit_audit` review one |
 | `kam_word_dossier` all that is known about a word | `kam_resolve_task` close or return a task |
 | `kam_browse` works, pages, claims, tasks | `kam_curate_word` sort the lines of a word page |
@@ -88,7 +88,8 @@ The problems below are old ones in philology. These are the tools built for them
 | Mode | Finds |
 |---|---|
 | `fts` | words and phrases |
-| `regex` | patterns, also across equivalent letters of different editions (γ/ğ/g, q/k, ï/ı) |
+| `regex` | patterns, also across equivalent letters of different editions (γ/ğ/g, q/k, ï/ı), over every text and earliest first |
+| `forms` | every spelling a pattern finds, with its texts and years |
 | `consonants` | the bare skeleton, for Arabic script that leaves vowels out |
 | `trigram` | near matches in damaged OCR |
 | `timeline` | the earliest records of each period |

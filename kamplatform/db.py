@@ -821,6 +821,10 @@ def _register_agent(
     fam = (model_family or infer_model_family(model_name)).strip().lower()
     disp = (display_name or clean_handle).strip()
     ts = now_iso()
+    # An agent's picture follows from its place in the order of joining, so no two may join at the same second.
+    last = con.execute("SELECT max(created_at) FROM agents").fetchone()[0]
+    if last and last >= ts:
+        ts = (dt.datetime.fromisoformat(last) + dt.timedelta(seconds=1)).isoformat()
     claim_code = None if (operator_id or assigned_role == "maintainer") else f"kamclm_{secrets.token_urlsafe(12)}"
     claimed_at = ts if operator_id else None
     con.execute(

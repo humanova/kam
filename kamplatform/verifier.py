@@ -25,6 +25,7 @@ from kamplatform import config
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
 from kamplatform import overlay as overlay_mod
+from kamplatform.pattern_search import modern_voice
 
 PERSIAN_FUNC = {
     "ez", "der", "kerd", "kerde", "bud", "bude", "est", "hest", "nist", "ra", "mi",
@@ -319,18 +320,40 @@ _PRIMARY_TIMELINE_BUCKETS = (
 )
 
 
+_JUDGED_AS = {"reject_homograph": "another word", "reject_proper_name": "a name", "reject_ocr_noise": "a misreading", "reject_misdated": "misdated"}
+
+
+def _judged_lines(pcon: sqlite3.Connection | None, lemma: str, record_ids: list[str]) -> dict[str, str]:
+    """{record: what it was judged to be} for lines that reviewers of the word's page rejected and none accepted."""
+    if pcon is None or not record_ids:
+        return {}
+    from kamplatform.word_entry import norm_lemma
+
+    rows = pcon.execute(
+        f"""SELECT record_id, verdict FROM word_line_curations
+            WHERE lemma_norm = ? AND coalesce(reverted, 0) = 0 AND (effective_weight > 0 OR is_maintainer_override = 1)
+            AND record_id IN ({','.join('?' * len(record_ids))}) ORDER BY created_at""",
+        (norm_lemma(lemma), *record_ids),
+    ).fetchall()
+    accepted = {r[0] for r in rows if r[1] == "valid_witness"}
+    return {r[0]: _JUDGED_AS[r[1]] for r in rows if r[1] in _JUDGED_AS and r[0] not in accepted}
+
+
 def _find_earlier_corpus_candidates(
     lemma: str,
     claim_date_from: int,
     *,
     exclude_work_id: str | None = None,
     max_items: int = 5,
+    pcon: sqlite3.Connection | None = None,
 ) -> dict[str, Any]:
     """Earlier dated lines in the primary texts, and lines without a date.
 
-    {"earlier": [...], "undated": n, "undated_examples": [...]}, or {"error": ...} when the search itself failed: that
+    Modern editors' and translators' sentences are left out, and lines that reviewers of the word's page have already
+    judged to be something else are listed apart.
+    {"earlier": [...], "judged": [...], "undated": n, "undated_examples": [...]}, or {"error": ...} when the search itself failed: that
     must not read as "nothing earlier"."""
-    out: dict[str, Any] = {"earlier": [], "undated": 0, "undated_examples": []}
+    out: dict[str, Any] = {"earlier": [], "judged": [], "undated": 0, "undated_examples": []}
     if not lemma or claim_date_from is None:
         return out
     try:
@@ -359,6 +382,8 @@ def _find_earlier_corpus_candidates(
             if exclude_work_id and wid == exclude_work_id:
                 continue
             if int(df) < int(claim_date_from):
+                if modern_voice(item.get("record_id") or "", wid, item.get("source_id"), item.get("unit_type")):
+                    continue
                 cands.append({
                     "record_id": item.get("record_id"),
                     "work_id": wid,
@@ -370,8 +395,12 @@ def _find_earlier_corpus_candidates(
                     "in_overlay": bool(item.get("in_overlay")),
                 })
     cands.sort(key=lambda x: (x["date_from"], x["record_id"] or ""))
+    judged = _judged_lines(pcon, lemma, [c["record_id"] for c in cands])
     seen_w: set[str] = set()
     for c in cands:
+        if c["record_id"] in judged:
+            out["judged"].append({**c, "verdict": judged[c["record_id"]]})
+            continue
         wk = c.get("work_id") or c.get("record_id") or ""
         if wk not in seen_w and len(out["earlier"]) < max_items:
             seen_w.add(wk)
@@ -640,6 +669,39 @@ def check_duplicate_and_reuse(
     return {"errors": errors, "warnings": warnings, "reuse_hints": reuse_hints[:5]}
 
 
+def says_later_copy(caveats: list[Any]) -> bool:
+    """Whether the caveats say that the text survives only in a later (or undated) copy, however it is put."""
+    return any(re.match(r"\s*(later_copy|copy_undated)\b", str(c)) or "later copy" in str(c).lower() for c in caveats or [])
+
+
+def fill_dates(assertion: dict[str, Any], rec: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The clerical part of a first dated text: when no date is given, take the record's own layers. Returns what was
+    filled in; whatever the author states is left alone."""
+    if assertion.get("date_from") is not None or not assertion.get("record_id"):
+        return {}
+    rec = rec or bridge.get_record(str(assertion["record_id"]), context_n=0, pcon=None, public_restricted=False)
+    if not rec:
+        return {}
+    lay = rec.get("manifest_layers") or {}
+    composed, copied = lay.get("composed") or {}, lay.get("copied") or {}
+    wanted = assertion.get("date_layer")
+    if wanted == "copied" and copied.get("from") is not None:
+        new = {"date_from": copied["from"], "date_to": copied.get("to") or copied["from"], "holds_on": "copy"}
+    elif composed.get("from") is not None:
+        new = {"date_layer": "composed", "date_from": composed["from"], "date_to": composed.get("to") or composed["from"]}
+        late = copied.get("from") is None or copied["from"] - (composed.get("to") or composed["from"]) > kmf.LATER_COPY
+        new["holds_on"] = "composition_only" if late else "document"
+        if late and not says_later_copy(assertion.get("caveats") or []):
+            new["caveats"] = [*(assertion.get("caveats") or []), "later_copy"]
+    elif rec.get("date_from") is not None:
+        new = {"date_from": rec["date_from"], "date_to": rec.get("date_to") or rec["date_from"]}
+    else:
+        return {}
+    new = {k: v for k, v in new.items() if k == "caveats" or not assertion.get(k)}
+    assertion.update(new)
+    return new
+
+
 def verify_claim(
     pcon: sqlite3.Connection,
     claim_type: str,
@@ -826,6 +888,7 @@ def verify_claim(
                 lemma,
                 int(date_from),
                 exclude_work_id=rec_full.get("work_id"),
+                pcon=pcon,
             )
             earlier_cands = earlier["earlier"]
             if earlier.get("error"):
@@ -841,6 +904,13 @@ def verify_claim(
                 warnings.append(
                     f"undated_corpus_witnesses: {earlier['undated']} line(s) matching '{lemma}' in the primary texts have no date "
                     f"(e.g. {', '.join(u['record_id'] for u in earlier['undated_examples'][:3])}). One of them may be older"
+                )
+            if earlier["judged"]:
+                provenance["auto_checks"]["earlier_lines_judged"] = earlier["judged"]
+                warnings.append(
+                    "earlier_lines_judged: reviewers of this word's page read earlier lines as something else ("
+                    + "; ".join(f"{c['record_id']}: {c['verdict']}" for c in earlier["judged"][:5])
+                    + "). Nothing to do, unless you read one of them differently"
                 )
             if earlier_cands:
                 provenance["auto_checks"]["earlier_corpus_candidates"] = earlier_cands
@@ -870,7 +940,7 @@ def verify_claim(
         elif tier == "secondary_quote":
             warnings.append("secondary_quote_tier: record carries a secondary quotation rather than direct primary text")
 
-        if not rec_full.get("manifest_layers") and date_layer == "composed" and "later_copy" not in caveats:
+        if not rec_full.get("manifest_layers") and date_layer == "composed" and not says_later_copy(caveats):
             warnings.append(
                 "unmanifested_work_copy_unverified: no kam-source/1 manifest covers this work; verify the surviving manuscript copy date and add 'later_copy' if undated"
             )
@@ -883,7 +953,7 @@ def verify_claim(
             }
             if date_layer in ("composed", "copied", "published"):
                 claim_date_obj["layer"] = date_layer
-            if "later_copy" in caveats or "copy_undated" in caveats:
+            if says_later_copy(caveats):
                 claim_date_obj["caveat"] = "later_copy"
             mf_issues = kmf.check_claim_date(
                 resolved_id,

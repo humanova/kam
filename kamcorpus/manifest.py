@@ -386,7 +386,7 @@ def record_flags(lay):
     c, w = lay.composed, lay.copied
     if c and w and c.get("to") is not None and w.get("to") is not None and w["to"] - c["to"] > LATER_COPY:
         out.append(f"later_copy: composed {_span(c)}, this copy {_span(w)} ({w.get('basis')}); a form dated by the "
-                   f"composition needs the caveat 'composition-dated, later copy'")
+                   f"composition needs \"later_copy\" in its caveats")
     if c and (not w or w.get("to") is None):
         out.append("copy_undated: only the composition is dated; the copy's date is unknown")
     rec = (lay.witness or {}).get("recension")
@@ -467,7 +467,7 @@ def check_claim_date(record_id, claim, work_id=None, source_id=None):
             out.append(("error", "later_copy",
                         f"dated by the composition ({_span(c)}) but the copy is "
                         + ("undated" if undated else f"{_span(w)}") +
-                        ": mark the claim caveat: later_copy ('composition-dated, later copy'), or date it by the copy"))
+                        ": add \"later_copy\" to caveats[], or date it by the copy"))
         elif w.get("to") is not None and c.get("to") is not None and w["to"] != c["to"]:
             out.append(("warn", "copy_later", f"the copy is {_span(w)}: the safe date is {_span({'from': sf, 'to': st})}"))
     if d and d.get("basis") in WEAK_BASES and f is not None and t is not None and t - f < PRECISE:

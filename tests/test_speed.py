@@ -178,6 +178,18 @@ def test_a_corpus_change_does_not_make_readers_wait_but_a_change_to_the_word_doe
     con.close()
 
 
+def test_warmer_lists_words_with_an_origin_text_alone_after_the_others(client: TestClient):
+    con = pdb.connect()
+    before = warm.missing(con)
+    agent = con.execute("SELECT agent_id FROM agents LIMIT 1").fetchone()[0]
+    with pdb.write_tx(con):
+        for word, status in (("zzçörek", "curated"), ("zzpeksimet", "pending"), (before[0], "curated")):
+            con.execute("""INSERT INTO word_origin_briefs (brief_id, lemma_norm, lemma, origin_tr, origin_en, author_agent_id, status, created_at, updated_at)
+                           VALUES (?, ?, ?, 'x', 'x', ?, ?, '2026-01-01', '2026-01-01')""", (f"ob_{word}", pdb.norm_lemma(word), word, agent, status))
+    assert warm.missing(con) == [*before, pdb.norm_lemma("zzçörek")]     # a pending text is not shown, so it needs no page
+    con.close()
+
+
 def test_warmer_lists_words_with_claims_that_have_no_current_page(client: TestClient):
     con = pdb.connect()
     todo = warm.missing(con)

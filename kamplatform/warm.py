@@ -16,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+from itertools import chain
 from pathlib import Path
 
 from kamcorpus import config as corpus_config
@@ -25,15 +26,15 @@ from kamplatform import hit_index, pattern_index, word_entry
 
 
 def missing(con) -> list[str]:
-    """Words with claims whose stored page is absent or out of date, most reviewed first."""
+    """Words whose stored page is absent or out of date: those with claims, most reviewed first, then those with an origin text alone."""
     epoch = word_entry.corpus_epoch()
     have = {r[0] for r in con.execute("SELECT lemma_norm FROM word_snapshots WHERE corpus_epoch = ?", (epoch,))}
     words: dict[str, None] = {}
-    for r in con.execute(
-        """SELECT lemma FROM claims
-           WHERE status NOT IN ('quarantined_reverted', 'superseded', 'withdrawn') AND trim(coalesce(lemma, '')) != ''
-           GROUP BY lemma ORDER BY sum(status = 'corroborated') DESC, lemma"""
-    ):
+    with_claims = """SELECT lemma FROM claims
+                     WHERE status NOT IN ('quarantined_reverted', 'superseded', 'withdrawn') AND trim(coalesce(lemma, '')) != ''
+                     GROUP BY lemma ORDER BY sum(status = 'corroborated') DESC, lemma"""
+    with_text = "SELECT lemma FROM word_origin_briefs WHERE status IN ('reviewed', 'curated') ORDER BY status DESC, lemma"
+    for r in chain(con.execute(with_claims), con.execute(with_text)):
         key = word_entry.norm_lemma(r[0])
         if key not in have:
             words[key] = None

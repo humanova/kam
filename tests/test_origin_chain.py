@@ -14,6 +14,38 @@ def test_languages_and_forms_come_out_of_the_steps():
         ("Arapça", "qahwa"), ("Türkçe", "kahve")]       # the same form is not written twice before the headword
 
 
+def test_a_word_that_never_changed_keeps_its_oldest_step():
+    assert _forms(["Old Turkic yıl 'year'", "Turkish yıl"], "yıl") == [("Eski Türkçe", "yıl"), ("Türkçe", "yıl")]
+    assert _forms("Old Turkic at > Karakhanid at > Turkish at", "at") == [("Eski Türkçe", "at"), ("Türkçe", "at")]
+    assert not _forms("Ottoman Turkish okul > okul", "okul")
+
+
+def test_base_and_ending_stay_and_a_bare_verb_stem_is_not_repeated():
+    assert _forms(["Turkish yor- 'to tire' + -gun"], "yorgun") == [("Türkçe", "yor- + -gun"), ("Türkçe", "yorgun")]
+    assert _forms(["Old Turkic tik- 'to set up'", "Turkish dik-"], "dikmek") == [("Eski Türkçe", "tik-"), ("Türkçe", "dikmek")]
+
+
+def test_a_meaning_or_an_ending_is_not_taken_for_a_remark():
+    assert _forms(["Old Turkic aç- 'to open'", "Turkish açmak"], "açmak") == [("Eski Türkçe", "aç-"), ("Türkçe", "açmak")]
+    assert _forms(["Turkish bak- 'to look' + -an"], "bakan") == [("Türkçe", "bak- + -an"), ("Türkçe", "bakan")]
+    assert not _forms("Greek x 'ship' (origin open) > Turkish y", "y")
+
+
+def test_steps_written_out_beside_the_finding_belong_to_it():
+    roads = origin_chain._written_out()
+    assert roads and all(k.startswith("kam:ety:") and v for k, v in roads.items())
+    assert all(origin_chain._language(part)[0] for v in roads.values() for step in v for part in step.split(" + ")[:1])
+    one = next(k for k, v in roads.items() if v == ["Arabic šamʿ + Persian -dān", "Persian šamʿdān", "Old Anatolian and Ottoman Turkish şem'dân"])
+    assert origin_chain.steps({}, "şamdan", one)[0] == ("Arapça / Farsça", "Arabic / Persian", "šamʿ + -dān")
+    assert not origin_chain.steps({"hypothesis_status": "competing"}, "şamdan", one)
+
+
+def test_a_coinage_is_not_put_under_the_old_language_before_it():
+    assert _forms(["Old Turkic igid- 'to feed'", "eğitmek 'to educate' (1934)", "eğitim (1935)"], "eğitim") == [
+        ("Eski Türkçe", "igid-"), ("Türkçe", "eğitmek"), ("Türkçe", "eğitim")]
+    assert _forms("Persian sabzavāt > Ottoman sebzevât > spoken zarzavat > Turkish zerzevat", "zerzevat")[2] == ("Osmanlı Türkçesi", "zarzavat")
+
+
 def test_a_new_meaning_is_not_a_new_step_and_a_side_road_is_left_out():
     assert _forms("Arabic sabab 'rope' > 'cause, reason' > Turkish sebep", "sebep") == [("Arapça", "sabab"), ("Türkçe", "sebep")]
     assert _forms("Arabic uṣūl > (also Persian uṣūl) > Turkish usul", "usul") == [("Arapça", "uṣūl"), ("Türkçe", "usul")]

@@ -468,7 +468,7 @@ def _head(h: dict[str, Any], entry: dict[str, Any], pending: bool) -> str:
 
 def _road(claim: dict[str, Any] | None, lemma: str) -> str:
     """The word's road from language to language, as an upheld finding gives it."""
-    steps = origin_chain.steps(claim["a"], lemma) if claim and claim["status"] == "corroborated" and lemma else []
+    steps = origin_chain.steps(claim["a"], lemma, claim["claim_id"]) if claim and claim["status"] == "corroborated" and lemma else []
     items = "".join(f'<li><small>{_both(tr, en)}</small> <span>{_bdi(form)}</span></li>' for tr, en, form in steps)
     return f'<ol class="road" aria-label="Köken zinciri">{items}</ol>' if items else ""
 

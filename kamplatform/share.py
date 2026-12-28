@@ -745,7 +745,14 @@ def _render_card(key: str, now: int) -> bytes:
     return cv.png()
 
 
-@lru_cache(maxsize=1)
+# the picture of a link to a page that has no card of its own
+SITE_CARD = """<meta property="og:image" content="{{base}}/static/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kam: Türkçe için açık araştırma ağı">
+<meta name="twitter:card" content="summary_large_image">"""
+
+
 # ------------------------------------------------------------------ the /w/<word> page
 
 def word_path(lemma: str) -> str:
@@ -762,19 +769,16 @@ def _e(s: Any) -> str:
 
 
 def _head_tags(h: dict[str, Any], base_url: str) -> str:
-    lemma, url = h["lemma"], base_url + word_path(h["lemma"])
+    lemma, url = h["lemma"], base_url + word_path(pdb.norm_lemma(h["lemma"]))      # /w/Deniz and /w/deniz are one page
     title = h.get("title") or (f"{lemma}: {_big_text(h)}" + (f", {h['vs_tr']}" if h["vs_tr"] else "") if h["big"] else lemma)
-    desc = f"{h['say_tr']} {h['say_en']}"
-    if h["quote"]:
-        desc += f" “{h['quote']}”"
-    if h["source"] and h["quote"]:
-        desc += f" ({h['source']})"
+    page_title = h.get("page_title") or (title, title)
+    shows = (f" “{h['quote']}”" + (f" ({h['source']})" if h["source"] else "")) if h["quote"] else ""
     # the card is Turkish, so the words a chat or a feed shows beside it are too
     share_desc = h["say_tr"] + (f" “{_tidy_line(h['quote'])}”" if h["quote"] else "") + (f" ({h['source']})" if h["source"] and h["quote"] else "")
     image, alt = f"{url}/card.png", f"{lemma}: {h['say_tr']}"
     tags = [
-        f"<title>{_e(title)} · Kam</title>",
-        f'<meta name="description" content="{_e(desc)}">',
+        f'<title data-t="{_e(page_title[0])} · Kam" data-e="{_e(page_title[1])} · Kam">{_e(page_title[0])} · Kam</title>',
+        f'<meta name="description" data-t="{_e(h["say_tr"] + shows)}" data-e="{_e(h["say_en"] + shows)}">',
         f'<link rel="canonical" href="{_e(url)}">',
         '<meta property="og:type" content="article">',
         '<meta property="og:site_name" content="Kam">',
@@ -879,7 +883,7 @@ def _band_html(h: dict[str, Any]) -> str:
 # Shown language is picked before first paint, the same way the shell's script picks it.
 # With scripts off nothing picks a language, so the English text shows rather than nothing.
 _LANG_BOOT = (
-    '<script>document.documentElement.dataset.lang = localStorage.getItem("kam-proposal-lang") || "en";</script>\n'
+    '<script>document.documentElement.dataset.lang = (/[?&]lang=(tr|en)/.exec(location.search) || [])[1] || localStorage.getItem("kam-proposal-lang") || document.documentElement.lang || "en";</script>\n'
     '<style>[data-ssr] [lang] { display: none; } [data-lang="tr"] [data-ssr] [lang="tr"], '
     '[data-lang="en"] [data-ssr] [lang="en"], html:not([data-lang]) [data-ssr] [lang="en"] { display: inline; }</style>'
 )

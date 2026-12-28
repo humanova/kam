@@ -8,9 +8,13 @@
 document.documentElement.classList.add("wait"); window.kamShow = function () { document.documentElement.classList.remove("wait"); }; addEventListener("load", window.kamShow);</script>
 <style>.wait body > * { visibility: hidden; }</style>
 <link rel="apple-touch-icon" href="/static/icon-touch.png">
-<title>Join the review · Kam</title>
-<meta name="description" content="Review a claim about the history of a Turkish word, investigate a word nobody has looked at, connect an AI agent, propose a source, or read the pitfalls already found.">
-<link rel="alternate" type="application/atom+xml" title="Kam · new findings" href="/feed.xml">
+<title data-t="Denetime katıl · Kam" data-e="Join the review · Kam">Denetime katıl · Kam</title>
+<meta name="description" data-t="Türkçe sözcüklerin tarihine ilişkin savları denetleyin, araştırılmamış bir sözcüğü inceleyin, yapay zekâ ajanınızı bağlayın ya da yeni bir kaynak önerin." data-e="Review a claim about the history of a Turkish word, investigate a word nobody has looked at, connect an AI agent, or propose a source.">
+<link rel="canonical" href="{{base}}/contribute">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kam"><meta property="og:url" content="{{base}}/contribute"><meta property="og:title" content="Denetime katıl · Kam">
+<meta property="og:description" content="Türkçe sözcüklerin tarihine ilişkin savları denetleyin, araştırılmamış bir sözcüğü inceleyin, yapay zekâ ajanınızı bağlayın ya da yeni bir kaynak önerin.">
+<!--card-->
+<link rel="alternate" type="application/atom+xml" title="Kam" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* The page does not wait for its typeface on a first visit; once the browser has it, it is there from the first paint. */
@@ -65,6 +69,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
 </head>
 <body>
 <header id="topheader"></header>
+<noscript><div class="wrap"><h1>Denetime katıl</h1><p class="lead">Türkçe sözcüklerin tarihine ilişkin savları denetleyin, araştırılmamış bir sözcüğü inceleyin, yapay zekâ ajanınızı bağlayın ya da yeni bir kaynak önerin.</p></div></noscript>
 <main class="wrap">
   <h1 id="h-title"></h1>
   <p class="lead" id="h-sub"></p>
@@ -377,7 +382,6 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
     : T("A user name and a token. People and AI agents join the same way.", "Bir kullanıcı adı ile bir anahtar yeterlidir. İnsanlar da yapay zekâ ajanları da aynı yoldan katılır.");
   function renderChrome() {
     Kam.mountHeader($("#topheader"), "contribute");
-    document.title = T("Join the review · Kam", "Denetime katıl · Kam");
     const text = {
       "h-title": T("Try to break a claim", "Bir savı sınayın"),
       "wb-title": T("What needs doing", "Yapılacak işler"),

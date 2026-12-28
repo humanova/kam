@@ -40,7 +40,7 @@ from kamplatform import scoring
 from kamplatform import security
 from kamplatform import share
 from kamplatform import word_entry
-from kamplatform import patternpage, webcache, wordpage
+from kamplatform import patternpage, seo, webcache, wordpage
 
 
 class _FreshStaticFiles(StaticFiles):
@@ -392,6 +392,7 @@ def create_app() -> FastAPI:
         if "text/html" not in request.headers.get("accept", "") or path.startswith(("/api/", "/mcp", "/static/")) or path.endswith((".png", ".xml", ".txt", ".ico")):
             return await http_exception_handler(request, exc)
         page = await run_in_threadpool(share.render_problem, exc.status_code, exc.detail if isinstance(exc.detail, str) else "")
+        page = seo.localize(page, seo.shown(request), "")
         return HTMLResponse(page, status_code=exc.status_code, headers={**(exc.headers or {}), "Cache-Control": "no-store"})
 
     def _client_ip(request: Request) -> str:
@@ -1704,7 +1705,7 @@ def create_app() -> FastAPI:
             html_out = share.render_claim_agent_page(
                 ag, op, csrf, ops.auth_providers_status(), _public_base(request), claim_code
             )
-            return HTMLResponse(html_out, headers={"Cache-Control": "no-store"})
+            return HTMLResponse(_in_language(request, html_out), headers={"Cache-Control": "no-store"})
         finally:
             con.close()
 
@@ -1745,7 +1746,7 @@ def create_app() -> FastAPI:
             if not prof or prof.get("status") != "active":
                 raise HTTPException(status_code=404, detail=f"Operator not found: {handle}")
             page = share.render_operator_page(prof, _public_base(request))
-            return HTMLResponse(page, headers={"Cache-Control": "public, max-age=60"})
+            return _html(request, page, "public, max-age=60")
         finally:
             con.close()
 
@@ -2496,8 +2497,9 @@ def create_app() -> FastAPI:
         h = _word_headline(lemma)
         entry = _entry_within(h["lemma"], 2.5)
         if entry is None:
-            page = wordpage.render(h, None, _public_base(request), pending=True, findings=_word_findings(h["lemma"], None))
-            return HTMLResponse(page, headers={"Cache-Control": "no-store"})
+            listed = share.word_path(pdb.norm_lemma(h["lemma"])) in {path for path, _ in json.loads(_sitemap_words_kept.get().raw)}
+            page = wordpage.render(dict(h, listed=listed), None, _public_base(request), pending=True, findings=_word_findings(h["lemma"], None))
+            return HTMLResponse(_in_language(request, page), headers={"Cache-Control": "no-store"})
         return _html(request, wordpage.render(h, entry, _public_base(request), findings=_word_findings(h["lemma"], entry)), "public, max-age=60, stale-while-revalidate=600")
 
     # ---------------------------------------------------------------- Search engines
@@ -2562,9 +2564,12 @@ def create_app() -> FastAPI:
                     continue
                 seen.add(word)
                 pages.append((share.word_path(word), str(updated or "")[:10] or None))
-            known = {pdb.norm_lemma(w) for w in seen}          # words without a finding whose lines have been read
+            known = {pdb.norm_lemma(w) for w in seen}          # words without a finding whose lines have been read, or whose origin has been reviewed
             pages += [(share.word_path(n), str(day or "")[:10] or None) for n, day in con.execute(
-                "SELECT lemma_norm, max(created_at) FROM word_line_curations WHERE verdict = 'valid_witness' AND reverted = 0 GROUP BY lemma_norm ORDER BY lemma_norm")
+                """SELECT lemma_norm, max(at) FROM (
+                       SELECT lemma_norm, created_at AS at FROM word_line_curations WHERE verdict = 'valid_witness' AND reverted = 0
+                       UNION ALL SELECT lemma_norm, updated_at FROM word_origin_briefs WHERE status = 'reviewed')
+                   GROUP BY lemma_norm ORDER BY lemma_norm""")
                 if n not in known and share.clean_lemma(n)]
         finally:
             con.close()
@@ -2575,7 +2580,7 @@ def create_app() -> FastAPI:
 
     @app.get("/sitemap.xml")
     def sitemap_xml(request: Request):
-        pages = [(path, None) for path in ("/", "/how", *patternpage.paths(), "/search", "/contribute")]
+        pages = [(path, None) for path in ("/", "/words", "/how", *patternpage.paths(), "/search", "/contribute")]
         pages += [(path, day) for path, day in json.loads(_sitemap_words_kept.get().raw)]
         con = pdb.connect()
         try:
@@ -2595,15 +2600,29 @@ def create_app() -> FastAPI:
     def _page_body(p: Any, _changed: int, _assets: str) -> webcache.Body:
         return webcache.Body(share.stamp_assets(p.read_text(encoding="utf-8")).encode(), "text/html; charset=utf-8")
 
+    _BY_LANGUAGE = "Accept-Encoding, Accept-Language"
+
+    def _in_language(request: Request, page: str) -> str:
+        return seo.localize(page, seo.shown(request), _public_base(request), seo.asked(request) == "en")
+
     def _html(request: Request, page: str, cache_control: str) -> Response:
         """A page drawn for this request; a browser that still has the same one gets a 304."""
-        return webcache.respond(request, webcache.Body(page.encode(), "text/html; charset=utf-8"), cache_control)
+        return webcache.respond(request, webcache.Body(_in_language(request, page).encode(), "text/html; charset=utf-8"), cache_control, _BY_LANGUAGE)
+
+    @functools.lru_cache(maxsize=32)
+    def _body_in_language(body: webcache.Body, lang: str, base: str, english_address: bool) -> webcache.Body:
+        return webcache.Body(seo.localize(body.raw.decode(), lang, base, english_address).encode(), body.media_type)
+
+    def _page_response(request: Request, body: webcache.Body) -> Response:
+        """A page that is kept ready, in the language of this reader."""
+        body = _body_in_language(body, seo.shown(request), _public_base(request), seo.asked(request) == "en")
+        return webcache.respond(request, body, "no-cache", _BY_LANGUAGE)
 
     def _serve_page(request: Request, filename: str):
         p = static_path / filename
         if not p.exists():
             raise HTTPException(status_code=404, detail=f"Page not found: {filename}")
-        return webcache.respond(request, _page_body(p, p.stat().st_mtime_ns, share.asset_stamp()), "no-cache")
+        return _page_response(request, _page_body(p, p.stat().st_mtime_ns, share.asset_stamp()))
 
     def _how_data(base: str) -> dict[str, Any]:
         entry = api_word_page(_HOW_WORD, entry_only=True)["entry"] or {}
@@ -2649,7 +2668,7 @@ def create_app() -> FastAPI:
     def _serve_filled(request: Request, filename: str) -> Response:
         """The page with its data. Until that is prepared, for a while after a start, the page goes out without it and asks for it itself."""
         body = _filled_kept.ready(filename, (static_path / filename).stat().st_mtime_ns, share.asset_stamp(), _public_base(request))
-        return webcache.respond(request, body, "no-cache") if body else _serve_page(request, filename)
+        return _page_response(request, body) if body else _serve_page(request, filename)
 
     @app.get("/")
     def index(request: Request):
@@ -2685,12 +2704,23 @@ def create_app() -> FastAPI:
         except etymology_patterns.PatternsUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         if page is None:
-            return HTMLResponse(patternpage.render_missing(_public_base(request)), status_code=404, headers={"Cache-Control": "no-cache"})
+            return HTMLResponse(_in_language(request, patternpage.render_missing(_public_base(request))), status_code=404, headers={"Cache-Control": "no-cache"})
         return _html(request, page, "no-cache")
+
+    @app.get("/words", response_class=HTMLResponse)
+    def words_page(request: Request):
+        return _page_response(request, _words_body(_sitemap_words_kept.get(), _public_base(request), share.asset_stamp()))
+
+    @functools.lru_cache(maxsize=4)
+    def _words_body(listed: webcache.Body, base: str, _assets: str) -> webcache.Body:
+        return webcache.Body(seo.render_words([path for path, _ in json.loads(listed.raw)], base).encode(), "text/html; charset=utf-8")
 
     @app.get("/search")
     def search_page(request: Request):
-        return _serve_page(request, "search.html")
+        page = _serve_page(request, "search.html")
+        if set(request.query_params) - {"lang"}:      # one set of results is not a page for a search engine
+            page.headers["X-Robots-Tag"] = "noindex"
+        return page
 
     @app.get("/contribute")
     def contribute_page(request: Request):

@@ -17,7 +17,7 @@ from typing import Any
 from urllib.parse import quote as urlquote
 from urllib.parse import urlencode
 
-from kamplatform import config, etymology_patterns, share, wordpage
+from kamplatform import config, etymology_patterns, seo, share, wordpage
 from kamplatform import pattern_text as txt
 
 _e, _both = share._e, share._both
@@ -256,14 +256,12 @@ def _source(x: dict[str, Any], p: dict[str, Any], works: dict[str, str]) -> str:
 # ------------------------------------------------------------------ the page around both views
 
 def _head(title_tr: str, title_en: str, desc_tr: str, desc_en: str, url: str, index: bool = True) -> str:
-    title = f"{title_tr} · {title_en}"
-    desc = f"{desc_tr} {desc_en}"
     tags = [
-        f'<title data-t="{_e(title_tr)} · Kam" data-e="{_e(title_en)} · Kam">{_e(title)} · Kam</title>', f'<meta name="description" content="{_e(desc)}">', f'<link rel="canonical" href="{_e(url)}">',
+        f'<title data-t="{_e(title_tr)} · Kam" data-e="{_e(title_en)} · Kam">{_e(title_tr)} · Kam</title>',
+        f'<meta name="description" data-t="{_e(desc_tr)}" data-e="{_e(desc_en)}">', f'<link rel="canonical" href="{_e(url)}">',
         '<meta property="og:type" content="article">', '<meta property="og:site_name" content="Kam">', '<meta property="og:locale" content="tr_TR">',
         '<meta property="og:locale:alternate" content="en_US">', f'<meta property="og:url" content="{_e(url)}">',
-        f'<meta property="og:title" content="{_e(title)}">', f'<meta property="og:description" content="{_e(desc)}">',
-        '<meta name="twitter:card" content="summary">',
+        f'<meta property="og:title" content="{_e(title_tr)}">', f'<meta property="og:description" content="{_e(desc_tr)}">', share.SITE_CARD,
     ]
     if not index:
         tags.append('<meta name="robots" content="noindex">')
@@ -507,6 +505,8 @@ def render_pattern(pattern_id: str, base_url: str) -> str | None:
             near += f'<a href="/language-change/{_e(patterns[j]["id"])}"><small>{_both(tr, en)}</small>{_both(_title(patterns[j], "tr")[0], _title(patterns[j], "en")[0])}</a>'
     main += f'<nav class="next">{near}</nav>'
     head = _head(_arrows(txt.quotes(txt.process_tr(p)[0])), _arrows(txt.quotes(p["title_en"])), txt.quotes(txt.process_tr(p)[1]), txt.quotes(p["summary_en"]), f"{base_url}/language-change/{p['id']}")
+    name = _title(p, "tr")[0]
+    head += "\n" + seo.json_ld(seo.crumbs(base_url, ("Dil değişimi", "/language-change"), (name, f"/language-change/{p['id']}")))
     return _page(head, band, main, one=True)
 
 

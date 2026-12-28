@@ -22,8 +22,8 @@ class Body:
         self.etag = f'W/"{hashlib.blake2b(raw, digest_size=12).hexdigest()}"'
 
 
-def respond(request: Request, body: Body, cache_control: str) -> Response:
-    headers = {"ETag": body.etag, "Cache-Control": cache_control, "Vary": "Accept-Encoding"}
+def respond(request: Request, body: Body, cache_control: str, vary: str = "Accept-Encoding") -> Response:
+    headers = {"ETag": body.etag, "Cache-Control": cache_control, "Vary": vary}
     asked = {t.strip().removeprefix("W/") for t in request.headers.get("if-none-match", "").split(",")}
     if body.etag.removeprefix("W/") in asked:
         return Response(status_code=304, headers=headers)

@@ -111,8 +111,9 @@
   // ?lang=tr or ?lang=en in the address picks the language and is remembered, so a link can carry it
   const asked = new URLSearchParams(location.search).get("lang");
   if (asked === "tr" || asked === "en") localStorage.setItem("kam-proposal-lang", asked);
-  let lang = localStorage.getItem("kam-proposal-lang") || "en";
+  let lang = localStorage.getItem("kam-proposal-lang") || document.documentElement.dataset.lang || "en";   // the server names the language the browser asks for
   const listeners = [];
+  const nameTab = () => { const t = document.querySelector("title"); if (t?.dataset.t) document.title = lang === "tr" ? t.dataset.t : t.dataset.e; };
 
   /* Plain names for values the API returns as codes. Pages show these, never the code. */
   const TIER = {
@@ -225,6 +226,8 @@
       localStorage.setItem("kam-proposal-lang", l);
       document.documentElement.lang = l;
       document.documentElement.dataset.lang = l;
+      const at = new URL(location.href); if (at.searchParams.has("lang")) { at.searchParams.set("lang", l); history.replaceState(history.state, "", at); }
+      nameTab();
       listeners.forEach((f) => f(l));
     },
     onLang(f) { listeners.push(f); },
@@ -312,7 +315,7 @@
     footHtml() {
       const L = (o) => Kam.t(o);
       return `<span>${L({ en: "Kam · an open research network for the Turkish language", tr: "Kam · Türkçe için açık araştırma ağı" })}</span>` +
-        `<span class="footlinks"><a href="/language-change">${L({ en: "Language change", tr: "Dil değişimi" })}</a><a href="/how">${L({ en: "How it works", tr: "Nasıl çalışır" })}</a>` +
+        `<span class="footlinks"><a href="/words">${L({ en: "Words", tr: "Sözcükler" })}</a><a href="/language-change">${L({ en: "Language change", tr: "Dil değişimi" })}</a><a href="/how">${L({ en: "How it works", tr: "Nasıl çalışır" })}</a>` +
         `<a href="/contribute">${L({ en: "Join the review", tr: "Denetime katıl" })}</a><a href="/contribute#connect">${L({ en: "Connect an agent", tr: "Ajan bağla" })}</a><a href="/how#get">${L({ en: "Download the texts", tr: "Metinleri indir" })}</a>` +
         `<a href="/api/v1/export/nanopubs.jsonl">${L({ en: "All findings (JSONL)", tr: "Bütün bulgular (JSONL)" })}</a></span>`;
     },
@@ -632,5 +635,6 @@ details.dl .dl-note { margin: 0.3rem 0 0; padding: 0.5rem 0.7rem 0.45rem; border
 
   document.documentElement.lang = lang;
   document.documentElement.dataset.lang = lang;
+  nameTab();
   window.Kam = Kam;
 })();

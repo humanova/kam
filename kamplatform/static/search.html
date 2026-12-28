@@ -8,9 +8,13 @@
 document.documentElement.classList.add("wait"); window.kamShow = function () { document.documentElement.classList.remove("wait"); }; addEventListener("load", window.kamShow);</script>
 <style>.wait body > * { visibility: hidden; }</style>
 <link rel="apple-touch-icon" href="/static/icon-touch.png">
-<title>Search the texts · Kam</title>
-<meta name="description" content="Search every line of Kam’s historical Turkish texts and dictionaries: by word, with loose spelling, by period, or across languages. Every hit opens in its place in the text, with the page scan where one exists.">
-<link rel="alternate" type="application/atom+xml" title="Kam · new findings" href="/feed.xml">
+<title data-t="Tarihî Türkçe metinlerde ara · Kam" data-e="Search historical Turkish texts · Kam">Tarihî Türkçe metinlerde ara · Kam</title>
+<meta name="description" data-t="Eski Türkçe yazıtlardan Osmanlı metinlerine ve sözlüklere kadar bütün derlemde sözcük arayın: esnek yazımla, döneme göre ya da diller arasında." data-e="Search every line of Kam’s historical Turkish texts and dictionaries: by word, with loose spelling, by period, or across languages.">
+<link rel="canonical" href="{{base}}/search">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kam"><meta property="og:url" content="{{base}}/search"><meta property="og:title" content="Tarihî Türkçe metinlerde ara · Kam">
+<meta property="og:description" content="Eski Türkçe yazıtlardan Osmanlı metinlerine ve sözlüklere kadar bütün derlemde sözcük arayın: esnek yazımla, döneme göre ya da diller arasında.">
+<!--card-->
+<link rel="alternate" type="application/atom+xml" title="Kam" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* The page does not wait for its typeface on a first visit; once the browser has it, it is there from the first paint. */
@@ -88,6 +92,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
 </head>
 <body>
 <header id="topheader"></header>
+<noscript><div class="wrap"><h1>Tarihî Türkçe metinlerde ara</h1><p class="lead">Eski Türkçe yazıtlardan Osmanlı metinlerine ve sözlüklere kadar bütün derlemde sözcük arayın: esnek yazımla, döneme göre ya da diller arasında.</p></div></noscript>
 <div>
   <section class="hero">
     <div class="wrap">
@@ -396,7 +401,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
 
   }
   function setTitle() {
-    const base = T("Search the texts", "Metinlerde ara") + " · Kam";
+    const base = T("Search historical Turkish texts", "Tarihî Türkçe metinlerde ara") + " · Kam";
     document.title = cur?.q ? `${cur.q} · ${cur.mode === "fts" ? "" : L(MODE[cur.mode]) + " · "}${base}` : base;
     document.body.classList.toggle("has-q", !!cur?.q);
   }

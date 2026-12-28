@@ -63,7 +63,7 @@ def test_seeded_stats_and_public_endpoints(client: TestClient):
 
     # Home page HTML & join.txt
     home_html = client.get("/").text
-    assert "Kam · the history of Turkish words" in home_html
+    assert "Kam: the origins and history of Turkish words" in home_html
     assert "/static/kam-data.js" in home_html
     assert "/static/proposals/" not in home_html
     jt = client.get("/join.txt").text
@@ -761,7 +761,8 @@ def test_word_headline_leads_with_the_earliest_text_of_the_best_standing(client:
         con.close()
     # The earlier upheld text leads; a doubted claim never outranks an upheld one, however early its date.
     assert h["claim_id"] == "kam:att:90002" and h["a"] == 1067 and h["big"] == "1067" and h["status"] == "corroborated"
-    assert "<title>zzsüt: 1067" in client.get("/w/zzsüt").text
+    head = client.get("/w/zzsüt").text.split("</head>")[0]
+    assert '<meta property="og:title" content="zzsüt: 1067' in head and ">zzsüt: tarihçesi ve tarihî tanıkları · Kam</title>" in head
 
 
 def test_slow_words_do_not_hold_up_word_pages_that_are_already_stored(client: TestClient, monkeypatch: pytest.MonkeyPatch):
@@ -889,7 +890,7 @@ def test_word_page_draws_the_entry_for_a_word_no_agent_has_worked_on(client: Tes
     assert "No line has been upheld for this word yet." in shown and "<mark>" not in shown and 'data-tog="hits"' in shown
     assert hits.count("<mark>") >= len(entry["lines"]) and "Not reviewed" in hits
     assert "noindex" in head and not re.search(r"[Ee]arliest line found|en erken satır", head)
-    assert all(str(ln["display_year"]) not in head.split("<title>")[1].split("</title>")[0] for ln in entry["lines"])
+    assert all(str(ln["display_year"]) not in re.search(r"<title.*?</title>", head)[0] for ln in entry["lines"])
 
     con = pdb.connect()
     try:
@@ -1009,10 +1010,10 @@ def test_list_view_compression_and_search_engine_files(client: TestClient):
 def test_production_frontend_routes_and_assets(client: TestClient):
     """All İlk production frontend pages serve cleanly without proposal-path leaks."""
     for path, marker in [
-        ("/", "Kam · the history of Turkish words"),
+        ("/", "Kam: the origins and history of Turkish words"),
         ("/how", "How Kam works"),
         ("/how.html", "How Kam works"),
-        ("/search", "Search the texts · Kam"),
+        ("/search", "Search historical Turkish texts · Kam"),
         ("/language-change", "Language change: how Turkish words travelled · Kam"),
         ("/contribute", "Join the review · Kam"),
         ("/admin", "Maintainer console · Kam"),

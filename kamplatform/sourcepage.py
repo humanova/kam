@@ -118,10 +118,8 @@ def render(base_url: str) -> str:
     if works:
         desc = (f"Kam derleminin dayandığı kaynaklar: {n} eserin PDF’si ve {n_sets} veri kümesi tek tek ya da topluca indirilebilir. Ham dosyası sunulmayan kaynaklar da listelenmiştir.",
                 f"What the Kam corpus was made from: PDFs of {n} works and {n_sets} data sets, one by one or all at once. The sources whose raw files are not offered are listed too.")
-        lead = (f"Kam derlemi aşağıdaki kaynaklara dayanır. {n} eserin PDF’sini ve {n_sets} veri kümesini tek tek ya da topluca indirebilirsiniz.",
-                f"The Kam corpus was made from the sources below. You can download the PDFs of {n} works and {n_sets} data sets, one by one or all at once.")
     else:
-        desc = lead = ("Kam derleminin dayandığı, ham dosyası sunulmayan kaynaklar.", "Sources of the Kam corpus whose raw files are not offered.")
+        desc = ("Kam derleminin dayandığı, ham dosyası sunulmayan kaynaklar.", "Sources of the Kam corpus whose raw files are not offered.")
     buttons = ""
     for key, name, unit in (("all", ("Tüm PDF’leri indir", "Download all PDFs"), ("PDF, tek ZIP dosyasında", "PDFs in one ZIP file")),
                             ("all_sets", ("Tüm veri kümelerini indir", "Download all data sets"), ("veri kümesi, tek ZIP dosyasında", "data sets in one ZIP file"))):
@@ -160,7 +158,6 @@ def render(base_url: str) -> str:
 <header id="topheader"></header>
 <main class="wrap" data-ssr>
 <h1>{_both(*title)}</h1>
-<p class="lead">{_both(*lead)}</p>
 {f'<div class="all">{buttons}</div><p class="also">{also}</p>' if buttons else ""}
 <div class="pick"><div class="look"><input id="q" type="search" autocomplete="off" spellcheck="false"></div><nav class="jump">{jump}</nav></div>
 {parts}

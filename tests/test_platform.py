@@ -762,7 +762,7 @@ def test_word_headline_leads_with_the_earliest_text_of_the_best_standing(client:
     # The earlier upheld text leads; a doubted claim never outranks an upheld one, however early its date.
     assert h["claim_id"] == "kam:att:90002" and h["a"] == 1067 and h["big"] == "1067" and h["status"] == "corroborated"
     head = client.get("/w/zzsüt").text.split("</head>")[0]
-    assert '<meta property="og:title" content="zzsüt: 1067' in head and ">zzsüt: tarihçesi ve tarihî tanıkları · Kam</title>" in head
+    assert '<meta property="og:title" content="zzsüt: 1067' in head and ">zzsüt kelimesinin tarihçesi ve eski metinlerdeki kullanımı · Kam</title>" in head
 
 
 def test_slow_words_do_not_hold_up_word_pages_that_are_already_stored(client: TestClient, monkeypatch: pytest.MonkeyPatch):

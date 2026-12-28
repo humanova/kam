@@ -475,10 +475,16 @@ def _road(claim: dict[str, Any] | None, lemma: str) -> str:
     return f'<ol class="road" aria-label="Köken zinciri">{items}</ol>' if items else ""
 
 
-def _origin(entry: dict[str, Any], f: dict[str, Any], used: set[str], pending: bool) -> str:
+def _origin_findings(entry: dict[str, Any], f: dict[str, Any]) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+    """The finding the origin section rests on, if any, and all that propose an origin."""
     o = entry.get("origin") or {}
     etys = sorted((c for c in f["claims"].values() if c["claim_type"] == "etymology" and c["status"] in _LIVE), key=lambda c: _LIVE.index(c["status"]))
-    lead = f["claims"].get(o.get("claim_id") or "") or (None if o else next(iter(etys), None))
+    return f["claims"].get(o.get("claim_id") or "") or (None if o else next(iter(etys), None)), etys
+
+
+def _origin(entry: dict[str, Any], f: dict[str, Any], used: set[str], pending: bool) -> str:
+    o = entry.get("origin") or {}
+    lead, etys = _origin_findings(entry, f)
     if o.get("tr") or o.get("en"):
         tr, en = _clean(o.get("tr")), _clean(o.get("en"))
     elif lead:
@@ -895,17 +901,23 @@ def card_headline(h: dict[str, Any], entry: dict[str, Any] | None, f: dict[str, 
     return h
 
 
-def _head_tags(h: dict[str, Any], entry: dict[str, Any], base_url: str) -> str:
-    """The title says what people look a word up for; the finding itself stands in the link preview and the description."""
+def _head_tags(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], base_url: str) -> str:
+    """The title is what people type to look a word up; the finding itself stands in the link preview and the description."""
     t, w = _title(h, entry), h["lemma"]
     if h.get("listed") and not t["reviewed"]:       # its lines are still being gathered: a crawler must not be told to forget it
-        t = dict(t, reviewed=True, page_title=(f"{w}: kökeni ve tarihçesi", f"{w}: origin and history of the Turkish word"),
+        t = dict(t, reviewed=True, page_title=(f"{w} kelimesinin kökeni ve tarihçesi", f"{w}: origin and history of the Turkish word"),
                  say_tr=f"Türkçe {w} sözcüğünün kökeni, anlam tarihi ve tarihî tanıkları.", say_en=f"The origin, meanings and old records of the Turkish word {w}.")
         return share._head_tags(t, base_url)
     if not t["reviewed"]:
         return share._head_tags(t, base_url)
-    t["page_title"] = ((f"{w}: kökeni, etimolojisi ve tarihçesi", f"{w}: origin, etymology and history of the Turkish word") if (entry.get("origin") or {}).get("tr")
-                       else (f"{w}: tarihçesi ve tarihî tanıkları", f"{w}: history of the Turkish word in old texts"))
+    settled = bool((entry.get("origin") or {}).get("tr"))
+    if settled or _origin_findings(entry, f)[1]:        # an origin that is still argued about is on the page too
+        t["page_title"] = (f"{w} kelimesinin kökeni ve etimolojisi", f"{w}: origin and etymology of the Turkish word")
+    else:
+        t["page_title"] = (f"{w} kelimesinin tarihçesi ve eski metinlerdeki kullanımı", f"{w}: history of the Turkish word in old texts")
+    if not settled:         # but only a settled one is told as a fact
+        t["about"] = (f"{w} kelimesinin tarihçesi, anlamları ve eski metinlerdeki tarihli örnekleri. ",
+                      f"The history and meanings of the Turkish word {w}, with dated lines from old texts. ")
     return share._head_tags(t, base_url) + "\n" + seo.word_data(w, t["say_tr"], share.word_path(pdb.norm_lemma(w)), base_url)
 
 
@@ -938,7 +950,7 @@ def render(h: dict[str, Any], entry: dict[str, Any] | None, base_url: str, pendi
     doc = share.stamp_assets(share._template(str(tpl_path), tpl_path.stat().st_mtime))
     page = json.dumps({"lemma": h["lemma"], "pending": pending, "agents": f.get("agents") or {}}, ensure_ascii=False).replace("<", "\\u003c")
     parts = {
-        "<!--head-->": _head_tags(h, entry, base_url) + "\n" + share._LANG_BOOT,
+        "<!--head-->": _head_tags(h, entry, f, base_url) + "\n" + share._LANG_BOOT,
         "<!--page-->": f"<script>window.KAM_WORD = {page};</script>",
         "<!--body-->": f'<article data-ssr data-entry{" data-pending" if pending else ""}>{_body(h, entry, f, pending)}</article>',
     }

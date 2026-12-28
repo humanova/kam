@@ -131,7 +131,7 @@ def _lead(text: Any, limit: int = 220) -> str:
     if len(t) <= limit:
         return t
     cut = t[: limit + 1]
-    stop = max(cut.rfind(". "), cut.rfind("; "), cut.rfind("? "))
+    stop = max((m.start() for m in re.finditer(r"(?<!\d)\. |[;?] ", cut)), default=-1)       # "14. yüzyıl" does not end a sentence
     if stop > limit * 0.45:
         return re.sub(r";$", ".", cut[: stop + 1])
     return re.sub(r"[,;:(\s]+$", "", cut[: max(cut.rfind(" "), 0)]) + "…"
@@ -779,14 +779,14 @@ def _e(s: Any) -> str:
 def _head_tags(h: dict[str, Any], base_url: str) -> str:
     lemma, url = h["lemma"], base_url + word_path(pdb.norm_lemma(h["lemma"]))      # /w/Deniz and /w/deniz are one page
     title = h.get("title") or (f"{lemma}: {_big_text(h)}" + (f", {h['vs_tr']}" if h["vs_tr"] else "") if h["big"] else lemma)
-    page_title = h.get("page_title") or (title, title)
+    page_title, about = h.get("page_title") or (title, title), h.get("about") or ("", "")
     shows = (f" “{h['quote']}”" + (f" ({h['source']})" if h["source"] else "")) if h["quote"] else ""
     # the card is Turkish, so the words a chat or a feed shows beside it are too
     share_desc = h["say_tr"] + (f" “{_tidy_line(h['quote'])}”" if h["quote"] else "") + (f" ({h['source']})" if h["source"] and h["quote"] else "")
     image, alt = f"{url}/card.png", f"{lemma}: {h['say_tr']}"
     tags = [
         f'<title data-t="{_e(page_title[0])} · Kam" data-e="{_e(page_title[1])} · Kam">{_e(page_title[0])} · Kam</title>',
-        f'<meta name="description" data-t="{_e(h["say_tr"] + shows)}" data-e="{_e(h["say_en"] + shows)}">',
+        f'<meta name="description" data-t="{_e(about[0] + h["say_tr"] + shows)}" data-e="{_e(about[1] + h["say_en"] + shows)}">',
         f'<link rel="canonical" href="{_e(url)}">',
         '<meta property="og:type" content="article">',
         '<meta property="og:site_name" content="Kam">',

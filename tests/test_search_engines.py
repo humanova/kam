@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from kamplatform import db as pdb
 from kamplatform import seo, share, wordpage
 from kamplatform.app import create_app
+from tests.test_hardening import _agent, _claim
 
 
 @pytest.fixture()
@@ -63,7 +64,7 @@ def test_only_a_reviewed_origin_text_puts_a_word_in_search_engines(client: TestC
     finally:
         con.close()
     head = _head(client, "/w/zzkale")
-    assert "noindex" not in head and ">zzkale: kökeni, etimolojisi ve tarihçesi · Kam</title>" in head and "Arapçadan" in head and "A word taken" not in head
+    assert "noindex" not in head and ">zzkale kelimesinin kökeni ve etimolojisi · Kam</title>" in head and "Arapçadan" in head and "A word taken" not in head
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', head, re.S)[1])
     assert data["@graph"][0]["name"] == "zzkale" and data["@graph"][1]["itemListElement"][-1]["item"] == "https://kam.test/w/zzkale"
     assert "noindex" in _head(client, "/w/zzsur")
@@ -76,7 +77,7 @@ def test_only_a_reviewed_origin_text_puts_a_word_in_search_engines(client: TestC
 def test_a_listed_word_still_being_gathered_is_not_hidden(client: TestClient):
     h = {**share.word_headline(pdb.connect(), "zzbekler")}
     waiting = wordpage.render(dict(h, listed=True), None, "https://kam.test", pending=True).split("</head>")[0]
-    assert "noindex" not in waiting and "zzbekler: kökeni ve tarihçesi" in waiting
+    assert "noindex" not in waiting and "zzbekler kelimesinin kökeni ve tarihçesi" in waiting
     assert "noindex" in wordpage.render(dict(h, listed=False), None, "https://kam.test", pending=True).split("</head>")[0]
 
 
@@ -90,3 +91,23 @@ def test_words_stand_in_turkish_order():
     page = seo.render_words([f"/w/{w}" for w in ("zar", "ılık", "iz", "çay", "cam", "âdet", "adım", "şal", "su")], "https://kam.test")
     assert [unquote(x) for x in re.findall(r'href="/w/([^"]+)"', page)] == ["âdet", "adım", "cam", "çay", "ılık", "iz", "su", "şal", "zar"]
     assert '<h2>İ</h2>' in page and '<h2>I</h2>' in page
+
+
+def test_the_title_promises_an_origin_only_when_the_page_has_one(client: TestClient):
+    con = pdb.connect()
+    try:
+        author = _agent(con, "author")
+        for lemma, kind in (("zzerken", "etymology"), ("zzbelki", "attestation")):
+            _claim(con, author, lemma=lemma, status="weakened", claim_type=kind, date_from=1350, date_to=1350,
+                   plain_summary_en="It grew out of two words.", plain_summary_tr="İki sözcüğün kaynaşmasından doğmuştur.")
+    finally:
+        con.close()
+    head = _head(client, "/w/zzerken")
+    assert ">zzerken kelimesinin kökeni ve etimolojisi · Kam</title>" in head
+    assert 'description" content="zzerken kelimesinin tarihçesi' in head        # what reviewers doubted is not told as a fact
+    assert ">zzbelki kelimesinin tarihçesi ve eski metinlerdeki kullanımı · Kam</title>" in _head(client, "/w/zzbelki")
+
+
+def test_a_shortened_text_does_not_end_in_an_ordinal():
+    text = "Sözcük Farsçadan alınmıştır ve uzun süre yalnız yazı dilinde kalmıştır. Halk ağzına 14. yüzyılda geçmiş, sonra yayılmıştır."
+    assert share._lead(text, 100) == "Sözcük Farsçadan alınmıştır ve uzun süre yalnız yazı dilinde kalmıştır."

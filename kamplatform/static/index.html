@@ -18,19 +18,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* The page does not wait for its typeface on a first visit; once the browser has it, it is there from the first paint. */
 (function () { var l = document.createElement("link"), had = false; try { had = localStorage.getItem("kam_font_eb") === "1"; } catch (e) {}
-  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap";
+  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap";
   if (had) l.setAttribute("blocking", "render"); l.onload = function () { try { localStorage.setItem("kam_font_eb", "1"); } catch (e) {} }; document.head.appendChild(l); })();</script>
-<noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <style>
 /* The front page asks the one question people come with, and shows by example what an answer looks like.
    Same clothes as the word pages (static/word.html): one typeface, red for what the eye should find first. */
 :root {
   --ink: #111111;  --ink-2: #5c5c5c;  --red: #b8241a;  --line: #e4dfdc;  --ok: #1d6a45;  --wait: #8a5a00;  --soft: #f6f3f1;
-  --serif: "EB Garamond", "Noto Serif", Georgia, serif;
+  --serif: "Alegreya", "Gentium Book Plus", "Noto Serif", Georgia, serif;
   --num: var(--serif);  --body: var(--serif);  --display: var(--serif);  --side: 9.25rem;
   color-scheme: light;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-variant-numeric: lining-nums; } ::marker { font-variant-numeric: lining-nums tabular-nums; }
 html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: var(--ink); font: 400 1.3125rem/1.5 var(--serif); }
 .wrap { max-width: 56.75rem; margin: 0 auto; padding: 0 1.5rem; }

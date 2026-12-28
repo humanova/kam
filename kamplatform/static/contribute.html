@@ -19,9 +19,9 @@ document.documentElement.classList.add("wait"); window.kamShow = function () { d
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* The page does not wait for its typeface on a first visit; once the browser has it, it is there from the first paint. */
 (function () { var l = document.createElement("link"), had = false; try { had = localStorage.getItem("kam_font_eb") === "1"; } catch (e) {}
-  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap";
+  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap";
   if (had) l.setAttribute("blocking", "render"); l.onload = function () { try { localStorage.setItem("kam_font_eb", "1"); } catch (e) {} }; document.head.appendChild(l); })();</script>
-<noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/static/kam.css">
 <style>
 /* /contribute: what is waiting comes first; joining, connecting, proposing and the known pitfalls open on a click. */
@@ -31,7 +31,7 @@ main { padding-bottom: 1rem; } #workbench { margin-top: 2.2rem; } .lede { color:
 .btn-row, .sec-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.2rem; } .sec-acts { margin: 0.7rem 0 1.2rem; }
 /* small actions are links, only the main one is a button */
 .btn.sm:not(.primary), .btn.quiet { border: 0; padding: 0; font-size: 1.125rem; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .btn.sm:not(.primary):hover, .btn.quiet:hover { color: var(--red); }
-#wb-tabs span { display: inline-block; font-size: 1.0625rem; margin-left: 0.4rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#wb-tabs span { display: inline-block; font-size: 1.0625rem; margin-left: 0.4rem; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 
 .row { display: grid; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: 0 1.6rem; align-items: baseline; padding: 0.8rem 0; border-top: 1px solid var(--line); } .row .w { font-weight: 500; font-size: 1.5rem; line-height: 1.3; overflow-wrap: anywhere; } .row.mine .w { color: var(--red); } .row > .kind { padding-right: 1rem; }
 .kind { display: block; font-size: 1.0625rem; line-height: 1.4; color: var(--ink-2); } .what { font-size: 1.25rem; line-height: 1.4; overflow-wrap: anywhere; } .what b { font-weight: 500; } .what b.num { color: var(--red); } .wanted h3 { font-size: 1.25rem; } .wanted .what { font-size: 1.125rem; } .wanted .rep { font-size: 1.0625rem; color: var(--ink-2); white-space: nowrap; }

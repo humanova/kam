@@ -20,9 +20,9 @@ document.documentElement.classList.add("wait"); window.kamShow = function () { d
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* The page does not wait for its typeface on a first visit; once the browser has it, it is there from the first paint. */
 (function () { var l = document.createElement("link"), had = false; try { had = localStorage.getItem("kam_font_eb") === "1"; } catch (e) {}
-  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap";
+  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap";
   if (had) l.setAttribute("blocking", "render"); l.onload = function () { try { localStorage.setItem("kam_font_eb", "1"); } catch (e) {} }; document.head.appendChild(l); })();</script>
-<noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="/static/kam.css">
 <style>
 /* /how: a moving picture first, then the corpus, then one thing at a time; what is not needed at once opens on a click. */
@@ -44,7 +44,7 @@ document.documentElement.classList.add("wait"); window.kamShow = function () { d
 .u0 { background: #4a0d08; } .u1 { background: #7c1710; } .u2 { background: #b8241a; } .u3 { background: #d4574b; } .u4 { background: #e48b80; } .u5 { background: #f0bab2; } .u6 { background: #3b3b3b; } .u7 { background: #8f8a86; } .u8 { background: #d3cdc8; }
 .units[data-hi] i { opacity: 0.14; } .units[data-hi="0"] .u0, .units[data-hi="1"] .u1, .units[data-hi="2"] .u2, .units[data-hi="3"] .u3, .units[data-hi="4"] .u4, .units[data-hi="5"] .u5, .units[data-hi="6"] .u6, .units[data-hi="7"] .u7, .units[data-hi="8"] .u8 { opacity: 1; }
 .key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.4rem; margin-top: 1.5rem; }
-.key button { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: 0.7rem; align-items: center; width: 100%; min-height: 2.75rem; border-top: 1px solid var(--line); font-size: 1.1875rem; line-height: 1.25; padding: 0.35rem 0; } .key button:hover, .key button[aria-pressed="true"] { color: var(--red); } .key .sw { width: 1rem; height: 1rem; } .key .ct { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.key button { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: 0.7rem; align-items: center; width: 100%; min-height: 2.75rem; border-top: 1px solid var(--line); font-size: 1.1875rem; line-height: 1.25; padding: 0.35rem 0; } .key button:hover, .key button[aria-pressed="true"] { color: var(--red); } .key .sw { width: 1rem; height: 1rem; } .key .ct { color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .more-n { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 2.4rem; margin-top: 0.6rem; } .more-n b { display: block; font-weight: 500; font-size: 1.5rem; line-height: 1.2; } .more-n p { font-size: 1.125rem; line-height: 1.4; color: var(--ink-2); }
 
 .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; margin-top: 1.4rem; } .four a { display: block; border-top: 1px solid var(--line); padding: 1rem 0 0.8rem; text-decoration: none; } .four a:hover { border-color: var(--red); color: inherit; } .four a:hover b { color: var(--red); }

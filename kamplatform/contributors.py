@@ -14,7 +14,7 @@ _e, _both, _n = share._e, share._both, share._n
 _CSS = """
 .board { margin-top: 2.4rem; border-bottom: 1px solid var(--line); } .board > li { border-top: 1px solid var(--line); }
 .man { display: grid; grid-template-columns: 3.2rem 3.5rem minmax(0, 1fr) auto; gap: 0 1.2rem; align-items: center; padding: 1.2rem 0; text-decoration: none; }
-.man .no { font-size: 2.5rem; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; } .man .avatar, .man .blank { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: block; }
+.man .no { font-size: 2.5rem; line-height: 1; color: var(--red); font-variant-numeric: lining-nums tabular-nums; } .man .avatar, .man .blank { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: block; }
 .man .blank { border: 1px dashed var(--ink-2); } .man .init { border: 0; background: var(--ink); color: var(--paper, #fff); display: grid; place-items: center; font-size: 1.5rem; } .man .w { display: block; font-weight: 500; font-size: 1.5rem; line-height: 1.3; overflow-wrap: anywhere; } a.man:hover .w { text-decoration: underline; text-decoration-thickness: 1px; }
 .man small { display: block; overflow-wrap: anywhere; } .man .kls { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.4rem; color: var(--ink-2); font-size: 1rem; } .man .kls img { margin: 0; }
 .man .got { text-align: right; } .man .got b { display: block; font-weight: 500; font-size: 1.75rem; line-height: 1.15; } .man .got > span { color: var(--ink-2); font-size: 1.0625rem; display: block; line-height: 1.4; }

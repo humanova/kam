@@ -41,7 +41,7 @@
     const g = canvas.getContext("2d", { alpha: false }), pics = new Map(), wide_ = new Map(), stamps = new Map(); let W = 0, H = 0, wide = true, L = null, last = [0, 0], queued = 0;
     let face_ = "";
     // what costs most is kept: the font is set only when it changes, widths are measured once, dots and icons are drawn once and then copied
-    const font = (px, weight = 400, it = "") => { const k = px + "|" + weight + it; if (k === face_) return; face_ = k; g.font = `${it} ${weight} ${px}px "EB Garamond", "Noto Serif", Georgia, serif`; };
+    const font = (px, weight = 400, it = "") => { const k = px + "|" + weight + it; if (k === face_) return; face_ = k; g.font = `${it} ${weight} ${px}px "Alegreya", "Gentium Book Plus", "Noto Serif", Georgia, serif`; };
     const text = (s, x, y, px, o = {}) => { font(px, o.w, o.it); g.fillStyle = o.c || INK; g.textAlign = o.a || "left"; g.textBaseline = o.b || "alphabetic"; g.fillText(s, x, y, o.max); };
     const wid = (s, px, w = 400, it = "") => { const k = s + "|" + px + "|" + w + it; let v = wide_.get(k); if (v === undefined) { font(px, w, it); v = g.measureText(s).width; if (wide_.size > 3000) wide_.clear(); wide_.set(k, v); } return v; };
     const sheet_ = (w, h) => { const o = document.createElement("canvas"); o.width = w; o.height = h; return o; };
@@ -222,7 +222,7 @@
       const sizes = wide ? [1.55, 1, 0.68, N.zoom] : [1.15, 0.72, N.zoom], l = still ? N.zoom : [...sizes].reverse().find((v) => v >= s - 1e-6) || sizes[0], i = sizes.indexOf(l); if ((N.walls ||= {})[l]) return N.walls[l];
       const r = canvas.width / W, k = l * r, h = Math.ceil(40 * k), low = sizes[Math.min(i + 1, sizes.length - 1)], vx = W / 2 / low + 60, vy = H / 2 / low + 40, at = new Map(), tk = Math.ceil(22 * k); let x = tk + 2, y = 0;
       const wide1 = 2048; for (const w of N.words) { if (w.x > vx || w.x + w.w < -vx || Math.abs(w.y) > vy) continue; const n = Math.ceil((w.w + 6) * k); if (x + n > wide1) { x = 0; y += Math.max(h, y ? 0 : tk) + 2; } at.set(w, [x, y, n]); x += n + 2; }
-      const m = sheet_(wide1, y + Math.max(h, tk) + 2), q = m.getContext("2d"); q.font = `500 ${N.px * k}px "EB Garamond", "Noto Serif", Georgia, serif`; for (const [w, a] of at) { q.fillStyle = w.main ? RED : INK; q.fillText(w.word, a[0] + 3 * k, a[1] + 27 * k); }
+      const m = sheet_(wide1, y + Math.max(h, tk) + 2), q = m.getContext("2d"); q.font = `500 ${N.px * k}px "Alegreya", "Gentium Book Plus", "Noto Serif", Georgia, serif`; for (const [w, a] of at) { q.fillStyle = w.main ? RED : INK; q.fillText(w.word, a[0] + 3 * k, a[1] + 27 * k); }
       q.translate(tk / 2, tk / 2); q.scale(k, k); q.fillStyle = OK; q.beginPath(); q.arc(0, 0, 9, 0, TAU); q.fill(); q.strokeStyle = "#fff"; q.lineWidth = 1.98; q.lineCap = q.lineJoin = "round"; const u = 3.78; q.beginPath(); q.moveTo(-u, 0); q.lineTo(-u * 0.25, u * 0.75); q.lineTo(u, -u * 0.7); q.stroke();
       return (N.walls[l] = { l, m, h, at, tick: [0, 0, tk] });
     }
@@ -249,7 +249,7 @@
       if (Math.abs(cssW - W) > 0.5) { W = cssW; wide = W > 640; H = X.height ? X.height(W, wide) : wide ? 400 : 440; const r = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(W * r); canvas.height = Math.round(H * r); canvas.style.height = H + "px"; plan(); }
       const r = canvas.width / W, [name, o] = [].concat(X.scenes[i]); g.setTransform(r, 0, 0, r, 0, 0); g.globalAlpha = 1; g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); SCENES[name](p, X.dur[i], o || {});
     }
-    document.fonts?.load('500 30px "EB Garamond"').then(() => { L && (L.net = null); face_ = ""; wide_.clear(); again(); }).catch(() => {});
+    document.fonts?.load('500 30px "Alegreya"').then(() => { L && (L.net = null); face_ = ""; wide_.clear(); again(); }).catch(() => {});
     new ResizeObserver(() => Math.abs(canvas.clientWidth - W) > 0.5 && again()).observe(canvas);
     return { paint, reset() { W = 0; } };
   }

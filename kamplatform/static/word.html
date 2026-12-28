@@ -10,19 +10,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* The page does not wait for its typeface on a first visit; once the browser has it, it is there from the first paint. */
 (function () { var l = document.createElement("link"), had = false; try { had = localStorage.getItem("kam_font_eb") === "1"; } catch (e) {}
-  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap";
+  l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap";
   if (had) l.setAttribute("blocking", "render"); l.onload = function () { try { localStorage.setItem("kam_font_eb", "1"); } catch (e) {} }; document.head.appendChild(l); })();</script>
-<noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 <style>
 /* A word page reads like a note in the margin of a book: one column, one typeface, red for what the eye should find first
    (questions, years, the word itself). kamplatform/wordpage.py fills it in. Everything else opens on request. */
 :root {
   --ink: #111111;  --ink-2: #5c5c5c;  --red: #b8241a;  --line: #e4dfdc;  --ok: #1d6a45;  --wait: #8a5a00;  --soft: #f6f3f1;
-  --serif: "EB Garamond", "Noto Serif", Georgia, serif;
+  --serif: "Alegreya", "Gentium Book Plus", "Noto Serif", Georgia, serif;
   --num: var(--serif);  --body: var(--serif);  --display: var(--serif);  --side: 9.25rem;
   color-scheme: light;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-variant-numeric: lining-nums; } ::marker { font-variant-numeric: lining-nums tabular-nums; }
 html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: var(--ink); font: 400 1.3125rem/1.5 var(--serif); }
 .wrap { max-width: 56.75rem; margin: 0 auto; padding: 0 1.5rem; }
@@ -65,7 +65,7 @@ section { margin-top: 2.1rem; }
 .ft { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.35rem; font-size: 1.125rem; }
 .chip, .wk { min-height: 2.75rem; } .chip { color: var(--ink-2); white-space: nowrap; }
 .wk i, .wk b { font-style: normal; font-weight: 400; } .wk b { color: var(--ink-2); } .wk:hover, .wk:hover b { color: var(--red); }
-.pm::before { content: " +"; color: var(--ink-2); } [aria-expanded="true"] .pm::before { content: " −"; }
+.pm::before { content: "\00a0+"; color: var(--ink-2); } [aria-expanded="true"] .pm::before { content: " −"; }
 .box { border: 1px solid var(--ink); min-height: 2.75rem; padding: 0.3rem 1rem; font-size: 1.1875rem; } .box:hover { color: var(--red); border-color: currentColor; }
 .box[aria-expanded="true"] { background: var(--ink); color: #fff; } .box:disabled { border-color: var(--line); color: var(--ink-2); cursor: default; }
 .pop { position: absolute; z-index: 5; left: 0; top: calc(100% + 0.15rem); width: min(27rem, 100%); max-height: min(30rem, 75vh); overflow: auto; background: #fff; border: 1px solid var(--ink); box-shadow: 0 0.6rem 1.9rem rgb(0 0 0 / 0.15); padding: 0.8rem 1.2rem 1rem; font-size: 1.125rem; line-height: 1.4; }
@@ -118,9 +118,9 @@ dialog { border: 1px solid var(--ink); padding: 1.2rem 1.4rem 1.4rem; width: min
 dialog img { display: block; width: 100%; height: auto; margin: 0.8rem 0; } dialog .boxes { margin-top: 0; } dialog a.box { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* the shared header, in this page's own clothes */
-#topheader { background: #fff; color: var(--ink); } #topheader .kam-head-inner { gap: 0 1.5rem; padding-top: 0.5rem; }
+#topheader { background: #fff; color: var(--ink); } #topheader .kam-head-inner { gap: 0 1.1rem; padding-top: 0.5rem; }
 #topheader .brand { font: 600 1.5625rem/1 var(--serif); color: var(--ink); }
-#topheader .kam-nav { gap: 1.25rem; font: 400 1.125rem/1.2 var(--serif); margin-inline-start: auto; }
+#topheader .kam-nav { gap: 1.1rem; font: 400 1.125rem/1.2 var(--serif); margin-inline-start: auto; }
 #topheader .kam-nav a { color: var(--ink-2); } #topheader .kam-nav a:hover { color: var(--red); } #topheader .kam-nav a[href="/"] { display: none; }
 #topheader .langs { margin: 0; } #topheader .langs button { font: 400 1.0625rem/1 var(--serif); color: var(--ink-2); text-align: center; border-radius: 0; }
 #topheader .langs button:hover { border-color: transparent; color: var(--red); } #topheader .langs button[aria-pressed="true"] { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; }

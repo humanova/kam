@@ -41,6 +41,7 @@ from kamplatform import security
 from kamplatform import share
 from kamplatform import word_entry
 from kamplatform import pagestore, patternpage, seo, webcache, wordpage
+from kamplatform.streaming import in_one_thread
 
 
 class _FreshStaticFiles(StaticFiles):
@@ -1189,7 +1190,7 @@ def create_app() -> FastAPI:
         filename = f"kam-{info['filename_stem']}.{format}"
         lic_hdr = quote(str(info.get("licence") or ""), safe=" :/,.;()-+_")[:180]
         return StreamingResponse(
-            body,
+            in_one_thread(body),
             media_type=bridge.DOWNLOAD_FORMATS[format],
             headers={
                 "Content-Disposition": f'attachment; filename="{filename}"',
@@ -2365,7 +2366,7 @@ def create_app() -> FastAPI:
             finally:
                 con.close()
 
-        return StreamingResponse(_gen(), media_type="application/x-ndjson")
+        return StreamingResponse(in_one_thread(_gen()), media_type="application/x-ndjson")
 
     # ---------------------------------------------------------------- Shareable Word Pages
     def _public_base(request: Request) -> str:

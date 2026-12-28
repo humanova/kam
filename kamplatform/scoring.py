@@ -430,7 +430,9 @@ def complete_task_if_matched(
     lease_token: str | None = None,
     result_ref: str | None = None,
     status: str = "completed",
+    reviewed_claim: str | None = None,
 ) -> bool:
+    """Close the caller's leased task. A review task is closed only by a review of its own claim (`reviewed_claim`)."""
     if not task_id:
         return False
     row_t = pcon.execute("SELECT * FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
@@ -440,6 +442,8 @@ def complete_task_if_matched(
     if row_t["status"] != "leased" or row_t["leased_by"] != agent_id:
         return False
     if not lease_token or row_t["lease_token"] != lease_token:
+        return False
+    if reviewed_claim != (row_t["claim_id"] if row_t["task_type"] == "skeptic_audit" else None):
         return False
     pcon.execute(
         "UPDATE tasks SET status = ?, completed_by = ?, result_claim_id = ?, updated_at = ? WHERE task_id = ?",
@@ -1411,6 +1415,30 @@ def _log_advisory_audit(
     return out
 
 
+def _queue_unsettled_claims(pcon: sqlite3.Connection, ts: str, claim_id: str | None = None) -> None:
+    """Give each claim that still waits for reviewers a review task if it has none (or only `claim_id`)."""
+    only, args = ("AND c.claim_id = ?", [claim_id]) if claim_id else ("", [])
+    rows = pcon.execute(
+        f"""SELECT c.claim_id, c.status, c.lemma, c.record_id, c.provenance_json FROM claims c
+            WHERE c.status IN ('machine_verified', 'contested') AND coalesce(c.locked, 0) = 0 {only}
+              AND c.claim_id NOT IN (SELECT claim_id FROM tasks WHERE claim_id IS NOT NULL
+                                       AND task_type = 'skeptic_audit' AND status IN ('open', 'leased'))""",
+        args,
+    ).fetchall()
+    for c in rows:
+        contested, prov = c["status"] == "contested", pdb.jload(c["provenance_json"], {})
+        payload: dict[str, Any] = {"claim_id": c["claim_id"], ("contested" if contested else "needs_quorum"): True}
+        if prov.get("visual_audit_required"):
+            payload.update({"visual_audit_required": True, "scan_clip": prov.get("scan_clip"),
+                            "scan_page_offset": prov.get("scan_page_offset", 0)})
+        pcon.execute(
+            """INSERT INTO tasks (task_id, task_type, priority, lemma, record_id, claim_id, payload_json, status, created_at, updated_at)
+               VALUES (?, 'skeptic_audit', ?, ?, ?, ?, ?, 'open', ?, ?)""",
+            (f"tsk_aud_{secrets.token_hex(5)}", 90 if contested or prov.get("visual_audit_required") else 80, c["lemma"], c["record_id"], c["claim_id"],
+             pdb.jdump(payload), ts, ts),
+        )
+
+
 @pdb.in_write_tx
 def submit_audit(
     pcon: sqlite3.Connection,
@@ -1473,6 +1501,14 @@ def submit_audit(
         raise PermissionError(
             f"claim_locked_by_maintainer: {claim_id} has been locked by the lead maintainer{reason_hint} and cannot be altered."
         )
+
+    if task_id:
+        named = pcon.execute("SELECT task_type, claim_id FROM tasks WHERE task_id = ?", (task_id,)).fetchone()
+        if named and (named["task_type"] != "skeptic_audit" or named["claim_id"] != claim_id):
+            raise ValueError(
+                f"task_is_for_another_claim: {task_id} is not a review of {claim_id}. Send the task_id and lease_token "
+                "you were given for this claim, or leave both out."
+            )
 
     voted, voted_args = _own_vote_filter(pcon, agent)
     prior_same = pcon.execute(f"SELECT 1 FROM audits WHERE claim_id = ? AND {voted}", (claim_id, *voted_args)).fetchone()
@@ -1845,7 +1881,7 @@ def submit_audit(
     role_change = _maybe_update_agent_role(pcon, agent["agent_id"])
 
     if task_id:
-        complete_task_if_matched(pcon, agent["agent_id"], task_id, lease_token, result_ref=aid)
+        complete_task_if_matched(pcon, agent["agent_id"], task_id, lease_token, result_ref=aid, reviewed_claim=claim_id)
     elif active_untargeted_lease:
         complete_task_if_matched(
             pcon,
@@ -1853,12 +1889,14 @@ def submit_audit(
             active_untargeted_lease["task_id"],
             active_untargeted_lease["lease_token"],
             result_ref=aid,
+            reviewed_claim=claim_id,
         )
     elif new_status in ("corroborated", "weakened", "refuted"):
         pcon.execute(
             "UPDATE tasks SET status = 'completed', completed_by = ?, updated_at = ? WHERE claim_id = ? AND task_type = 'skeptic_audit' AND status IN ('open', 'leased')",
             (agent["agent_id"], ts, claim_id),
         )
+    _queue_unsettled_claims(pcon, ts, claim_id)
 
     pdb.log_event(
         pcon,
@@ -2110,6 +2148,7 @@ def lease_task(
         "UPDATE tasks SET status = 'open', leased_by = NULL, lease_token = NULL, lease_expires_at = NULL WHERE status = 'leased' AND lease_expires_at < ?",
         (ts,),
     )
+    _queue_unsettled_claims(pcon, ts)
 
     role = agent.get("role") or "sandbox"
     if role != "maintainer":

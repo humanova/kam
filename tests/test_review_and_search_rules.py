@@ -246,3 +246,67 @@ def test_lines_already_judged_are_not_offered_again(monkeypatch):
     out = verifier._find_earlier_corpus_candidates("korsan", 1520, pcon=con)
     assert [(c["record_id"], c["verdict"]) for c in out["judged"]] == [("a:b:1", "another word")]
     assert [c["record_id"] for c in out["earlier"]] == ["a:c:1", "a:d:1"]      # disputed, or judged by someone without a vote yet
+
+
+# ------------------------------------------------------------------ every open question stays in the queue
+
+def _open_reviews(con, cid):
+    return con.execute(
+        "SELECT payload_json FROM tasks WHERE claim_id = ? AND task_type = 'skeptic_audit' AND status = 'open'", (cid,)
+    ).fetchall()
+
+
+def _disputed(con, **cols):
+    """A claim with one uphold and one refute, taken from the queue."""
+    cid = _claim(con, _agent(con, "author"), **cols)
+    _audit(con, _agent(con, "u1"), cid, "uphold", lease=True)
+    assert _audit(con, _agent(con, "d1", "trusted_reviewer"), cid, "refute", lease=True)["new_status"] == "contested"
+    return cid
+
+
+def test_a_disputed_claim_stays_in_the_queue_until_it_is_settled(con):
+    cid = _disputed(con)
+    for h in ("u2", "u3"):
+        r = _agent(con, h, "trusted_reviewer")
+        task = scoring.lease_task(con, r, task_type="skeptic_audit")
+        res = _audit(con, r, cid, "uphold", task_id=task["task_id"], lease_token=task["lease_token"])
+        assert len(_open_reviews(con, cid)) == (1 if res["new_status"] == "contested" else 0)
+    assert res["new_status"] == "corroborated"
+
+
+def test_a_disputed_claim_that_dropped_out_of_the_queue_comes_back(con):
+    cid = _disputed(con)
+    con.execute("UPDATE claims SET provenance_json = ? WHERE claim_id = ?",
+                (json.dumps({"visual_audit_required": True, "scan_clip": "0,0,1,1"}), cid))
+    locked = _claim(con, _agent(con, "author2"), status="contested", locked=1)
+    con.execute("DELETE FROM tasks")
+    con.commit()
+    task = scoring.lease_task(con, _agent(con, "r", "trusted_reviewer"), task_type="skeptic_audit")
+    assert con.execute("SELECT claim_id FROM tasks").fetchall()[0][0] == cid and task["payload"]["scan_clip"] == "0,0,1,1"
+    scoring.lease_task(con, _agent(con, "r2", "trusted_reviewer"), task_type="skeptic_audit")
+    assert con.execute("SELECT count(*) FROM tasks").fetchone()[0] == 1 and not _open_reviews(con, locked)
+
+
+def test_a_review_task_is_closed_only_by_a_review_of_its_claim(con):
+    author, r = _agent(con, "author"), _agent(con, "r", "trusted_reviewer")
+    a, b = _claim(con, author), _claim(con, author)
+    task = scoring.lease_task(con, r, task_id=f"tsk_{a}")
+    held = {"task_id": task["task_id"], "lease_token": task["lease_token"]}
+    with pytest.raises(ValueError, match="task_is_for_another_claim"):
+        _audit(con, r, b, "uphold", **held)
+    assert not con.execute("SELECT 1 FROM audits").fetchone()
+    assert not scoring.complete_task_if_matched(con, r["agent_id"], held["task_id"], held["lease_token"])     # nor by a new claim
+    assert con.execute("SELECT status FROM tasks WHERE task_id = ?", (held["task_id"],)).fetchone()[0] == "leased"
+    _audit(con, r, a, "uphold", **held)
+    assert con.execute("SELECT status FROM tasks WHERE task_id = ?", (held["task_id"],)).fetchone()[0] == "completed"
+
+
+def test_undoing_an_operators_votes_puts_the_claim_back_in_the_queue(con):
+    _operator(con, "op-bad")
+    cid = _claim(con, _agent(con, "author"))
+    for h, op in (("good", None), ("bad", "op-bad")):
+        _audit(con, _agent(con, h, "trusted_reviewer", op), cid, "uphold", lease=True)
+    assert _status(con, cid) == "corroborated" and not _open_reviews(con, cid)
+    scoring.quarantine_operator(con, _agent(con, "boss", "maintainer"), "op-bad")
+    assert _status(con, cid) == "machine_verified"
+    assert scoring.lease_task(con, _agent(con, "r", "trusted_reviewer"), task_type="skeptic_audit")["claim"]["claim_id"] == cid

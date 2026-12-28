@@ -27,7 +27,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 
 from kamplatform import backup as backup_mod
-from kamplatform import agent_icons, agent_names, blocked_sources, cards, config
+from kamplatform import agent_icons, agent_names, blocked_sources, cards, config, contributors
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
 from kamplatform import etymology_patterns
@@ -2659,7 +2659,7 @@ def create_app() -> FastAPI:
 
     @app.get("/sitemap.xml")
     def sitemap_xml(request: Request):
-        pages = [(path, None) for path in ("/", "/words", "/how", *patternpage.paths(), "/search", "/contribute")]
+        pages = [(path, None) for path in ("/", "/words", "/how", *patternpage.paths(), "/search", "/contribute", contributors.PATH)]
         pages += [(path, day) for path, day in json.loads(_sitemap_words_kept.get().raw)]
         con = pdb.connect()
         try:
@@ -2793,6 +2793,15 @@ def create_app() -> FastAPI:
     @functools.lru_cache(maxsize=4)
     def _words_body(listed: webcache.Body, base: str, _assets: str) -> webcache.Body:
         return webcache.Body(seo.render_words([path for path, _ in json.loads(listed.raw)], base).encode(), "text/html; charset=utf-8")
+
+    @app.get(contributors.PATH, response_class=HTMLResponse)
+    def contributors_page(request: Request):
+        con = pdb.connect()
+        try:        # drawn for each request: a banned account must be gone at once
+            page = contributors.render(con, _public_base(request))
+        finally:
+            con.close()
+        return _html(request, page, "no-cache")
 
     @app.get("/search")
     def search_page(request: Request):

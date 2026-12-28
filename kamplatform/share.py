@@ -1230,7 +1230,7 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
   <ul class="figs">{"".join(figs)}</ul>
   {finds_sec}
   {parts}
-  <p class="more"><a class="dim" href="{_e(card_url)}" download="kam-{_e(handle)}.png">{_both("Paylaşım kartını indir", "Download the share card")}</a></p>
+  <p class="more"><a class="dim" href="{_e(card_url)}" download="kam-{_e(handle)}.png">{_both("Paylaşım kartını indir", "Download the share card")}</a> · <a class="dim" href="/contributors">{_both("Katkıda bulunanlar", "All contributors")}</a></p>
 </main>
 <footer><div class="wrap" id="foot"></div></footer>
 {_PEOPLE_SCRIPT.replace("__ACTIVE__", "")}

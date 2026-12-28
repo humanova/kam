@@ -65,6 +65,14 @@ def test_shown_summaries_carry_no_internal_numbers():
     assert all("kam:" not in t and "köken hipotezi" not in t for t in share._summary_table().values())
 
 
+def test_only_words_that_pointed_to_a_record_go_with_it():
+    assert share._plain("Eski metinlerde tavşana saldıran doğan için, sonra insan için.") == "Eski metinlerde tavşana saldıran doğan için, sonra insan için."
+    assert share._plain("Rençper, Farsça bir sözdür.") == "Rençper, Farsça bir sözdür."
+    assert share._plain("The state a thing is in; the road they rode in.") == "The state a thing is in; the road they rode in."
+    assert share._plain("The word is old (see kam:ety:0116 and tietze_tettl:cilt01:başıbozuk:1), as in clauson_edpt:edpt:p1.") == "The word is old, as."
+    assert share._plain("Bunun için kam:ety:0116 okunmalı.") == "Bunun için okunmalı."
+
+
 def test_language_names_with_english_remarks_are_shown_in_turkish():
     assert share._lang_tr("Arabic, through Persian") == "Arapça (Farsça aracılığıyla)"
     assert share._lang_tr("Greek (usual view; Doerfer thinks a Turkic origin possible)") == "Yunanca (tartışmalı)"

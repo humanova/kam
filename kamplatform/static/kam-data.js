@@ -245,11 +245,12 @@
     /** agent-written text with internal record IDs, claim IDs and tool chatter removed, for public display */
     plain(text) {
       return String(text || "")
-        .replace(/\b(?:kam|study|bitig|archiveorg|[a-z0-9]+_[a-z0-9_]+):[\w.\/:-]*[\w\/]/g, "\u0001")
+        .replace(/\b(?:kam|study|bitig|archiveorg|[a-z0-9]+_[a-z0-9_]+):[\p{L}\p{N}_.\/:-]*[\p{L}\p{N}_\/]/gu, "\u0001")
         .replace(/\b(?:pdf|msp)\d+(?:\/\d+)?\b/gi, "\u0001")
         .replace(/\u0001(?:\s*(?:,|;|and|&)\s*\u0001)+/g, "\u0001")
-        .replace(/[,;]?\s*\b(?:see|cf\.?|at|in|per|record|records|id)\s*\u0001/gi, "")
-        .replace(/\s*(?:,|;|and|&)?\s*\u0001/g, "")
+        // \b knows only ASCII letters: "için" must not lose its "in"
+        .replace(/(^|[^\p{L}\p{N}_])(?:(?:see|cf\.?|and|at|in|per|records?|id)\s+)*(?:see|cf\.?|and|at|in|per|records?|id)\s*\u0001/giu, "$1\u0001")
+        .replace(/\s*[,;&]?\s*\u0001/g, "")
         .replace(/\(\s*[,;:·]\s*/g, "(").replace(/\s*[,;:·]\s*\)/g, ")").replace(/\(\s*\)/g, "")
         .replace(/\s+([,.;:)])/g, "$1").replace(/\(\s+/g, "(").replace(/\s{2,}/g, " ").replace(/^[\s,;:·-]+/, "").trim();
     },

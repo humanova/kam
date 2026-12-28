@@ -107,14 +107,19 @@ def _cap1(s: str, lang: str = "tr") -> str:
     return ("İ" if lang == "tr" and s[:1] == "i" else s[:1].upper()) + s[1:]
 
 
+_POINTER = r"(?:see|cf\.?|and|at|in|per|records?|id)"
+
+
 def _plain(text: Any) -> str:
     """Agent-written text with internal record IDs and tool chatter removed (Kam.plain)."""
     s = str(text or "")
-    s = re.sub(r"\b(?:kam|study|bitig|archiveorg|[a-z0-9]+_[a-z0-9_]+):[\w./:-]*[\w/]", "", s, flags=re.A)
-    s = re.sub(r"\b(?:pdf|msp)\d+(?:/\d+)?\b", "", s, flags=re.A | re.I)
+    s = re.sub(r"(?a:\b(?:kam|study|bitig|archiveorg|[a-z0-9]+_[a-z0-9_]+):)[\w./:-]*[\w/]", "\x01", s)
+    s = re.sub(r"\b(?:pdf|msp)\d+(?:/\d+)?\b", "\x01", s, flags=re.A | re.I)
+    s = re.sub(r"\x01(?:\s*(?:,|;|and|&)\s*\x01)+", "\x01", s)
+    # "see", "in" … go only with the ID they pointed to; a word that merely ends that way ("için", "rençper") stays whole
+    s = re.sub(rf"(?<!\w)(?:{_POINTER}\s+)*{_POINTER}\s*\x01", "\x01", s, flags=re.I)
+    s = re.sub(r"\s*[,;&]?\s*\x01", "", s)
     s = re.sub(r"\(\s*[,;·]?\s*\)", "", s)
-    s = re.sub(r"\s*\b(?:see|cf\.?|and|at|in|per)\s*(?=[,.;)]|$)", "", s, flags=re.A | re.I)
-    s = re.sub(r"\s*\b(?:see|cf\.?)\s+and\b", "", s, flags=re.A | re.I)
     s = re.sub(r",\s*(?=[.;])", "", s)
     s = re.sub(r"\(\s*[,;:·]\s*", "(", s)
     s = re.sub(r"\s*[,;:·]\s*\)", ")", s)

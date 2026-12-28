@@ -48,5 +48,9 @@ copy:
     licence: Public Domain (1847)
     redistribute: true
     max_quote_chars: 500
+catalogue:
+  nis_cited:ahteri_1847:
+    pdf_page_offset: -1
 default_role: text
 notes: Composed 1545, but this corpus copy is the 1847 print (safe date 1847; citing 1545 requires later_copy caveat).
+  The page numbers stored with this copy are one higher than the page of the PDF (the text starts at PDF p. 715, stored as 716).

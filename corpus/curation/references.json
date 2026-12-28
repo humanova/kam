@@ -84,7 +84,9 @@
   "archiveorg:codexcumanicusbi00kuunuoft": {"tier": "primary", "short": "Codex Cumanicus (ed. Kuun 1880)"},
   "nis_cited:halimi_uzun2005": {"tier": "lexicon", "short": "Halîmî, Lügat-i Halîmî (1477–78; ed. Uzun 2005)"},
   "nis_cited:ahteri_1847": {"tier": "lexicon", "short": "Ahterî, Ahterî-i Kebîr (1545; print 1847)"},
-  "nis_cited:burhan_1283": {"tier": "lexicon", "short": "Mütercim Âsım, Burhân-ı Kātı' tercümesi (1791–97; print 1866–67)"},
+  "archiveorg:bub_gb_lw1FAAAAYAAJ": {"tier": "lexicon", "short": "Zenker, Dictionnaire turc-arabe-persan, vol. 2 (1876)"},
+  "archiveorg:bub_gb_mq7fsjz-BhcC": {"tier": "lexicon", "short": "Zenker, Türkisch-arabisch-persisches Handwörterbuch, vol. 1 (1866), second copy"},
+  "nis_cited:burhan_1283": {"tier": "lexicon", "short": "Lugât-ı Burhân-ı Kâtı' (İstanbul 1302/1884–85)"},
   "oa_theses:idrak_aldemir": {"tier": "primary", "short": "Ebû Hayyân, Kitâbü'l-İdrâk (ed. Aldemir 2020)"}
  },
  "files": {}

@@ -9,43 +9,45 @@ language: Ottoman Turkish
 script: Latin
 work:
   id: kieffer_bianchi_1835
-  title: Dictionnaire turc-français, Tome I
+  title: Dictionnaire turc-français, Tome II
   author: Jean-Daniel Kieffer & Thomas-Xavier Bianchi
   composed:
-    from: 1835
-    to: 1835
-    as_written: '1835'
+    from: 1837
+    to: 1837
+    as_written: M DCCC XXXVII
     basis: colophon
+    stated_in:
+      url: https://archive.org/details/bub_gb_2gAUAAAAYAAJ
+      note: title page, "TOME SECOND", stored page 1
 witness:
-  id: kieffer_bianchi_paris_1835
+  id: kieffer_bianchi_paris_1837
   holder: Imprimerie Royale, Paris
-  shelfmark: Tome I (1835)
+  shelfmark: Tome II (1837)
   kind: print
   recension: original
   copied:
-    from: 1835
-    to: 1835
-    as_written: '1835'
+    from: 1837
+    to: 1837
+    as_written: M DCCC XXXVII
     basis: colophon
 edition:
-  id: kieffer_bianchi_1835_ed
+  id: kieffer_bianchi_1837_ed
   kind: dictionary
-  title: Dictionnaire turc-français, Tome I
+  title: Dictionnaire turc-français, Tome II
   editors:
   - J.-D. Kieffer
   - T.-X. Bianchi
-  year: 1835
+  year: 1837
   of_witness:
-  - kieffer_bianchi_paris_1835
+  - kieffer_bianchi_paris_1837
 copy:
   url: https://archive.org/details/bub_gb_2gAUAAAAYAAJ
   landing_url: https://archive.org/details/bub_gb_2gAUAAAAYAAJ
   text:
     kind: third_party_ocr
   rights:
-    licence: Public Domain (1835)
+    licence: Public Domain (1837)
     redistribute: true
     max_quote_chars: 400
 default_role: text
-notes: Landmark 1835 Ottoman Turkish–French dictionary bridging Meninski (1680) and Redhouse (1890); requested
-  during the Kam marathon by marathon_ottoman_legal (src_sub_695e6c25).
+notes: Volume II (from the letter şın to the end). The "1835" in the ID is a cataloguing slip, kept so that links go on working.

@@ -119,7 +119,7 @@ def test_ottoman_arabic_search_helper_and_twins() -> None:
 def test_wave4_manifests_wire_reocr_companions() -> None:
     for wid, expected_id in [
         ("reocr_ia:zenker_v1", "zenker1866_handworterbuch"),
-        ("reocr_ia:zenker_v2", "zenker1866_handworterbuch"),
+        ("reocr_ia:zenker_v2", "zenker1876_handworterbuch_2"),
         ("reocr_ia:zenker_v3", "zenker1866_handworterbuch"),
         ("reocr_ia:budagov_1869", "budagov1869_sravnitelniy"),
         ("reocr_ia:vambery_1867", "vambery1867_cagataische"),

@@ -164,17 +164,19 @@ _DICT_CATALOG: tuple[tuple[str, dict[str, Any]], ...] = (
     ("lugat_i_halimi", dict(short_name="Halîmî", full_title="Lütfullah Halîmî, Lügat-i Halîmî (haz. A. Uzun)", year=1478, covers_from=1477, covers_to=1478, lang="ota", script="Latn", quote_only=True, arabic_headwords=False)),
     ("meninski_thes", dict(short_name="Meninski", full_title="F. à Mesgnien Meninski, Thesaurus Linguarum Orientalium", year=1680, covers_from=1680, covers_to=1680, lang="la", script="Latn", quote_only=False, arabic_headwords=True)),
     ("bub_gb_7MBIAAAAcAAJ", dict(short_name="Meninski", full_title="F. à Mesgnien Meninski, Thesaurus Linguarum Orientalium", year=1680, covers_from=1680, covers_to=1680, lang="la", script="Latn", quote_only=False, arabic_headwords=True)),
-    ("bub_gb_mq7fsjz-BhcC", dict(short_name="Meninski", full_title="F. à Mesgnien Meninski, Thesaurus Linguarum Orientalium", year=1680, covers_from=1680, covers_to=1680, lang="la", script="Latn", quote_only=False, arabic_headwords=True)),
     ("meninski_comp", dict(short_name="Meninski Complementum", full_title="F. à Mesgnien Meninski, Complementum Thesauri", year=1687, covers_from=1687, covers_to=1687, lang="la", script="Latn", quote_only=False, arabic_headwords=True)),
     ("hindoglu_1831", dict(short_name="Hindoglu", full_title="A. Hindoglu, Dictionnaire abrégé français-turc", year=1831, covers_from=1831, covers_to=1831, lang="fr", script="Latn", quote_only=False, arabic_headwords=True)),
     ("dictionnaireabr00hinduoft", dict(short_name="Hindoglu", full_title="A. Hindoglu, Dictionnaire abrégé français-turc", year=1831, covers_from=1831, covers_to=1831, lang="fr", script="Latn", quote_only=False, arabic_headwords=True)),
-    ("kieffer_bianchi", dict(short_name="Kieffer & Bianchi", full_title="J. D. Kieffer & T. X. Bianchi, Dictionnaire turc-français", year=1835, covers_from=1835, covers_to=1837, lang="fr", script="Latn", quote_only=False, arabic_headwords=True)),
+    ("kieffer_bianchi_1837_t2", dict(short_name="Kieffer & Bianchi", full_title="J. D. Kieffer & T. X. Bianchi, Dictionnaire turc-français, I", year=1835, covers_from=1835, covers_to=1835, lang="fr", script="Latn", quote_only=False, arabic_headwords=True)),
+    ("kieffer_bianchi_1835", dict(short_name="Kieffer & Bianchi", full_title="J. D. Kieffer & T. X. Bianchi, Dictionnaire turc-français, II", year=1837, covers_from=1837, covers_to=1837, lang="fr", script="Latn", quote_only=False, arabic_headwords=True)),
     ("ahteri_1847", dict(short_name="Ahterî-i Kebîr", full_title="Ahterî Mustafa Karahisârî, Ahterî-i Kebîr", year=1847, covers_from=1545, covers_to=1847, lang="ota", script="Arab", quote_only=False, arabic_headwords=True)),
     ("redhouse_1861", dict(short_name="Redhouse (1861)", full_title="J. W. Redhouse, A Lexicon, English and Turkish", year=1861, covers_from=1861, covers_to=1861, lang="en", script="Latn", quote_only=False, arabic_headwords=True)),
-    ("burhan_1283", dict(short_name="Burhân-ı Katı'", full_title="Mütercim Âsım, Burhân-ı Katı' Tercümesi", year=1866, covers_from=1797, covers_to=1866, lang="ota", script="Arab", quote_only=False, arabic_headwords=True)),
-    ("zenker_v", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch", year=1866, covers_from=1866, covers_to=1876, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
-    ("bub_gb_6wxFAAAAYAAJ", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch", year=1866, covers_from=1866, covers_to=1876, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
-    ("bub_gb_lw1FAAAAYAAJ", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch", year=1866, covers_from=1866, covers_to=1876, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
+    ("burhan_1283", dict(short_name="Burhân-ı Katı'", full_title="Lugât-ı Burhân-ı Kâtı' (İstanbul, Matbaa-i Osmâniye 1302)", year=1885, covers_from=1884, covers_to=1885, lang="ota", script="Arab", quote_only=False, arabic_headwords=True)),
+    ("zenker_v2", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch, II", year=1876, covers_from=1876, covers_to=1876, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
+    ("zenker_v", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch, I", year=1866, covers_from=1866, covers_to=1866, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
+    ("bub_gb_6wxFAAAAYAAJ", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch, I", year=1866, covers_from=1866, covers_to=1866, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
+    ("bub_gb_mq7fsjz-BhcC", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch, I", year=1866, covers_from=1866, covers_to=1866, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
+    ("bub_gb_lw1FAAAAYAAJ", dict(short_name="Zenker", full_title="J. Th. Zenker, Türkisch-Arabisch-Persisches Handwörterbuch, II", year=1876, covers_from=1876, covers_to=1876, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
     ("vambery_1867", dict(short_name="Vámbéry (1867)", full_title="H. Vámbéry, Ćagataische Sprachstudien", year=1867, covers_from=1867, covers_to=1867, lang="de", script="Latn", quote_only=False, arabic_headwords=True)),
     ("budagov_1869", dict(short_name="Budagov", full_title="L. Z. Budagov, Sravnitel'nyj slovar' turecko-tatarskih narečij", year=1869, covers_from=1869, covers_to=1871, lang="ru", script="Cyrl", quote_only=False, arabic_headwords=True)),
     ("sravnitelniy-slovar", dict(short_name="Budagov", full_title="L. Z. Budagov, Sravnitel'nyj slovar' turecko-tatarskih narečij", year=1869, covers_from=1869, covers_to=1871, lang="ru", script="Cyrl", quote_only=False, arabic_headwords=True)),
@@ -291,7 +293,7 @@ norm_lemma = pdb.norm_lemma
 # Raise this when stored pages can no longer be read by the code: none is shown until it is built again.
 ENTRY_VERSION = "v4"
 # Raise this when a change to the code changes what a word page says: a stored page is shown until its new one is ready.
-ENTRY_RULES = "3"
+ENTRY_RULES = "6"
 
 
 @functools.lru_cache(maxsize=1)

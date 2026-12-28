@@ -1,48 +1,46 @@
 schema: kam-source/1
 id: zenker1866_handworterbuch
-title: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan (Leipzig 1866–1876)
+title: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan, vol. 1 (Leipzig 1866)
 applies_to:
   corpus: base
   work_ids:
   - archiveorg:bub_gb_6wxFAAAAYAAJ
-  - archiveorg:bub_gb_lw1FAAAAYAAJ
   - archiveorg:bub_gb_mq7fsjz-BhcC
   - reocr_ia:zenker_v1
-  - reocr_ia:zenker_v2
   - reocr_ia:zenker_v3
 bucket: dictionaries
 language: Ottoman Turkish / Arabic / Persian / French / German
 script: Arabic + Latin
 work:
   id: work:zenker1866_handworterbuch
-  title: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan (Leipzig 1866–1876)
+  title: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan, vol. 1 (Leipzig 1866)
   author: Julius Theodor Zenker
   composed:
     from: 1866
-    to: 1876
-    as_written: 1866–1876
-    basis: catalogue
+    to: 1866
+    as_written: Leipzig 1866
+    basis: colophon
     stated_in:
       url: https://archive.org/details/bub_gb_6wxFAAAAYAAJ
-      note: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan (Leipzig 1866–1876)
+      note: title pages, PDF pp. 7–8 (second copy bub_gb_mq7fsjz-BhcC, PDF pp. 2–3)
 witness:
   id: print/zenker1866_handworterbuch
-  holder: published 1866–1876
+  holder: published 1866
   kind: print
   recension: original
   copied:
     from: 1866
-    to: 1876
-    as_written: published 1866–1876
-    basis: catalogue
+    to: 1866
+    as_written: Leipzig 1866
+    basis: colophon
     stated_in:
       url: https://archive.org/details/bub_gb_6wxFAAAAYAAJ
-      note: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan (Leipzig 1866–1876)
+      note: title pages, PDF pp. 7–8 (second copy bub_gb_mq7fsjz-BhcC, PDF pp. 2–3)
 edition:
   id: ed:zenker1866_handworterbuch
   kind: dictionary
-  title: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan (Leipzig 1866–1876)
-  year: 1876
+  title: Türkisch-arabisch-persisches Handwörterbuch / Dictionnaire turc-arabe-persan, vol. 1 (Leipzig 1866)
+  year: 1866
   of_witness:
   - print/zenker1866_handworterbuch
 copy:
@@ -57,5 +55,11 @@ copy:
     licence: Public Domain
     redistribute: true
     max_quote_chars: 500
+catalogue:
+  archiveorg:bub_gb_mq7fsjz-BhcC:
+    title: Zenker, Türkisch-arabisch-persisches Handwörterbuch, vol. 1 (1866), second copy
+    date_text: title page, PDF p. 2, "Erster Band", Leipzig 1866
+    date_from: 1866
+    date_to: 1866
 default_role: text
-notes: 3 scanned parts on Archive.org covering Leipzig 1866–1876.
+notes: Volume 1 (Erster Band / Tome premier) in two scanned copies; bub_gb_mq7fsjz-BhcC and reocr_ia:zenker_v3 are the second copy, not a third volume.

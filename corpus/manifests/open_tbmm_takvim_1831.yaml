@@ -13,7 +13,7 @@ work:
   composed:
     from: 1831
     to: 1832
-    as_written: 1246–1247 AH (1831–1832 CE)
+    as_written: 1247 AH (1831–1832 CE)
     basis: colophon
 witness:
   id: tbmm_takvim_1831_issues
@@ -30,7 +30,6 @@ edition:
   id: tbmm_takvim_1831_ed
   kind: newspaper
   title: Takvîm-i Vekâyi (1831–1832 issues)
-  year: 1831
   of_witness:
   - tbmm_takvim_1831_issues
 copy:
@@ -43,5 +42,48 @@ copy:
     redistribute: true
     max_quote_chars: 400
 default_role: text
+zones:
+- match: ':20\.10\.1246:p00[1-3]:'
+  role: text
+  work:
+    composed:
+      from: 1832
+      to: 1832
+      as_written: index to the year 1247 AH
+      basis: text_internal
+  witness:
+    copied:
+      from: 1832
+      to: 1832
+      as_written: index to the year 1247 AH
+      basis: text_internal
+- match: ':(20\.10|01\.11)\.1246:'
+  role: text
+  work:
+    composed:
+      from: 1831
+      to: 1831
+      as_written: nos. 1–2, 25 Cemâziyelevvel and 7 Cemâziyelâhir 1247 AH (1 and 13 November 1831)
+      basis: colophon
+  witness:
+    copied:
+      from: 1831
+      to: 1831
+      as_written: nos. 1–2, 1 and 13 November 1831
+      basis: colophon
+- match: ':(03\.01|10\.01|17\.01|24\.01|07\.02|19\.02|24\.02)\.1246:'
+  role: text
+  work:
+    composed:
+      from: 1832
+      to: 1832
+      as_written: nos. 11–17, 11 Şâban – 4 Şevval 1247 AH (15 January – 7 March 1832)
+      basis: colophon
+  witness:
+    copied:
+      from: 1832
+      to: 1832
+      as_written: nos. 11–17, 15 January – 7 March 1832
+      basis: colophon
 notes: First Ottoman Turkish newspaper (founded 1 Nov 1831); Chandra OCR 2 transcription from TBMM Açık Erişim
-  open PDFs.
+  open PDFs. The file names say 1246; the mastheads say 1247.

@@ -1,0 +1,53 @@
+schema: kam-source/1
+id: open_kieffer_bianchi_1837_t2
+applies_to:
+  corpus: base
+  work_ids:
+  - open_chronicles:kieffer_bianchi_1837_t2
+bucket: dictionaries
+language: Ottoman Turkish
+script: Latin
+work:
+  id: kieffer_bianchi_1837_t2
+  title: Dictionnaire turc-français, Tome I
+  author: Jean-Daniel Kieffer & Thomas-Xavier Bianchi
+  composed:
+    from: 1835
+    to: 1835
+    as_written: M DCCC XXXV
+    basis: colophon
+    stated_in:
+      url: https://archive.org/details/dictionnairetur00biangoog
+      note: title page, "TOME PREMIER", stored page 5
+witness:
+  id: kieffer_bianchi_paris_1835
+  holder: Imprimerie Royale, Paris
+  shelfmark: Tome I (1835)
+  kind: print
+  recension: original
+  copied:
+    from: 1835
+    to: 1835
+    as_written: M DCCC XXXV
+    basis: colophon
+edition:
+  id: kieffer_bianchi_1835_ed
+  kind: dictionary
+  title: Dictionnaire turc-français, Tome I
+  editors:
+  - J.-D. Kieffer
+  - T.-X. Bianchi
+  year: 1835
+  of_witness:
+  - kieffer_bianchi_paris_1835
+copy:
+  url: https://archive.org/details/dictionnairetur00biangoog
+  landing_url: https://archive.org/details/dictionnairetur00biangoog
+  text:
+    kind: third_party_ocr
+  rights:
+    licence: Public Domain (1835)
+    redistribute: true
+    max_quote_chars: 400
+default_role: text
+notes: Volume I (from elif to the letter sin). The "1837_t2" in the ID is a cataloguing slip, kept so that links go on working.

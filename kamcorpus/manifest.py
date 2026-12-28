@@ -23,6 +23,9 @@ gives each layer its own date with what it rests on.
             max_quote_chars}}
   zones:   [{pages: "41-60", role: transcription, witness?: {...}, work?: {...}}, {match: REGEX, role: ...}]
   default_role: transcription           # for records outside every zone; workspace default: unclassified
+  catalogue: {WORK_ID: {title?, period?, date_text?, date_from?, date_to?, date_basis?, pdf_page_offset?}}
+                                        # corrects a wrong catalogue entry where it is shown: the base corpus itself is
+                                        # never edited. pdf_page_offset: PDF page = stored page number + offset
 
   DATE = {from: int, to: int, as_written: str, basis: BASIS, stated_in?: {record_id|page|url, quote}, day?, place?}
   BASIS: colophon | text_internal | catalogue | editor_stated | editor_estimate | hand | attribution | convention
@@ -117,6 +120,34 @@ def registry():
 def manifest_for(work_id, source_id=None):
     r = registry()
     return r["by_work"].get(work_id or "") or r["by_source"].get(source_id or "")
+
+
+# ---------------------------------------------------------------- corrections of a wrong catalogue entry
+
+CATALOGUE_FIELDS = ("title", "period", "date_text", "date_from", "date_to", "date_basis")
+
+
+def _catalogue(work_id):
+    m = registry()["by_work"].get(work_id or "")
+    return ((m.data.get("catalogue") or {}).get(work_id) or {}) if m else {}
+
+
+def corrected(row):
+    """A works or records row with its manifest's `catalogue` corrections; the row itself when there are none."""
+    if not row:
+        return row
+    fix = {k: v for k, v in _catalogue(row.get("work_id")).items() if k in CATALOGUE_FIELDS}
+    if not fix:
+        return row
+    out = dict(row, **{k: v for k, v in fix.items() if k in row})
+    if "title" in fix and row.get("edition"):          # a record repeats its work's title as its edition
+        out["edition"] = fix["title"]
+    return out
+
+
+def pdf_page_offset(work_id):
+    """What to add to the page number stored with a record of this work to get the page of its PDF (nearly always 0)."""
+    return int(_catalogue(work_id).get("pdf_page_offset") or 0)
 
 
 # ---------------------------------------------------------------- layers of one record
@@ -590,6 +621,11 @@ def validate(m: Manifest, check_files=True):
                 errs.append(f"zones[{i}].match: {e}")
         _check_date(f"zones[{i}].work.composed", (z.get("work") or {}).get("composed"), errs, warns)
         _check_date(f"zones[{i}].witness.copied", (z.get("witness") or {}).get("copied"), errs, warns)
+    for wid, fix in (d.get("catalogue") or {}).items():
+        if wid not in (ap.get("work_ids") or []):
+            errs.append(f"catalogue: {wid} is not in applies_to.work_ids")
+        if unknown := set(fix) - set(CATALOGUE_FIELDS) - {"pdf_page_offset"}:
+            errs.append(f"catalogue.{wid}: unknown field(s) {', '.join(sorted(unknown))}")
     if d.get("default_role") and d["default_role"] not in ZONE_ROLES:
         errs.append(f"default_role {d['default_role']!r} not in {ZONE_ROLES}")
     cpy = d.get("copy") or {}

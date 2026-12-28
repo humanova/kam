@@ -877,7 +877,7 @@ def search_corpus(
     work_ids = []
     source_ids = []
     base_hits: list[dict[str, Any]] = []
-    for h in hits:
+    for h in map(kmf.corrected, hits):
         if h.get("font_encoded") and h.get("context"):
             try:
                 h["context"] = legacy_font.decode(h["context"])
@@ -1453,6 +1453,8 @@ def _resolve_pdf_page_source(row: dict[str, Any]) -> tuple[str | None, int | Non
                 except (TypeError, ValueError):
                     pass
 
+    if pdf_pg is not None:
+        pdf_pg += kmf.pdf_page_offset(wid)
     if pdf_rel and pdf_pg is not None and pdf_pg >= 1:
         return pdf_rel, pdf_pg - 1
     return None, None
@@ -1802,6 +1804,7 @@ def get_record(
                 if public_restricted and is_ov_res:
                     return rights.redact_record_for_public(ov_rec, focus=lemma)
             return ov_rec
+        row = kmf.corrected(row)
         is_base_res = rights.is_restricted(row.get("source_id"), row.get("work_id"))
         eff_ctx_n = 0 if (public_restricted and is_base_res) else context_n
         ref_str, ref_known = kledger.reference(con, row)
@@ -1817,7 +1820,7 @@ def get_record(
         if row.get("work_id"):
             wr = con.execute("SELECT * FROM works WHERE work_id = ?", (row["work_id"],)).fetchone()
             if wr:
-                work_row = dict(wr)
+                work_row = kmf.corrected(dict(wr))
         enc = legacy_font.is_encoded(row.get("extra"))
         fields: dict[str, str] = {}
         decoded_fields: dict[str, str] = {}
@@ -2243,7 +2246,7 @@ def _find_work(work_id: str) -> tuple[dict[str, Any] | None, bool]:
     try:
         row = con.execute("SELECT * FROM works WHERE work_id = ?", (wid,)).fetchone()
         if row:
-            return dict(row), False
+            return kmf.corrected(dict(row)), False
     finally:
         con.close()
     ov = overlay.connect(create=False)
@@ -2490,7 +2493,7 @@ def list_works(
             args + [offset + limit],
         ).fetchall()
         for r in rows:
-            d = dict(r)
+            d = kmf.corrected(dict(r))
             d["has_manifest"] = d["work_id"] in reg_wids
             d["date_text"] = blocked_sources.drop_remarks(d["date_text"])
             d["rights_tier"] = rights.rights_tier(d["source_id"], d["work_id"])
@@ -2642,6 +2645,7 @@ def browse_work(
     try:
         wrow = con.execute("SELECT * FROM works WHERE work_id = ?", (wid,)).fetchone()
         if wrow:
+            wrow = kmf.corrected(dict(wrow))
             is_res = rights.is_restricted(wrow["source_id"], wid)
             if is_res:
                 if public_restricted and not (headword_near and headword_near.strip()):
@@ -2725,7 +2729,7 @@ def browse_work(
                 "date_from": wrow["date_from"],
                 "date_to": wrow["date_to"],
                 "mode": mode,
-                "records": [_format_row(dict(r), False, max_preview=max_prev) for r in rows],
+                "records": [_format_row(kmf.corrected(dict(r)), False, max_preview=max_prev) for r in rows],
             }
             if page_index_meta is not None:
                 out_browse["page_index"] = page_index_meta

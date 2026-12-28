@@ -1,51 +1,56 @@
 schema: kam-source/1
-id: mutercim_asim_burhan_1866
-title: Mütercim Âsım, Tibyân-ı Nâfi' der Terceme-i Burhân-ı Kātı' (composed 1791–97; print 1283/1866–67)
+id: lugat_i_burhan_i_kati_1302
+title: Lugât-ı Burhân-ı Kâtı' (İstanbul, Matbaa-i Osmâniye 1302/1884–85)
 applies_to:
   corpus: base
   work_ids:
   - nis_cited:burhan_1283
+  - reocr_ia:burhan_1283
 bucket: dictionaries
 language: Persian / Ottoman Turkish
 script: Arabic
 work:
-  id: work:burhan-i-kati-tercumesi
-  title: Tibyân-ı Nâfi' der Terceme-i Burhân-ı Kātı'
-  author: Mütercim Ahmed Âsım Efendi
-  composed:
-    from: 1791
-    to: 1797
-    as_written: 1205–1212 AH / 1791–1797 CE (presented to Selim III)
-    basis: editor_stated
-    stated_in:
-      url: https://archive.org/details/Lugat-iBurhan-iKat
-      note: TDV İA 'Âsım Efendi, Mütercim'
+  id: work:lugat-i-burhan-i-kati-1302
+  title: Lugât-ı Burhân-ı Kâtı'
 witness:
-  id: print/burhan-1283-tbmm
-  holder: TBMM Kütüphanesi copy (1283 AH / 1866–67 CE print)
+  id: print/lugat-i-burhan-i-kati-1302
+  holder: TBMM Kütüphanesi copy
+  shelfmark: hdl 11543/49
   kind: print
   recension: original
   copied:
-    from: 1866
-    to: 1867
-    as_written: printed 1283 AH / 1866–67 CE
-    basis: catalogue
+    from: 1884
+    to: 1885
+    as_written: sene 1302 (AH, 21 Oct 1884 – 9 Oct 1885)
+    basis: colophon
     stated_in:
       url: https://archive.org/details/Lugat-iBurhan-iKat
-      note: TBMM catalogue
+      note: colophon, printed p. 495 (PDF p. 497); heading of the text, printed p. 2 (PDF p. 4)
 edition:
-  id: ed:burhan-1866
+  id: ed:lugat-i-burhan-i-kati-1302
   kind: dictionary
-  title: Tibyân-ı Nâfi' der Terceme-i Burhân-ı Kātı' (1283/1866–67)
-  year: 1867
+  title: Lugât-ı Burhân-ı Kâtı' (İstanbul, Matbaa-i Osmâniye 1302/1884–85)
+  year: 1885
   of_witness:
-  - print/burhan-1283-tbmm
+  - print/lugat-i-burhan-i-kati-1302
 copy:
   url: https://archive.org/details/Lugat-iBurhan-iKat
   text:
     kind: third_party_ocr
   rights:
-    licence: Public Domain (1866–67)
+    licence: Public Domain (1884–85)
     redistribute: true
     max_quote_chars: 500
+catalogue:
+  nis_cited:burhan_1283:
+    title: Lugât-ı Burhân-ı Kâtı' (Persian words with short Turkish glosses; no compiler named), print İstanbul, Matbaa-i Osmâniye 1302/1884–85 (TBMM Kütüphanesi copy)
+    period: Ottoman (1884–85 print)
+    date_text: colophon, printed p. 495 (PDF p. 497), "sene 1302" (AH) = 1884–85
+    date_from: 1884
+    date_to: 1885
+    date_basis: colophon
 default_role: text
+notes: >-
+  A short list of Persian words with Turkish glosses. It is not Mütercim Âsım's Tibyân-ı Nâfi' (1283 AH), under which
+  it was first catalogued; the "1283" in the record IDs comes from that and is kept so that links go on working.
+  The print names no compiler and has no title page. Read as a Rumi year, 1302 would be 1886–87.

@@ -12,9 +12,9 @@ work:
   title: Basîret
   author: Basîretçi Ali Efendi
   composed:
-    from: 1869
+    from: 1870
     to: 1870
-    as_written: 1285–1286 Rûmî (1869–1870 CE)
+    as_written: 20 Şevval – 9 Zilhicce 1286 AH / Kânunusani – Şubat 1285 Rûmî (January–March 1870)
     basis: colophon
 witness:
   id: tbmm_basiret_1869_issues
@@ -23,15 +23,18 @@ witness:
   kind: print
   recension: original
   copied:
-    from: 1869
+    from: 1870
     to: 1870
-    as_written: 1869–1870
+    as_written: 20 Şevval – 9 Zilhicce 1286 AH / Kânunusani – Şubat 1285 Rûmî (January–March 1870)
     basis: colophon
+    stated_in:
+      url: https://acikerisim.tbmm.gov.tr/items/7e35dd81-e0bb-46dc-829e-27f264501867
+      note: mastheads of no. 1 (22 January 1870; file 0072_1285_kanunisani, PDF p. 1) and no. 17 (14 February 1870; file 0072_1285_subat, PDF p. 1)
 edition:
   id: tbmm_basiret_1869_ed
   kind: newspaper
-  title: Basîret (1869–1870 issues)
-  year: 1869
+  title: Basîret (January–March 1870 issues)
+  year: 1870
   of_witness:
   - tbmm_basiret_1869_issues
 copy:
@@ -40,8 +43,8 @@ copy:
   text:
     kind: own_ocr
   rights:
-    licence: Public Domain (1869–1870 Ottoman print); TBMM Open Access
+    licence: Public Domain (1870 Ottoman print); TBMM Open Access
     redistribute: true
     max_quote_chars: 400
 default_role: text
-notes: Major late-Tanzimat Istanbul daily newspaper; TBMM Açık Erişim open PDFs.
+notes: Major late-Tanzimat Istanbul daily newspaper; TBMM Açık Erişim open PDFs. The "1869" in the IDs is a cataloguing slip, kept so that links go on working.

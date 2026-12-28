@@ -295,14 +295,22 @@ def _card_tongue(name: Any) -> str:
     return "" if _ENGLISH.search(s) else s
 
 
+_SHOWN = "coalesce(is_calibration, 0) = 0 AND status IN ('corroborated', 'machine_verified', 'contested', 'weakened', 'refuted')"
+
+
+def words_with_headline(con) -> set[str]:
+    """All the words for which word_headline finds a claim, asked at once."""
+    kinds = ", ".join(f"'{kind}'" for kind in _TYPE_ORDER)
+    return {pdb.norm_lemma(r[0]) for r in con.execute(f"SELECT DISTINCT lemma FROM claims WHERE claim_type IN ({kinds}) AND {_SHOWN}")}
+
+
 def word_headline(con, lemma: str, for_card: bool = False) -> dict[str, Any]:
     """Pick the lead claim for a word and say it in one sentence, Turkish and English.
     `for_card` also prepares the readable line and the other Turkish parts of the share card."""
     same_word, word_args = pdb.lemma_match(lemma)
     rows = con.execute(
         f"""SELECT * FROM claims
-           WHERE {same_word} AND coalesce(is_calibration, 0) = 0
-             AND status IN ('corroborated', 'machine_verified', 'contested', 'weakened', 'refuted')""",
+           WHERE {same_word} AND {_SHOWN}""",
         word_args,
     ).fetchall()
     claims = sorted(

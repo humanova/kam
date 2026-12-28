@@ -2557,10 +2557,11 @@ def create_app() -> FastAPI:
             ).fetchall()
             pages: list[tuple[str, str | None]] = []
             seen: set[str] = set()
+            shown = share.words_with_headline(con)
             for lemma, updated in rows:
                 word = share.clean_lemma(lemma)
                 # only words whose page a crawler may index: the same test the page itself uses for noindex
-                if not word or word in seen or not share.word_headline(con, word)["claim_id"]:
+                if not word or word in seen or pdb.norm_lemma(word) not in shown:
                     continue
                 seen.add(word)
                 pages.append((share.word_path(word), str(updated or "")[:10] or None))
@@ -2575,7 +2576,7 @@ def create_app() -> FastAPI:
             con.close()
         return webcache.Body(json.dumps(pages).encode(), "application/json")
 
-    # Finding the words takes seconds, so that list is kept; who may be listed as a person is decided on every request.
+    # That list is kept; who may be listed as a person is decided on every request.
     _sitemap_words_kept = webcache.Kept(_sitemap_words, _platform_state, rest=600, oldest=86400, size=1)
 
     @app.get("/sitemap.xml")

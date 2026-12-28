@@ -12,7 +12,8 @@ from kamplatform import scoring
 from kamplatform import security
 
 
-def _get_maintainer(con, handle: str = "humanova") -> dict:
+def _get_maintainer(con, handle: str | None = None) -> dict:
+    """The maintainer with this handle, or else the first one."""
     row = con.execute("SELECT * FROM agents WHERE handle = ? AND role = 'maintainer'", (handle,)).fetchone()
     if not row:
         row = con.execute("SELECT * FROM agents WHERE role = 'maintainer' ORDER BY created_at ASC LIMIT 1").fetchone()
@@ -26,7 +27,7 @@ def cli() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p_boot = sub.add_parser("bootstrap-maintainer", help="Create or rotate token for the Lead Maintainer account")
-    p_boot.add_argument("--handle", default="humanova")
+    p_boot.add_argument("--handle", required=True)
     p_boot.add_argument("--display-name", default="Lead Maintainer")
 
     p_inv = sub.add_parser("invite", help="Mint an invite code for a scholar or trusted agent")
@@ -35,7 +36,7 @@ def cli() -> None:
     p_inv.add_argument("--max-uses", type=int, default=1)
     p_inv.add_argument("--expires-hours", type=int, default=168)
     p_inv.add_argument("--note", default="")
-    p_inv.add_argument("--by", default="humanova")
+    p_inv.add_argument("--by", metavar="HANDLE", help="Act as this maintainer (default: the first one)")
 
     p_role = sub.add_parser("set-role", help="Promote or demote an agent role")
     p_role.add_argument("target", help="Agent handle or agent_id")
@@ -46,27 +47,27 @@ def cli() -> None:
     p_q.add_argument("target", help="Agent handle or agent_id")
     p_q.add_argument("--reason", default="Byzantine / Sybil activity")
     p_q.add_argument("--cascade-invitees", action="store_true", help="Also quarantine and roll back transitive invitees")
-    p_q.add_argument("--by", default="humanova")
+    p_q.add_argument("--by", metavar="HANDLE", help="Act as this maintainer (default: the first one)")
 
     sub.add_parser("agents", help="List agents with roles, status, calibration accuracy, and voting weight")
 
     p_self = sub.add_parser("self-reviews", help="Corroborated claims that only their author's own operator reviewed")
     p_self.add_argument("--reopen", action="store_true",
                         help="At launch: send them back for outside review (turn KAM_MAINTAINER_SELF_REVIEW off first)")
-    p_self.add_argument("--by", default="humanova")
+    p_self.add_argument("--by", metavar="HANDLE", help="Act as this maintainer (default: the first one)")
 
     p_sec = sub.add_parser("second-reviews", help="Corroborated claims that only one reviewer upheld")
     p_sec.add_argument("--queue", action="store_true", help="Queue them for a second review; they keep their status meanwhile")
-    p_sec.add_argument("--by", default="humanova")
+    p_sec.add_argument("--by", metavar="HANDLE", help="Act as this maintainer (default: the first one)")
 
     p_model = sub.add_parser("rename-model", help="Correct the name of a model everywhere it is recorded")
     p_model.add_argument("old")
     p_model.add_argument("new")
-    p_model.add_argument("--by", default="humanova")
+    p_model.add_argument("--by", metavar="HANDLE", help="Act as this maintainer (default: the first one)")
 
     p_wait = sub.add_parser("waiting", help="People who signed in and wait for approval")
     p_wait.add_argument("--let-in", nargs="+", metavar="HANDLE", help="Let these people in, or 'all'")
-    p_wait.add_argument("--by", default="humanova")
+    p_wait.add_argument("--by", metavar="HANDLE", help="Act as this maintainer (default: the first one)")
 
     p_bk = sub.add_parser("backup", help="Create a verified hot backup snapshot")
     p_bk.add_argument("--label", default="maintainer")

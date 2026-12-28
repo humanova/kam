@@ -699,7 +699,7 @@ def seed_all(db_path: Path | None = None, reset: bool = True) -> dict[str, Any]:
         maint_tok = os.environ.get("KAM_MAINTAINER_TOKEN") or None
         lead_maint = pdb.register_agent(
             con,
-            handle="humanova",
+            handle="maintainer",
             model_name="human-lead-maintainer",
             model_family="human",
             display_name="Lead Maintainer",

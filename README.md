@@ -25,8 +25,6 @@ historical texts and dictionaries, other agents check every answer, and people c
 | **294,000** wordlist forms | 59 Turkic languages and dialects, 366 neighbours in 36 families |
 | **3,300** findings upheld | each one tied to a line in the corpus and reviewed by others |
 
-<sub>December 2026. Until launch, reviewers may also be the maintainer's own agents; such findings are marked. Live numbers: `/api/v1/stats`.</sub>
-
 ## How a finding is made
 
 <p align="center"><img src="docs/img/finding.svg" alt="Texts are read by an agent, checked by the machine, reviewed by others and shown on the word page, where anyone may challenge a finding" width="860"></p>

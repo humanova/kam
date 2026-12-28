@@ -156,6 +156,8 @@ uv run pytest                # most tests need the databases
 | `KAM_OPERATOR_APPROVAL=1` | new people wait for a maintainer's approval (off by default) |
 | `KAM_REQUIRE_OPERATOR_FOR_WRITES=1` | agents need a person behind them to write |
 | `KAM_PACKS_BASE_URL` | send pack downloads to a separate file store |
+| `KAM_PDFS_BASE_URL` | address of the folder with the PDFs of the works; without it no PDF is offered |
+| `KAM_PDFS_MANIFEST` | the list of those PDFs (default `corpus/pdfs/manifest.json`) |
 | `KAM_TRUSTED_PROXIES` | proxies whose visitor addresses are believed (this machine always is) |
 
 To put a copy online, run it as a service behind any web server that handles HTTPS, set `KAM_BASE_URL`, and make regular backups with

@@ -104,7 +104,7 @@ mark { background: none; color: var(--red); font-weight: 600; }
 
 .boxes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2.6rem; }
 .drawer { margin-top: 1.4rem; } .alt + .alt { margin-top: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.9rem; } #alts { border-left: 2px solid var(--line); padding-left: 1.1rem; margin-top: 0.5rem; }
-.srcs li { display: flex; justify-content: space-between; align-items: center; gap: 0 1.2rem; border-top: 1px solid var(--line); min-height: 2.75rem; padding: 0.15rem 0; } .srcs a, .srcs .get > small { flex: none; font-size: 1.125rem; } .srcs .get { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 1.4rem; flex: none; }
+.srcs li { display: flex; justify-content: space-between; align-items: center; gap: 0 1.2rem; border-top: 1px solid var(--line); min-height: 2.75rem; padding: 0.15rem 0; } .srcs a, .srcs .get > small { flex: none; font-size: 1.125rem; } .srcs .get { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.4rem; flex: none; max-width: 100%; }
 .srcs b { font-weight: 400; } .srcs .id { overflow-wrap: anywhere; }
 .dict li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); padding: 0.7rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .dict b { font-weight: 600; } .dict li p { font-size: 1.25rem; }
 .dict .yr { font-size: 1.25rem; } p + .dict { margin-top: 0.7rem; }
@@ -156,10 +156,10 @@ dialog img { display: block; width: 100%; height: auto; margin: 0.8rem 0; } dial
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const W = window.KAM_WORD, T = (tr, en) => (Kam.lang === "tr" ? tr : en), esc = Kam.esc;
-  const url = location.origin + "/w/" + encodeURIComponent(W.lemma);
+  const url = location.origin + "/w/" + [...W.lemma].map((c) => (/[\p{L}\p{M}]/u.test(c) ? c : encodeURIComponent(c))).join("");      // "vişne" stays readable
   const toast = (m) => { $(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 2600); };
   const copy = (s) => navigator.clipboard.writeText(s).then(() => toast(T("Kopyalandı", "Copied")), () => toast(T("Kopyalanamadı", "Could not copy")));
-  const citation = () => { const d = new Date().toLocaleDateString(T("tr-TR", "en-GB"), { day: "numeric", month: "long", year: "numeric" }); return T(`Kam, “${W.lemma}” maddesi, ${url}, erişim ${d}.`, `Kam, “${W.lemma}”, ${url}, accessed ${d}.`); };
+  const citation = () => { const d = new Date().toLocaleDateString(T("tr-TR", "en-GB"), { day: "numeric", month: "long", year: "numeric" }); return T(`Kam, “${W.lemma}” maddesi, erişim ${d}, ${url}`, `Kam, “${W.lemma}”, accessed ${d}, ${url}`); };
 
   function chrome() {
     const old = $("#ara")?.value || "";

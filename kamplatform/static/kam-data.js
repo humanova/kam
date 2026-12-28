@@ -532,6 +532,8 @@
     txt: { en: "Whole text, plain (.txt)", tr: "Metnin tamamı, düz metin (.txt)" }, jsonl: { en: "Whole text, as data (.jsonl)", tr: "Metnin tamamı, veri dosyası (.jsonl)" },
     lines: { en: "{n} lines, each with its record ID", tr: "{n} satır; her biri kayıt kimliğiyle" }, jsonl_s: { en: "one line per record, with dates", tr: "kayıt başına bir satır, tarihleriyle" },
     scan: { en: "Scan of the cited page (.png)", tr: "Atıf yapılan sayfanın görüntüsü (.png)" }, scan_s: { en: "check the reading against the original", tr: "okumayı aslıyla karşılaştırın" },
+    pdf: { en: "Open the PDF{b}", tr: "PDF’yi aç{b}" }, pdf_page: { en: "opens at the cited page", tr: "atıf yapılan sayfada açılır" },
+    pdf_volume: { en: "PDF, volume {n}{b}", tr: "PDF, {n}. cilt{b}" }, pdf_issue: { en: "PDF, issue {n}{b}", tr: "PDF, {n}. sayı{b}" }, pdf_part: { en: "PDF, part {n}{b}", tr: "PDF, {n}. bölüm{b}" }, pdf_file: { en: "PDF, file {n}{b}", tr: "PDF, {n}. dosya{b}" }, pdf_tab: { en: "opens in a new tab", tr: "yeni sekmede açılır" },
     orig: { en: "Original publication", tr: "Özgün yayın" }, pack: { en: "Whole collection ({b})", tr: "Koleksiyonun tamamı ({b})" },
     pack_s: { en: "{t}: every text in one database file. Large download.", tr: "{t}: bütün metinler tek bir veri tabanı dosyasında. Büyük dosya." },
     big: { en: "For researchers", tr: "Araştırmacılar için" }, this: { en: "This source", tr: "Bu kaynak" },
@@ -544,6 +546,8 @@
   function menuHtml(d) {
     const rows = [], big = [];
     if (d.scan_url) rows.push(item(d.scan_url, fill("scan"), fill("scan_s"), `download="kam-${Kam.esc(d.filename_stem)}-page.png"`));
+    for (const x of d.pdf ? [d.pdf] : d.pdf_parts || [])      // a work in several volumes has a row for each
+      rows.push(item(x.url, fill(x.kind ? "pdf_" + x.kind : "pdf", { n: x.n, b: x.bytes ? ` (${Kam.bytes(x.bytes)})` : "" }) + " ↗", fill(x.at_page ? "pdf_page" : "pdf_tab"), 'target="_blank" rel="noopener"'));
     if (d.original_url) { let host = ""; try { host = new URL(d.original_url).hostname.replace(/^www\./, ""); } catch {} rows.push(item(d.original_url, fill("orig") + " ↗", Kam.esc(host), 'target="_blank" rel="noopener"')); }
     if (d.formats?.txt) rows.push(item(d.formats.txt, fill("txt"), fill("lines", { n: Kam.n(d.records) }), "download"));
     if (d.formats?.jsonl) big.push(item(d.formats.jsonl, fill("jsonl"), fill("jsonl_s"), "download"));

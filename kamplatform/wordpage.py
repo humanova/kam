@@ -15,7 +15,7 @@ from typing import Any
 from urllib.parse import quote as urlquote
 from urllib.parse import urlsplit
 
-from kamplatform import config, corpus_bridge, origin_chain, rights, seo, share
+from kamplatform import config, corpus_bridge, origin_chain, pdfs, rights, seo, share
 from kamplatform import db as pdb
 
 _e, _both, _years = share._e, share._both, share._years
@@ -90,12 +90,22 @@ def _work_plain(w: dict[str, Any] | None) -> str:
     return ", ".join(x for x in _byline(w) if x)
 
 
-def _original(work_id: str | None) -> str:
-    """Link to the publication itself: the PDF where the address leads straight to one, else the page that has it."""
+def _originals(work_id: str | None, line_id: str | None = None) -> str:
+    """The PDF on Kam's own file host, at the page of the line where it is known, and the original publication."""
+    pdf = pdfs.find(work_id, line_id)
+    if not pdf:
+        return _original(work_id)
+    words = _both("PDF’de bu sayfa", "This page in the PDF") if pdf["at_page"] else _both("PDF’yi aç", "Open the PDF")
+    return f'<a href="{_e(pdf["url"])}" target="_blank" rel="noopener">{_icon("pdf")}{words}</a>' + _original(work_id, beside_pdf=True)
+
+
+def _original(work_id: str | None, beside_pdf: bool = False) -> str:
+    """Link to the publication itself: the PDF where the address leads straight to one, else the page that has it.
+    Beside Kam's own PDF it is always called the publication, so that no two links read alike."""
     url = _original_url(work_id) if work_id else None
     if not url:
         return ""
-    pdf = urlsplit(url).path.lower().endswith(".pdf")
+    pdf = urlsplit(url).path.lower().endswith(".pdf") and not beside_pdf
     words = _both("Özgün PDF", "Original PDF") if pdf else _both("Özgün yayın", "Original publication")
     return f'<a href="{_e(url)}" target="_blank" rel="noopener">{_icon("book")}{words}</a>'
 
@@ -202,6 +212,7 @@ _ICON = {
     "find": '<path d="M4 6h16M4 11h7M4 16h5M20.500 20.500l-3-3"/><circle cx="15" cy="15" r="3.300"/>',
     "lines": '<path d="M4 6h16M4 12h16M4 18h10"/>',
     "book": '<path d="M12 6.500C9.500 5 6.500 4.800 3.500 5.500v13c3-.700 6-.500 8.500 1 2.500-1.500 5.500-1.700 8.500-1v-13c-3-.700-6-.500-8.500 1zM12 6.500v13"/>',
+    "pdf": '<path d="M6 3.500h8l4 4v13H6zM14 3.500v4h4M9 12h6M9 16h6"/>',
     "down": '<path d="M12 4v11M8 11.500l4 4 4-4M5 19.500h14"/>',
     "flag": '<path d="M6 21V4M6 4.500h12l-2.500 4 2.500 4H6"/>',
 }
@@ -675,7 +686,7 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
         links += f'<a href="{_e(href)}">{_icon("find")}{_both(f"Bu dönemden {k_tr} satır daha", f"{k_en} more from this period")}</a>'
     if ln.get("can_download") and ln.get("download_url"):
         links += f'<a href="{_e(ln["download_url"])}">{_icon("down")}{_both("Metni indir", "Download the text")}</a>'
-    links += _original(w.get("work_id"))
+    links += _originals(w.get("work_id"), ln.get("line_id"))
     links += _flag_menu(ln.get("line_id") or "")
     y = ln.get("display_year")
     year = _years(ln.get("composed_from"), ln.get("composed_to")) if ln.get("composed_from") == y else _years(ln.get("copy_from"), ln.get("copy_to")) if ln.get("copy_from") == y else ""
@@ -802,7 +813,7 @@ def _sources(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any]) -> str
         ed = ", ".join(str(x) for x in (s.get("editor"), s.get("edition_year")) if x)
         right = (f'<a href="{_e(s["download_url"])}">{_icon("down")}{_both("Metni indir", "Download the text")}</a>' if s.get("can_download") and s.get("download_url")
                  else f'<small>{_both("indirilemez", "cannot be downloaded")}</small>')
-        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span><span class="get">{_original(s.get("work_id"))}{right}</span></li>'
+        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span><span class="get">{_originals(s.get("work_id"))}{right}</span></li>'
     ids = "".join(f'<li><span>{_both(*_KIND.get(c["claim_type"], ("", "")))} <small class="id">{_e(c["claim_id"])}</small></span>'
                   f'<a href="/api/v1/claims/{urlquote(c["claim_id"], safe="")}/citation">JSON-LD</a></li>' for c in f["claims"].values() if c["status"] == "corroborated")
     return (

@@ -49,6 +49,19 @@ def packs_base_url() -> str:
     return os.environ.get("KAM_PACKS_BASE_URL", "").strip().rstrip("/")
 
 
+def pdfs_manifest() -> Path:
+    """The list of the works whose PDF can be opened (see kamplatform.pdfs)."""
+    env = os.environ.get("KAM_PDFS_MANIFEST")
+    if env:
+        return Path(env).expanduser().resolve()
+    return project_root() / "corpus" / "pdfs" / "manifest.json"
+
+
+def pdfs_base_url() -> str:
+    """Public address of the folder that holds those PDFs. Empty: none is offered."""
+    return os.environ.get("KAM_PDFS_BASE_URL", "").strip().rstrip("/")
+
+
 def static_dir() -> Path:
     return Path(__file__).resolve().parent / "static"
 

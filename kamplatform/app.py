@@ -36,6 +36,7 @@ from kamplatform import mcp as kam_mcp
 from kamplatform import operators as ops
 from kamplatform import overlay
 from kamplatform import packs as packs_mod
+from kamplatform import pdfs
 from kamplatform import rights
 from kamplatform import scoring
 from kamplatform import security
@@ -1159,7 +1160,7 @@ def create_app() -> FastAPI:
         work_id: str | None = Query(default=None, max_length=200),
         record_id: str | None = Query(default=None, max_length=300),
     ):
-        """What a reader can download for a cited source: its text, a scan of the cited page, the original, the pack."""
+        """What a reader can download for a cited source: its text, a scan of the cited page, the PDF, the original, the pack."""
         if not work_id and not record_id:
             raise HTTPException(status_code=422, detail="Pass work_id or record_id")
         try:
@@ -1178,6 +1179,10 @@ def create_app() -> FastAPI:
             if rec.get("has_public_scan_crop"):
                 info["scan_url"] = f"{base}/api/v1/corpus/crop.png?record_id={quote(record_id.strip(), safe='')}"
         info["pack"] = _pack_for_source(info["source_id"], base) if info["downloadable"] else None
+        if pdf := pdfs.find(info["work_id"], (record_id or "").strip()):
+            info["pdf"] = pdf
+        elif not record_id and (volumes := pdfs.parts(info["work_id"])):
+            info["pdf_parts"] = volumes
         return JSONResponse(info, headers={"Cache-Control": "public, max-age=300"})
 
     @app.get("/api/v1/corpus/works/download")
@@ -2532,7 +2537,7 @@ def create_app() -> FastAPI:
         except etymology_patterns.PatternsUnavailable:
             studies = ""
         template = overlay._db_state(static_path / wordpage.TEMPLATE)[0]
-        stamp = "|".join(map(str, (base, *row, pagestore.code_stamp(), share.asset_stamp(), template, studies)))
+        stamp = "|".join(map(str, (base, *row, pagestore.code_stamp(), share.asset_stamp(), template, studies, pdfs.stamp())))
         return stamp, row[1] == word_entry.corpus_epoch()
 
     def _make_word_page(key: str, base: str) -> str | None:
@@ -2749,7 +2754,7 @@ def create_app() -> FastAPI:
         first = '<script src="/static/kam-data.js'
         return webcache.Body(doc.replace(first, f"<script>window.KAM_READY={text}</script>\n{first}", 1).encode(), "text/html; charset=utf-8")
 
-    _filled_kept = webcache.Kept(_filled_page, lambda: (word_entry.corpus_epoch(), _platform_state()), rest=15, oldest=300, size=8)
+    _filled_kept = webcache.Kept(_filled_page, lambda: (word_entry.corpus_epoch(), _platform_state(), pdfs.stamp()), rest=15, oldest=300, size=8)
 
     def prepare_pages(base: str) -> None:
         """Builds the filled pages before the first visitor asks for them."""

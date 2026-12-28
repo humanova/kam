@@ -34,6 +34,7 @@ from typing import Any
 from kamcorpus import config as corpus_config
 from kamplatform import blocked_sources
 from kamplatform import config
+from kamplatform import pdfs
 from kamplatform import rights
 
 # Foreign-publisher editions kept server-side only (queryable via MCP kam_search / kam_record)
@@ -662,6 +663,8 @@ def load_manifest(
     data["packs_available"] = sum(1 for p in enriched_packs if p.get("available"))
     data["external_enabled"] = bool(ext)
     data["left_out"] = rights.left_out()
+    if n := pdfs.count():
+        data["pdf_works"] = n
     return data
 
 

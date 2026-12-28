@@ -28,6 +28,7 @@ from pathlib import Path
 from kamcorpus import db
 from kamcorpus import legacy_font
 from kamcorpus.fetch import ROOT
+from kamcorpus.phase2 import date_order
 
 # The skeleton index lives in its own file (derived, regenerable) so that rebuilding it never
 # writes to corpus.sqlite while others read it. (An older copy of the table, `records_norm`
@@ -397,10 +398,13 @@ def search(terms, limit=40, source=None, dated_only=False, con=None, undated=Non
         und = [d for d in out if d["date_from"] is None][:n_und_outer]
         return dated + und
     q = " OR ".join(x for x in (term(t) for t in terms) if x)
+    if not q:
+        raise SystemExit("no usable search term")
     sql = (f"SELECT r.rowid, r.record_id, r.source_id, r.work_id, w.title, r.locator, r.unit_type, r.language, r.period, "
            f"r.date_text, r.date_from, r.date_to, r.date_basis, r.edition, r.raw_path, r.extra, {', '.join('r.' + f for f in FIELDS)} "
-           "FROM n.records_norm x JOIN records r ON r.rowid = x.rowid LEFT JOIN works w ON w.work_id = r.work_id "
-           "WHERE x.sk MATCH ?")
+           "FROM records r LEFT JOIN works w ON w.work_id = r.work_id")
+    row_sql = sql
+    sql = sql.replace("FROM records r", "FROM n.records_norm x JOIN records r ON r.rowid = x.rowid") + " WHERE x.sk MATCH ?"
     args = [q]
     if source:
         sql += " AND r.source_id = ?"
@@ -448,10 +452,10 @@ def search(terms, limit=40, source=None, dated_only=False, con=None, undated=Non
     n_und = 0 if dated_only else (limit if (undated is None and (work_id or source or language)) else (max(1, limit // 4) if undated is None else undated))
     branches = [f"SELECT * FROM ({sql} AND r.date_from IS NOT NULL{order})"]
     full_args = args + [limit]
+    mw_limit = max(8, min(limit, 25))
     if manifest_dated_works:
         mw = sorted(manifest_dated_works)
         mw_ph = ",".join("?" * len(mw))
-        mw_limit = max(8, min(limit, 25))
         branches.append(
             f"SELECT * FROM ({base_sql} AND r.date_from IS NULL AND r.work_id IN ({mw_ph}) ORDER BY r.work_id, r.rowid LIMIT ?)"
         )
@@ -465,7 +469,18 @@ def search(terms, limit=40, source=None, dated_only=False, con=None, undated=Non
             "date_text", "date_from", "date_to", "date_basis", "edition", "raw_path", "extra"] + FIELDS
     out = []
     from kamcorpus.research import blind
-    for r in con.execute(sql, args):
+    if date_order.attached(con):       # the same rows in the same order, without reading every match to sort them
+        ids = date_order.first_rows(
+            con, q, limit=limit, undated=n_und, source=source, work_id=work_id, date_from=date_from, date_to=date_to,
+            exclude_sources=exclude_sources, exclude_works=exclude_works, exclude_units=exclude_units,
+            manifest_dated_works=manifest_dated_works, manifest_limit=mw_limit, language=language, language_is=language_is,
+            headword_rank=headword_rank)
+        found = {r[0]: r for r in con.execute(
+            f"{row_sql} WHERE r.rowid IN ({','.join('?' * len(set(ids)))})", list(set(ids)))}
+        rows = [found[i] for i in ids]
+    else:
+        rows = con.execute(sql, args)
+    for r in rows:
         d = dict(zip(cols, r))
         if blind.hidden(d["source_id"], d["work_id"], d["unit_type"]):
             continue
@@ -529,6 +544,8 @@ def counts(terms, con=None, language=None):
         return [r for _, c in connections() for r in counts(terms, con=c, language=language)]
     from kamcorpus.research import blind
     q = " OR ".join(x for x in (term(t) for t in terms) if x)
+    if date_order.attached(con) and not blind.active():
+        return date_order.counts(con, q, language=language, language_is=language_is)
     where, args = "x.sk MATCH ?", [q]
     if language:
         con.create_function("language_is", 2, language_is, deterministic=True)
@@ -541,7 +558,7 @@ def counts(terms, con=None, language=None):
         args += hs + hw + hu
     return con.execute("SELECT r.source_id, coalesce(r.period,''), count(*), min(r.date_from) FROM n.records_norm x "
                        f"JOIN records r ON r.rowid=x.rowid WHERE {where} GROUP BY 1,2 "
-                       "ORDER BY min(r.date_from) IS NULL, min(r.date_from)", args).fetchall()
+                       "ORDER BY min(r.date_from) IS NULL, min(r.date_from), 1, 2", args).fetchall()
 
 
 if __name__ == "__main__":

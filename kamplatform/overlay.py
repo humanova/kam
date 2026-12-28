@@ -23,6 +23,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Callable
 
+from kamcorpus import time_limit
 from kamcorpus.phase2.search import language_is
 from kamplatform import blocked_sources
 from kamplatform import config, hit_index
@@ -1782,6 +1783,7 @@ def undated_matches(
     q = _fts_query(terms)
     if con is None or not q:
         return 0, []
+    time_limit.watch(con)
 
     def counts(r: Any) -> bool:
         if language and not language_is(r["language"], language.lower()):
@@ -1865,6 +1867,7 @@ def search_overlay(
     con = connect(db_path, create=False)
     if con is None:
         return []
+    time_limit.watch(con)
     try:
         q = _fts_query(terms)
         if not q:

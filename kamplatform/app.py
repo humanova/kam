@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, Field
 
+from kamcorpus import time_limit
 from kamplatform import backup as backup_mod
 from kamplatform import agent_icons, agent_names, blocked_sources, cards, config, contributors
 from kamplatform import corpus_bridge as bridge
@@ -54,6 +55,9 @@ class _FreshStaticFiles(StaticFiles):
         resp.headers["Cache-Control"] = "public, max-age=31536000, immutable" if stamped else "no-cache"
         return resp
 
+
+SEARCH_SECONDS = 5.0          # a text search on the website or over REST; agents' tools have no such limit
+TIMELINE_SECONDS = 40.0       # a timeline reads every match, so a common word needs longer
 
 # Evidence detail that only a claim's own record needs. `view=list` leaves it out (about 30% smaller).
 _DETAIL_PROVENANCE = frozenset({
@@ -400,6 +404,13 @@ def create_app() -> FastAPI:
         # Several proxies may each send the header; the last line is the nearest one's.
         forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
         return security.client_ip(request.client.host if request.client else None, forwarded)
+
+    def _enough_to_search(q: str) -> None:
+        """One letter is in hundreds of thousands of lines and says nothing about any word; one Chinese character is a word."""
+        def letters(t: str) -> int:
+            return sum(2 if "\u2e80" <= c <= "\u9fff" or c >= "\U00020000" else 1 for c in t if c.isalnum())
+        if not any(letters(t) >= 2 for t in q.split()):
+            raise HTTPException(status_code=400, detail="Type at least two letters.")
 
     def _enforce_rate(scope: str, key: str) -> None:
         ok, wait_s = security.check_rate_limit(scope, key)
@@ -1294,7 +1305,8 @@ def create_app() -> FastAPI:
     def _search(terms: tuple[str, ...], options: tuple[tuple[str, Any], ...]) -> webcache.Body:
         con = pdb.connect()
         try:
-            found = bridge.search_corpus(list(terms), pcon=con, public_restricted=True, **dict(options))
+            with time_limit.seconds(SEARCH_SECONDS):
+                found = bridge.search_corpus(list(terms), pcon=con, public_restricted=True, **dict(options))
         finally:
             con.close()
         return webcache.Body(json.dumps(jsonable_encoder(found), ensure_ascii=False, separators=(",", ":")).encode(), "application/json")
@@ -1316,6 +1328,7 @@ def create_app() -> FastAPI:
         language: str | None = None,
     ):
         _enforce_rate("search", _client_ip(request))
+        _enough_to_search(q)
         options = tuple(dict(
             limit=limit, source=source, work_id=work_id, dated_only=dated_only, date_from=date_from, date_to=date_to,
             tier=tier, historical=historical, language=language,
@@ -1337,19 +1350,21 @@ def create_app() -> FastAPI:
         authorization: str | None = Header(default=None),
     ):
         _enforce_rate("search", _client_ip(request))
+        _enough_to_search(q)
         con = pdb.connect()
         try:
             ag = _optional_active_agent(con, authorization)
             terms = [t for t in q.split() if t.strip()]
-            return bridge.corpus_timeline(
-                terms,
-                exclude=exclude,
-                top=top,
-                include_translations=include_translations,
-                historical=historical,
-                pcon=con,
-                public_restricted=not rights.may_see_restricted(ag),
-            )
+            with time_limit.seconds(TIMELINE_SECONDS):
+                return bridge.corpus_timeline(
+                    terms,
+                    exclude=exclude,
+                    top=top,
+                    include_translations=include_translations,
+                    historical=historical,
+                    pcon=con,
+                    public_restricted=not rights.may_see_restricted(ag),
+                )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         finally:

@@ -608,13 +608,14 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   }
   function errorHtml(st, e) {
     const m = String(e?.message || "");
-    let p = T("Something went wrong on our side. Try again in a moment.", "Sunucuda bir sorun oluştu. Biraz sonra yeniden deneyin."), retry = true;
+    let h = T("The search could not be completed", "Arama tamamlanamadı"), p = T("Something went wrong on our side. Try again in a moment.", "Sunucuda bir sorun oluştu. Biraz sonra yeniden deneyin."), retry = true;
     if (e?.status === 429) p = T("Too many searches in a short time. Wait a minute and try again.", "Kısa sürede çok fazla arama yapıldı. Bir dakika bekleyip yeniden deneyin.");
     else if (/invalid regex|nested quantifier|1\.\.80 characters/.test(m)) { retry = false; p = T("That letter pattern cannot be read. Check the brackets, keep it under 80 characters, or search for a plain word.", "Bu harf kalıbı okunamadı. Ayraçları denetleyin, kalıbı 80 karakterin altında tutun ya da düz bir sözcük arayın."); }
+    else if (/at least two letters/.test(m)) { h = T("Type at least two letters", "En az iki harf yazın"); retry = false; p = T("A single letter occurs in almost every text.", "Tek harf neredeyse her metinde geçer."); }
+    else if (/too many records/.test(m)) { h = T("This search is too broad", "Bu arama çok geniş"); retry = false; p = T("Too many lines match to list them in time. Type a longer or less common word.", "Eşleşen satır sayısı, zamanında listelenemeyecek kadar fazla. Daha uzun ya da daha seyrek geçen bir sözcük yazın."); }
     else if (/at least 2 consonant/.test(m)) { retry = false; p = T("Type a word with at least two consonants to match by consonants.", "Ünsüzlere göre eşleştirmek için en az iki ünsüzü olan bir sözcük yazın."); }
     else if (/requires work_id or source_id/.test(m)) { retry = false; p = T("A letter pattern needs one source to search in. Choose it under Filters.", "Harf kalıbı için aranacak tek bir kaynak gerekir. Kaynağı Filtreler’den seçin."); }
     else if (e instanceof TypeError) p = T("The server could not be reached. Check your connection and try again.", "Sunucuya ulaşılamadı. Bağlantınızı denetleyip yeniden deneyin.");
-    const h = T("The search could not be completed", "Arama tamamlanamadı");
     status(h);
     return `<section class="plain err"><h2>${h}</h2><p>${p}</p>${retry ? `<div class="acts"><button type="button" class="btn primary" data-retry>${T("Try again", "Yeniden dene")}</button></div>` : ""}</section>`;
   }

@@ -35,6 +35,7 @@ import unicodedata
 
 from kamcorpus import date_basis as DB
 from kamcorpus import legacy_font
+from kamcorpus import time_limit
 from kamcorpus.research import metalang
 from kamcorpus.phase2 import old_forms
 from kamcorpus.phase2.search import FIELDS, _APOS, connections, dehyphen, derived_text, skeleton, term
@@ -919,7 +920,9 @@ def timeline(terms, exclude=None, top=5, undated_examples=3, con=None, include_t
     by = {b: [] for b in BUCKETS + [OTHER]}
     zone_set_aside = {}
     translation_only = {}
-    for h in hits:
+    for i, h in enumerate(hits):
+        if i % 1000 == 0:
+            time_limit.check()
         lay = MF.layers_for(h["record_id"], h["work_id"], h["source_id"])   # a source manifest, if one covers it
         if lay:
             if not lay.zone_is_text:                       # editor's prose, index, apparatus: not an attestation

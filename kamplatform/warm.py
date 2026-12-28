@@ -1,8 +1,8 @@
 """Keeps word pages ready, in a process of its own so that readers never wait for it.
 
-It keeps the side index of the overlay (see hit_index) and the pattern index (see pattern_index) current and builds, one after another, the pages of words that
-agents have worked on and that have no stored page for the corpus as it is now. The server starts it; `KAM_WARM=0`
-turns it off. Only one runs per project folder, whoever starts it.
+It builds the date index of the base corpus (see date_order), keeps the side index of the overlay (see hit_index) and the pattern index (see pattern_index)
+current and builds, one after another, the pages of words that agents have worked on and that have no stored page for the
+corpus as it is now. The server starts it; `KAM_WARM=0` turns it off. Only one runs per project folder, whoever starts it.
 """
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -20,6 +21,7 @@ from itertools import chain
 from pathlib import Path
 
 from kamcorpus import config as corpus_config
+from kamcorpus.phase2 import date_order
 from kamplatform import config
 from kamplatform import db as pdb
 from kamplatform import hit_index, pattern_index, word_entry
@@ -49,6 +51,15 @@ def index_patterns() -> subprocess.Popen | None:
     return subprocess.Popen([sys.executable, "-m", "kamplatform.pattern_index", str(workers)], preexec_fn=lambda: os.nice(15))
 
 
+def order_by_date() -> None:
+    """Build the date index of the base corpus if it is missing. The base corpus does not change while Kam runs."""
+    try:
+        if not date_order.is_current():
+            date_order.build()
+    except (OSError, sqlite3.Error) as exc:
+        print(f"date index not built: {exc}", flush=True)
+
+
 def run(parent: int | None = None) -> None:
     lock = open(config.platform_db_path().with_name(".warm.lock"), "w")
     stop = threading.Event()
@@ -65,6 +76,7 @@ def run(parent: int | None = None) -> None:
                 return
             time.sleep(15)
     threading.Thread(target=hit_index.keep_current, args=(stop,), daemon=True).start()
+    threading.Thread(target=order_by_date, daemon=True).start()
     db = config.overlay_db_path()
     failed: set[str] = set()
     indexing, next_try = None, 0.0

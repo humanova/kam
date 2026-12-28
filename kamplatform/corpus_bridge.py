@@ -19,6 +19,8 @@ from kamcorpus import date_basis as kdb_basis
 from kamcorpus import db as kdb
 from kamcorpus import legacy_font
 from kamcorpus import manifest as kmf
+from kamcorpus import time_limit
+from kamcorpus.phase2 import date_order
 from kamcorpus.phase2 import dict_index as kdict_index
 from kamcorpus.phase2 import old_forms
 from kamcorpus.phase2 import ottoman_arabic as kottoman
@@ -57,7 +59,8 @@ def _ro_con() -> sqlite3.Connection:
 def _search_con() -> sqlite3.Connection:
     con = kdb.connect_ro(overlay=False)
     con.execute("ATTACH DATABASE ? AS n", (f"file:{ksearch._norm_path()}?mode=ro",))
-    return con
+    date_order.attach(con)
+    return time_limit.watch(con)
 
 
 @functools.lru_cache(maxsize=1)

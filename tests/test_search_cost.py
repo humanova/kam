@@ -61,7 +61,11 @@ def _answers() -> list:
     con = bridge._search_con()
     try:
         return [ksearch.search(con=con, **q) for q in QUERIES] + [
-            ksearch.counts(q["terms"], con=con, language=q.get("language")) for q in QUERIES]
+            ksearch.counts(q["terms"], con=con, language=q.get("language")) for q in QUERIES] + [
+            ksearch.undated(q["terms"], con, source=q.get("source"), work_id=q.get("work_id"), limit=3,
+                            exclude_sources=q.get("exclude_sources"), exclude_units=q.get("exclude_units"),
+                            dated_elsewhere=q.get("manifest_dated_works"), keep=keep)
+            for q in QUERIES for keep in (None, lambda d: d["language"] != "Turkish" and not d["headword"])]
     finally:
         con.close()
 
@@ -69,13 +73,13 @@ def _answers() -> list:
 def test_date_index_gives_the_same_hits_and_counts_in_the_same_order(corpus: Path, monkeypatch: pytest.MonkeyPatch):
     assert not date_order.is_current()
     before = _answers()
-    assert len(before[0]) == 40 + 10 and before[len(QUERIES)]
+    assert len(before[0]) == 40 + 10 and before[len(QUERIES)] and before[2 * len(QUERIES)][0] == 30
     assert date_order.build() == date_order.path_for(corpus) and date_order.is_current()
     used, real = [], date_order.first_rows
     monkeypatch.setattr(date_order, "first_rows", lambda *a, **k: used.append(1) or real(*a, **k))
     after = _answers()
     assert len(used) == len(QUERIES)          # every answer did come from the index
-    for q, a, b in zip(QUERIES * 2, before, after):
+    for q, a, b in zip(QUERIES * 2 + [q for q in QUERIES for _ in range(2)], before, after):
         assert a == b, q
 
 

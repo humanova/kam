@@ -501,7 +501,8 @@ def search(terms, limit=40, source=None, dated_only=False, con=None, undated=Non
 def undated(terms, con, source=None, work_id=None, exclude_sources=None, exclude_works=None, exclude_units=None,
             dated_elsewhere=None, keep=None, limit=5):
     """(number of matching records without a date, the first `limit` of them). `dated_elsewhere`: works whose manifest
-    dates them although their records have no date. `keep`: a test each record must pass to be counted."""
+    dates them although their records have no date. `keep`: a test each record must pass to be counted; it may look at
+    the record's id, source, work, unit type, language, script and whether it has a headword."""
     from kamcorpus.research import blind
     q = " OR ".join(x for x in (term(t) for t in terms) if x)
     if not q:
@@ -518,10 +519,20 @@ def undated(terms, con, source=None, work_id=None, exclude_sources=None, exclude
             args += sorted(vals)
     cols = ["record_id", "source_id", "work_id", "title", "locator", "unit_type", "language", "period", "script", "extra"] + FIELDS
     n, out = 0, []
-    for r in con.execute(
-            f"SELECT r.record_id, r.source_id, r.work_id, w.title, r.locator, r.unit_type, r.language, r.period, r.script, r.extra, "
-            f"{', '.join('r.' + f for f in FIELDS)} FROM n.records_norm x JOIN records r ON r.rowid = x.rowid "
-            f"LEFT JOIN works w ON w.work_id = r.work_id WHERE {where}", args):
+    row_sql = (f"SELECT r.record_id, r.source_id, r.work_id, w.title, r.locator, r.unit_type, r.language, r.period, r.script, r.extra, "
+               f"{', '.join('r.' + f for f in FIELDS)} FROM records r LEFT JOIN works w ON w.work_id = r.work_id")
+    total = None
+    if date_order.attached(con) and not blind.active():
+        from kamcorpus import manifest
+        total, first = date_order.undated(
+            con, q, keep=keep or (lambda d: True), by_record=lambda w, s: w is None or manifest.manifest_for(w, s) is not None, limit=limit,
+            source=source, work_id=work_id, exclude_sources=exclude_sources,
+            exclude_works=set(exclude_works or ()) | set(dated_elsewhere or ()), exclude_units=exclude_units)
+        rows = con.execute(f"{row_sql} WHERE r.rowid IN ({','.join('?' * len(first))}) ORDER BY r.rowid", first)
+    else:
+        rows = con.execute(row_sql.replace("FROM records r", "FROM n.records_norm x JOIN records r ON r.rowid = x.rowid")
+                           + f" WHERE {where}", args)
+    for r in rows:
         d = dict(zip(cols, r))
         if blind.hidden(d["source_id"], d["work_id"], d["unit_type"]) or (keep and not keep(d)):
             continue
@@ -534,7 +545,7 @@ def undated(terms, con, source=None, work_id=None, exclude_sources=None, exclude
             for f in FIELDS:
                 d.pop(f)
             out.append(d)
-    return n, out
+    return n if total is None else total, out
 
 
 def counts(terms, con=None, language=None):

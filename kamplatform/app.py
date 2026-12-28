@@ -2358,11 +2358,13 @@ def create_app() -> FastAPI:
         def _gen():
             con = pdb.connect()
             try:
-                for row in con.execute("SELECT * FROM claims WHERE status != 'machine_rejected' ORDER BY claim_id"):
-                    rd = dict(row)
-                    audits = [dict(a) for a in con.execute("SELECT * FROM audits WHERE claim_id = ?", (rd["claim_id"],))]
-                    cit = cards.build_citations(rd, audits)
-                    yield json.dumps(cit["jsonld"], ensure_ascii=False) + "\n"
+                claims = con.execute("SELECT * FROM claims WHERE status != 'machine_rejected' ORDER BY claim_id")
+                audits = dict(con.execute("SELECT claim_id, count(*) FROM audits GROUP BY claim_id").fetchall())
+                while rows := claims.fetchmany(100):        # line by line, handing over takes longer than the work
+                    yield "".join(
+                        json.dumps(cards.build_citations(rd, [{}] * audits.get(rd["claim_id"], 0))["jsonld"], ensure_ascii=False) + "\n"
+                        for rd in map(dict, rows)
+                    )
             finally:
                 con.close()
 

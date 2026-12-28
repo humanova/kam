@@ -25,7 +25,7 @@ TEMPLATE = "patterns.html"
 
 CATEGORY = {
     "sound_law": ("Ses değişmeleri", "Sound changes",
-                  "Aynı ses, pek çok sözcükte aynı yönde değişmiştir. Eski biçimi bilinmeyen bir sözcüğün eski kayıtlarına ulaşılamaz.",
+                  "Ses değişmeleri çoğunlukla düzenlidir: Aynı ses, benzer koşullarda pek çok sözcükte aynı yönde değişir. Bir sözcüğü eski metinlerde bulabilmek için önce eski biçimini bilmek gerekir.",
                   "One sound changed in the same way across many words. Without the older form, the old records stay hidden."),
     "word_formation": ("Sözcük yapımı", "Word formation",
                        "Türkçe yeni sözcükleri ekleme ve birleştirme yoluyla kurar.",
@@ -54,6 +54,8 @@ ERA = {
     "before-1300": ("1300’den önce", "Before 1300"), "1300-1499": ("1300–1499", "1300–1499"), "1500-1799": ("1500–1799", "1500–1799"),
     "1800-1927": ("1800–1927", "1800–1927"), "1928-1949": ("1928–1949", "1928–1949"), "1950-on": ("1950 ve sonrası", "1950 and later"),
 }
+# a process that touches only a few words stands after the broad ones: it follows the one named here
+_AFTER = {"initial-b-to-v": "labial-disharmony"}
 # language labels that the shared list does not know, or that need plainer words
 _LANG = {
     "Old Turkic (runiform)": ("Eski Türkçe (runik harfli)", "Old Turkic (runiform)"), "Arabic via Persian": ("Farsça üzerinden Arapça", "Arabic via Persian"),
@@ -80,6 +82,16 @@ _CHAIN_CARDS = {"failed-coinages", "pre-reform-purism", "reform-revival", "intro
 
 def _arrows(s: str) -> str:
     return s.replace(" > ", " → ").replace("> ", "→ ")
+
+
+def _ordered(patterns: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out = list(patterns)
+    for pid, before in _AFTER.items():
+        ids = [p["id"] for p in out]
+        if pid in ids and before in ids:
+            moved = out.pop(ids.index(pid))
+            out.insert([p["id"] for p in out].index(before) + 1, moved)
+    return out
 
 
 def _title(p: dict[str, Any], lang: str) -> tuple[str, str]:
@@ -316,7 +328,7 @@ def _lang_label(name: str) -> tuple[str, str]:
 def render_index(base_url: str, *, category: str = "", era: str = "", language: str = "", q: str = "") -> str:
     """The catalog. Every card is on the page; those outside the filter are hidden, so the filters work with or without scripts."""
     data = etymology_patterns.load()
-    doc, patterns = data["doc"], data["doc"]["patterns"]
+    doc, patterns = data["doc"], _ordered(data["doc"]["patterns"])
     category, era = (category if category in CATEGORY else ""), (era if era in ERA else "")
     langs = {n.lower(): n for p in patterns for n in p["source_languages"] if n != "any"}
     language = langs.get(language.strip().lower(), "")
@@ -497,7 +509,7 @@ def render_pattern(pattern_id: str, base_url: str) -> str | None:
         f'<p>{_both("Yıl, burada gösterilen en eski tanığa aittir; daha eskisi bulunabilir.", "The year is that of the earliest witness cited here; an older one may exist.")}</p>{legend}</section>'
         + (f'<details class="fold mist"><summary>{_both("Sık düşülen yanlışlar", "Common mistakes")}</summary><ul class="warn">{warn}</ul></details>' if warn else "") + _lab(p) + made
     )
-    patterns = etymology_patterns.load()["doc"]["patterns"]
+    patterns = _ordered(etymology_patterns.load()["doc"]["patterns"])
     at = next(i for i, r in enumerate(patterns) if r["id"] == p["id"])
     near = ""
     for j, tr, en in ((at - 1, "Önceki", "Previous"), (at + 1, "Sonraki", "Next")):

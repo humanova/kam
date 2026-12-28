@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from kamcorpus.research import ledger
 from kamplatform import app as kam_app
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
@@ -91,6 +92,7 @@ def test_the_page_of_a_line_is_found_without_the_pdf(offer, monkeypatch):
     offer({WORK: _entry()})
     real = Path.exists
     monkeypatch.setattr(Path, "exists", lambda p, **k: ".pdf" not in p.name and real(p, **k))
+    monkeypatch.setattr(ledger, "ROOT", Path("/no/such/folder"))        # nor can its first bytes be looked at
     assert pdfs.find(WORK, LINE) == {"url": f"{BASE}/garib-name.pdf#page=21", "bytes": 2_224_625, "at_page": True}
     # a record of another work, an unknown one, and a work whose pages were not confirmed: the PDF without a page
     assert pdfs.find(WORK, "ktb_ekitap:baki_divan:1")["at_page"] is False and pdfs.find(WORK, "no:such:record")["at_page"] is False

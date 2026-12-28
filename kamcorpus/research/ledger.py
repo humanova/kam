@@ -361,7 +361,8 @@ def _is_pdf(rel):
 def page_source(row):
     """(pdf path relative to ROOT, 0-based page index) for a record that comes from a PDF page, or (None, None)."""
     ex = _extra(row)
-    pdf = ex.get("pdf") or (row["raw_path"] if _is_pdf(row.get("raw_path")) else None)
+    said = "pdf page index" in (row.get("raw_locator") or "")       # then the file is a PDF, also where only the texts are kept
+    pdf = ex.get("pdf") or (row["raw_path"] if said or _is_pdf(row.get("raw_path")) else None)
     derived = ex.get("derived")
     pdf = pdf or (derived.get("pdf") if isinstance(derived, dict) else None)
     if not pdf:

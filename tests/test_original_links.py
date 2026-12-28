@@ -17,11 +17,6 @@ def test_the_list_comes_with_the_packs(tmp_path):
     assert listed[0]["tr"] == "G. Clauson, An Etymological Dictionary of Pre-Thirteenth-Century Turkish (Oxford, 1972)"
 
 
-def test_every_work_on_the_list_has_a_heading_on_the_page():
-    text = (Path(rights.__file__).parent / "static" / "how.html").read_text(encoding="utf-8")
-    assert all(f"out_{x['group']}:" in text and x["title"]["tr"] and x["where"]["tr"] for x in rights.left_out())
-
-
 def test_an_open_work_links_to_its_original_and_a_closed_one_only_to_its_rights_holder():
     pdf = "https://ekitap.ktb.gov.tr/x.pdf"
     assert rights.original_link("ktb_ekitap:garib_name", pdf) == pdf

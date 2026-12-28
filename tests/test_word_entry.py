@@ -335,3 +335,10 @@ def test_reader_flag_request_review_and_bundled_word_curate_with_anti_sybil(word
     assert ent3["lines"][0]["status"] == "reviewed"
     assert ent3["origin"]["status"] == "reviewed"
     assert any(sr["lemma"] == "evrilmek" for sr in ent3.get("same_root") or [])
+
+
+def test_the_link_to_the_lines_of_a_work_uses_a_spelling_found_there():
+    kutadgu = "ktb_kutadgu:kutadgu_bilig_kacalin"
+    assert word_entry._lines_in_work("deniz", "teñiz", kutadgu).startswith("/search?q=te%C3%B1iz&work_id=")      # the work has no deniz
+    assert word_entry._lines_in_work("deniz", "deñiz", "ktb_ekitap:mantikut_tayr").startswith("/search?q=deniz&work_id=")
+    assert word_entry._lines_in_work("zzqq", "zzqx", kutadgu) is None

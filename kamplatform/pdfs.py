@@ -1,4 +1,5 @@
-"""The PDFs of the works, for readers to open: they lie on a separate file host, and a manifest says which work has one.
+"""The raw files of the sources, for readers to open or keep: PDFs of the works and ZIP files of the data sets. They lie on
+a separate file host, and a manifest says which work has one.
 
 Without the address of that host (KAM_PDFS_BASE_URL) none is offered. The page of a line comes from its own record and
 from the small notes beside machine-read pages, never from the PDF, so a server that has no PDFs can name it too."""
@@ -15,7 +16,8 @@ from urllib.parse import quote
 from kamplatform import config, rights
 
 _NAME = re.compile(r"[^\s./\\][^/\\\x00-\x1f\x7f]*\.pdf")
-KINDS = ("volume", "issue", "part", "file")      # what one PDF of a work that has several is; "file" where they do not follow one another
+_BUNDLE = re.compile(r"[\w-]+\.zip")
+KINDS = ("volume", "issue", "part", "latest", "earlier", "file")      # what one PDF of a work that has several is; "file" where nothing better is known
 MAX_LISTED = 10
 
 
@@ -37,24 +39,30 @@ def _sound_entry(x: Any) -> dict[str, Any] | None:
 
 
 @functools.lru_cache(maxsize=4)
-def _read(path: Path, _changed: int, _size: int) -> tuple[dict[str, dict[str, Any]], str]:
-    """(the sound entries of the manifest by work, a fingerprint of the file)."""
+def _read(path: Path, _changed: int, _size: int) -> tuple[dict[str, dict[str, Any]], str, dict[str, Any]]:
+    """(the sound entries of the manifest by work, a fingerprint of the file, all it says)."""
     try:
         raw = path.read_bytes()
-        listed = json.loads(raw)["pdfs"].items()
+        data = json.loads(raw)
+        entries = data["pdfs"].items()
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return {}, ""
-    works = {w: sound for w, x in listed if (sound := _sound_entry(x))}
-    return works, hashlib.blake2b(raw, digest_size=12).hexdigest()
+        return {}, "", {}
+    return {w: sound for w, x in entries if (sound := _sound_entry(x))}, hashlib.blake2b(raw, digest_size=12).hexdigest(), data
 
 
-def _manifest() -> tuple[dict[str, dict[str, Any]], str]:
+def _manifest() -> tuple[dict[str, dict[str, Any]], str, dict[str, Any]]:
     path = config.pdfs_manifest()
     try:
         st = path.stat()
     except OSError:
-        return {}, ""
+        return {}, "", {}
     return _read(path, st.st_mtime_ns, st.st_size)
+
+
+def _titled(key: str) -> list[dict[str, Any]]:
+    """The entries of one list of the manifest that have a title."""
+    rows = _manifest()[2].get(key)
+    return [x for x in rows if isinstance(x, dict) and isinstance(x.get("title"), dict)] if isinstance(rows, list) else []
 
 
 def _entry(work_id: str | None) -> dict[str, Any] | None:
@@ -64,8 +72,8 @@ def _entry(work_id: str | None) -> dict[str, Any] | None:
 
 
 def count() -> int:
-    """How many works can be opened as a PDF."""
-    return sum(1 for w in _manifest()[0] if _entry(w))
+    """How many works can be opened as a PDF: as the list counts them, where there is one."""
+    return len(listed()) or sum(1 for w in _manifest()[0] if _entry(w))
 
 
 def stamp() -> str:
@@ -131,3 +139,34 @@ def parts(work_id: str | None) -> list[dict[str, Any]]:
         return []
     return [{"url": _address(p), "bytes": p.get("bytes"), "kind": p["kind"] if p.get("kind") in KINDS else "part",
              "n": p["n"] if isinstance(p.get("n"), int) else i} for i, p in enumerate(listed, 1)]
+
+
+def listed() -> list[dict[str, Any]]:
+    """Every work on offer once, with a title a reader can look for, and its PDFs: the volumes of a work may be works of their own in the corpus."""
+    out = []
+    for x in _titled("list"):
+        files: list[dict[str, Any]] = []
+        for w in x.get("works") or [x.get("work")]:
+            entry = _entry(w)
+            files += [{"url": _address(entry), "bytes": entry.get("bytes")}] if entry and "parts" not in entry else parts(w)
+        names = x.get("names")
+        if names and len(names) == len(files):
+            files = [{**f, "name": n} for f, n in zip(files, names)]
+        if files:
+            out.append({**x, "files": files})
+    return out
+
+
+def sets() -> list[dict[str, Any]]:
+    """The data sets on offer, each in one ZIP file."""
+    base = config.pdfs_base_url()
+    return [{**x, "files": [{"url": f"{base}/{x['file']}", "bytes": x.get("bytes")}]} for x in _titled("sets") if _BUNDLE.fullmatch(str(x.get("file")))] if base else []
+
+
+def bundle(key: str = "all") -> dict[str, Any] | None:
+    """All the PDFs ("all") or all the data sets ("all_sets") in one ZIP file. For the PDFs none, unless every work in it may be given out."""
+    works, _, data = _manifest()
+    x = data.get(key)
+    if not config.pdfs_base_url() or not isinstance(x, dict) or not _BUNDLE.fullmatch(str(x.get("file"))) or (key == "all" and not all(_entry(w) for w in works)):
+        return None
+    return {"url": f"{config.pdfs_base_url()}/{x['file']}", "bytes": x.get("bytes"), "files": x.get("files")}

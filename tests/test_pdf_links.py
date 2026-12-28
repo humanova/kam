@@ -14,7 +14,7 @@ from kamcorpus.research import ledger
 from kamplatform import app as kam_app
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
-from kamplatform import packs, pagestore, pdfs, rights, wordpage
+from kamplatform import packs, pagestore, pdfs, rights, share, sourcepage, wordpage
 
 BASE = "https://files.example.org/pdf"
 WORK, SHUT = "ktb_ekitap:garib_name", "clauson_edpt:edpt"
@@ -135,17 +135,85 @@ def test_real_volumes_are_told_apart():
     assert len(marks) == 6
 
 
+def _title(work: str, tr: str = "Ad", kind: str = "texts", by: str = "") -> dict:
+    return {"work": work, "kind": kind, "title": {"tr": tr, "en": tr + " (en)"}, "by": {"tr": by, "en": by.replace("haz.", "ed.")}, "year": "1330"}
+
+
+def _add(path: Path, **more) -> None:
+    path.write_text(json.dumps({**json.loads(path.read_text()), **more}))
+
+
+def test_the_page_of_sources_lists_what_can_be_downloaded(offer, client: TestClient):
+    path = offer({WORK: _entry(), SHUT: _entry("edpt.pdf"), "a:1": _volumes(1, 3)})
+    _add(path, list=[_title(WORK, "Garib-nâme", by="Âşık Paşa, haz. K. Yavuz"), _title(SHUT, "Kapalı"), _title("a:1", "Lugat", "dictionaries"), _title("no:work"), 7, {"work": WORK}])
+    assert [x["work"] for x in pdfs.listed()] == [WORK, "a:1"] and pdfs.count() == 2
+    page = client.get("/sources").text
+    assert "Âşık Paşa, Garib-nâme" in page and "haz. K. Yavuz · 1330" in page and "ed. K. Yavuz · 1330" in page and "Kapalı" not in page
+    assert page.count(f'href="{BASE}/garib-name.pdf"') == 1 and all(f'href="{BASE}/lugat-{n}.pdf"' in page and f"{n}. cilt" in page for n in (1, 3))
+    assert "Tüm PDF’leri indir" not in page and "/sources<" in client.get("/sitemap.xml").text
+
+
+def test_volumes_that_are_works_of_their_own_share_one_row(offer):
+    vol = lambda n: {"tr": f"{n}. cilt", "en": f"vol. {n}"}
+    _add(offer({"a:1": _entry("x-1.pdf"), "a:2": _entry("x-2.pdf")}), list=[{**_title("a:1", "Lehce"), "works": ["a:1", "a:2"], "names": [vol(1), vol(2)]}])
+    (row,) = pdfs.listed()
+    assert [(f["url"], f["name"]["en"]) for f in row["files"]] == [(f"{BASE}/x-{n}.pdf", f"vol. {n}") for n in (1, 2)] and pdfs.count() == 1
+
+
+def test_data_sets_come_with_their_format_licence_and_source(offer, client: TestClient):
+    one = {**_title("", "Sözlük verisi", "data"), "file": "veri-x.zip", "bytes": 12_000_000, "format": "XML", "home": "https://www.x.org/a", "licence": {"name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}}
+    _add(offer({WORK: _entry()}), sets=[one, {**one, "file": "../y.zip"}, 3], all_sets={"file": "veri.zip", "bytes": 5_570_000_000, "files": 25})
+    page = client.get("/sources").text
+    assert page.count("veri-x.zip") == 1 and "XML" in page and "CC BY 4.0" in page and "x.org ↗" in page and "y.zip" not in page
+    assert f'href="{BASE}/veri.zip"' in page and "5,6 GB" in page and client.get("/api/v1/packs").json()["data_sets"] == 1
+
+
+def test_the_sources_held_back_are_listed_too(client: TestClient):
+    page = client.get("/sources").text              # also on a server that offers no file at all
+    assert all(share._e(x["title"]["tr"]) in page for x in rights.LEFT_OUT) and "download>" not in page
+    assert "Leiden, 2023" in page and "&#x27;tr&#x27;" not in page
+    groups = {key: works for key, _, works in sourcepage.withheld()}
+    assert len(groups["text"]) == len(rights.LEFT_OUT) and {"editions", "dictionaries", "periodicals", "databases", "pending"} <= set(groups)
+    for works in groups.values():
+        assert all(w["title"]["tr"] and w["title"]["en"] and "|" not in str(w) and "haz." not in w["by"]["en"] and str(w["home"] or "https:").startswith("https:") for w in works)
+
+
+def test_numbers_are_sorted_by_value(offer, client: TestClient):
+    works = {f"a:{n}": _entry(f"x-{n}.pdf") for n in (1, 2, 10)}
+    _add(offer(works), list=[_title(f"a:{n}", f"Gülistan {n}. cilt") for n in (10, 2, 1)])
+    page = client.get("/sources").text
+    assert page.index("x-1.pdf") < page.index("x-2.pdf") < page.index("x-10.pdf")
+
+
+def test_all_pdfs_are_offered_together_only_when_each_may_be(offer, client: TestClient):
+    whole = {"file": "all-pdfs.zip", "bytes": 4_660_000_000, "files": 191}
+    _add(offer({WORK: _entry()}), list=[_title(WORK)], all=whole)
+    page = client.get("/sources").text
+    assert f'href="{BASE}/all-pdfs.zip"' in page and "4,7 GB" in page and "4.7 GB" in page and "191 PDF" in page
+    _add(offer({WORK: _entry(), SHUT: _entry("edpt.pdf")}), list=[_title(WORK)], all=whole)
+    assert pdfs.bundle() is None and "all-pdfs.zip" not in client.get("/sources").text
+    _add(offer({WORK: _entry()}), list=[_title(WORK)], all={**whole, "file": "../x.zip"})
+    assert pdfs.bundle() is None
+
+
 # ---------------------------------------------------------------- the word page
-def test_the_two_links_of_a_line_read_differently(offer):
+def test_a_line_opens_its_pdf_and_the_list_of_works_also_the_original(offer):
     offer({WORK: _entry()})
     here, whole = wordpage._originals(WORK, LINE), wordpage._originals(WORK)
-    assert "PDF’de bu sayfa" in here and "This page in the PDF" in here and f'href="{BASE}/garib-name.pdf#page=21"' in here
-    assert "PDF’yi aç" in whole and "Open the PDF" in whole and "#page" not in whole
-    for shown in (here, whole):
-        assert 'href="https://x.org/a.pdf"' in shown and "Özgün yayın" in shown and "Özgün PDF" not in shown and shown.count("<a ") == 2
+    assert "PDF’de bu sayfa" in here and "PDF page" in here and f'href="{BASE}/garib-name.pdf#page=21"' in here
+    assert here.count("<a ") == 1 and "x.org" not in here
+    assert f'href="{BASE}/garib-name.pdf"' in whole and "#page" not in whole
+    assert 'href="https://x.org/a.pdf"' in whole and "Özgün yayın" in whole and "Özgün PDF" not in whole and whole.count("<a ") == 2
     offer({WORK: _entry()}, base="")
     assert wordpage._originals(WORK, LINE) == wordpage._original(WORK) and "Özgün PDF" in wordpage._original(WORK)
     assert wordpage._originals(None) == ""
+
+
+def test_only_a_large_pdf_tells_its_size(offer):
+    offer({WORK: _entry(bytes=185_400_000)})
+    assert all("<small>185 MB</small>" in x for x in (wordpage._originals(WORK, LINE), wordpage._originals(WORK)))
+    offer({WORK: _entry()})
+    assert "MB" not in wordpage._originals(WORK, LINE)
 
 
 ENTRY = {"lines": [{"line_id": LINE, "status": "reviewed", "display_year": 1330, "composed_from": 1330, "period": "old_anatolian", "reviewer_count": 2,
@@ -245,7 +313,8 @@ def test_the_pages_say_it_in_both_languages():
     static = Path(kam_app.__file__).parent / "static"
     how, menu = ((static / f).read_text(encoding="utf-8") for f in ("how.html", "kam-data.js"))
     text = re.search(r'orig_1p: \{ en: "(.*?)", tr: "(.*?)" \}', how)
-    assert text and all("{n}" in x and "—" not in x for x in text.groups()) and "X.packs.pdf_works ?" in how
+    assert text and all("PDF" in x and "—" not in x for x in text.groups()) and "X.packs.pdf_works ?" in how
     assert re.search(r'\borig_1: \{ en: "The databases contain the text of the works, but not the scanned pages or PDFs\.', how)
     assert "PDF’yi aç" in menu and "Open the PDF" in menu
-    assert all(re.search(rf'pdf_{kind}: \{{ en: "PDF, [^"]*\{{n\}}[^"]*", tr: "PDF, \{{n\}}\.', menu) for kind in pdfs.KINDS)
+    assert all(re.search(rf'pdf_{kind}: \{{ en: "PDF, [^"]*\{{n\}}[^"]*", tr: "PDF, \{{n\}}\.', menu) for kind in ("volume", "issue", "part", "file"))
+    assert all(f"pdf_{kind}: {{" in page for kind in pdfs.KINDS for page in (menu,)) and set(sourcepage._FILES) == set(pdfs.KINDS)

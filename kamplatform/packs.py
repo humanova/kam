@@ -665,6 +665,8 @@ def load_manifest(
     data["left_out"] = rights.left_out()
     if n := pdfs.count():
         data["pdf_works"] = n
+    if n := len(pdfs.sets()):
+        data["data_sets"] = n
     return data
 
 

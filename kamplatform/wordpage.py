@@ -15,7 +15,7 @@ from typing import Any
 from urllib.parse import quote as urlquote
 from urllib.parse import urlsplit
 
-from kamplatform import config, corpus_bridge, origin_chain, pdfs, rights, seo, share
+from kamplatform import config, corpus_bridge, inscriptions, origin_chain, pdfs, rights, seo, share
 from kamplatform import db as pdb
 
 _e, _both, _years = share._e, share._both, share._years
@@ -90,24 +90,35 @@ def _work_plain(w: dict[str, Any] | None) -> str:
     return ", ".join(x for x in _byline(w) if x)
 
 
+LARGE_PDF_MB = 20       # from this size on a link says how large the file is
+
+
 def _originals(work_id: str | None, line_id: str | None = None) -> str:
-    """The PDF on Kam's own file host, at the page of the line where it is known, and the original publication."""
+    """Of a line: the PDF on Kam's own file host, at its page where that is known, or else the original publication.
+    In the list of works (no line): both, each in its own column."""
     pdf = pdfs.find(work_id, line_id)
     if not pdf:
         return _original(work_id)
-    words = _both("PDF’de bu sayfa", "This page in the PDF") if pdf["at_page"] else _both("PDF’yi aç", "Open the PDF")
-    return f'<a href="{_e(pdf["url"])}" target="_blank" rel="noopener">{_icon("pdf")}{words}</a>' + _original(work_id, beside_pdf=True)
+    size = round((pdf.get("bytes") or 0) / 1e6)
+    heavy = f" <small>{size} MB</small>" if size >= LARGE_PDF_MB else ""
+    words = _both("PDF’de bu sayfa", "PDF page") if pdf["at_page"] else _both("PDF", "PDF") if line_id is None else _both("PDF’yi aç", "Open the PDF")
+    link = f'<a class="pdf" href="{_e(pdf["url"])}" target="_blank" rel="noopener">{_icon("pdf")}<span>{words}{heavy}</span></a>'
+    return link if line_id else link + _original(work_id, beside_pdf=True)
 
 
 def _original(work_id: str | None, beside_pdf: bool = False) -> str:
     """Link to the publication itself: the PDF where the address leads straight to one, else the page that has it.
     Beside Kam's own PDF it is always called the publication, so that no two links read alike."""
+    if page := inscriptions.page(work_id):
+        other = inscriptions.page(work_id, "en")
+        return "".join(f'<a class="orig" lang="{lang}" href="{_e(u)}" target="_blank" rel="noopener">{_icon("book")}{words}</a>'
+                       for lang, u, words in (("tr", page, "Belgü’de aç"), ("en", other, "Open on Belgü")))
     url = _original_url(work_id) if work_id else None
     if not url:
         return ""
     pdf = urlsplit(url).path.lower().endswith(".pdf") and not beside_pdf
-    words = _both("Özgün PDF", "Original PDF") if pdf else _both("Özgün yayın", "Original publication")
-    return f'<a href="{_e(url)}" target="_blank" rel="noopener">{_icon("book")}{words}</a>'
+    words = _both("Özgün PDF", "Original PDF") if pdf else _both("Özgün yayın", "Original")
+    return f'<a class="orig" href="{_e(url)}" target="_blank" rel="noopener">{_icon("book")}{words}</a>'
 
 
 @functools.lru_cache(maxsize=4096)
@@ -678,14 +689,14 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
         img = f'<img class="scan" src="{_e(scan["url"])}"{size} loading="lazy" alt="{_e(_work_plain(w))}" onerror="this.remove()">'
     links = ""
     if ln.get("text_url"):
-        links += f'<a href="{_e(ln["text_url"])}">{_icon("lines")}{_both("Bu eserdeki satırlar", "Lines in this work")}</a>'
+        links += f'<a href="{_e(ln["text_url"])}">{_icon("lines")}{_both("Bu eserdeki satırlar", "In this work")}</a>'
     k, span = int(ln.get("more_in_period") or 0), share_period_span(entry, ln.get("period"))
     if k and p_tr:
         k_tr, k_en = _num(k)
         href = _search_href(lemma, date_from=span[0], date_to=span[1]) if span else _search_href(lemma)
         links += f'<a href="{_e(href)}">{_icon("find")}{_both(f"Bu dönemden {k_tr} satır daha", f"{k_en} more from this period")}</a>'
     if ln.get("can_download") and ln.get("download_url"):
-        links += f'<a href="{_e(ln["download_url"])}">{_icon("down")}{_both("Metni indir", "Download the text")}</a>'
+        links += f'<a href="{_e(ln["download_url"])}">{_icon("down")}{_both("Metni indir", "Download text")}</a>'
     links += _originals(w.get("work_id"), ln.get("line_id"))
     links += _flag_menu(ln.get("line_id") or "")
     y = ln.get("display_year")
@@ -811,14 +822,14 @@ def _sources(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any]) -> str
     rows = ""
     for s in entry.get("sources") or []:
         ed = ", ".join(str(x) for x in (s.get("editor"), s.get("edition_year")) if x)
-        right = (f'<a href="{_e(s["download_url"])}">{_icon("down")}{_both("Metni indir", "Download the text")}</a>' if s.get("can_download") and s.get("download_url")
-                 else f'<small>{_both("indirilemez", "cannot be downloaded")}</small>')
-        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span><span class="get">{_originals(s.get("work_id"))}{right}</span></li>'
+        right = (f'<a class="txt" href="{_e(s["download_url"])}">{_icon("down")}{_both("Metin", "Text")}</a>' if s.get("can_download") and s.get("download_url")
+                 else f'<small class="txt">{_both("indirilemez", "not offered")}</small>')
+        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span><span class="get">{right}{_originals(s.get("work_id"))}</span></li>'
     ids = "".join(f'<li><span>{_both(*_KIND.get(c["claim_type"], ("", "")))} <small class="id">{_e(c["claim_id"])}</small></span>'
                   f'<a href="/api/v1/claims/{urlquote(c["claim_id"], safe="")}/citation">JSON-LD</a></li>' for c in f["claims"].values() if c["status"] == "corroborated")
     return (
         f'<p class="ctn"><span data-citation></span> <button type="button" class="lnk" data-cite>{_both("kopyala", "copy")}</button></p>'
-        + (f'<h3>{_both("Eserler", "Works")}</h3><ul class="srcs">{rows}</ul>' if rows else "")
+        + (f'<h3>{_both("Eserler", "Works")}</h3><ul class="srcs works">{rows}</ul>' if rows else "")
         + (f'<h3>{_both("Bulguların kayıtları", "Records of the findings")}</h3><ul class="srcs">{ids}</ul>' if ids else ""))
 
 

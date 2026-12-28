@@ -1,0 +1,277 @@
+# Sources Kam searches but whose raw files it does not hand out, for the page that lists the sources (kamplatform/sourcepage.py).
+# One line for each: title | author and editor | year | address of the owner's own page. A text that differs in English follows "=>".
+# The works whose text is kept out of the downloads as well are in kamplatform/rights.py (LEFT_OUT).
+editions:
+  name: Eski metinlerin yeni yayımları => Modern editions of old texts
+  works:
+    - Anonim Tevârîh-i Âl-i Osmân | haz. C. Çimen | 2006
+    - Atebetü’l-Hakâyık | Edib Ahmed Yüknekî, haz. Reşid Rahmeti Arat | 2006
+    - Bahşâyiş Lügati | haz. Fikret Turan | 2001
+    - "Codex Cumanicus: Kuman Lehçesi Sözlüğü | K. Grønbech, çev. Kemal Aytaç | 1992"
+    - Dede Korkut Kitabı | haz. Muharrem Ergin
+    - Dîvân | Kadı Burhaneddin, haz. Muharrem Ergin | 1980
+    - Dîvânu Lugâti’t-Türk Dizini | Türk Dil Kurumu
+    - Dîvânu Lugâti’t-Türk Tercümesi, I–III | Kâşgarlı Mahmud, çev. Besim Atalay | 1939–1941
+    - Dîvânu Lugâti’t-Türk | Kâşgarlı Mahmud, çev. Seçkin Erdi ve Serap Tuğba Yurteser | 2005
+    - Fetihnâme-i Sultân Mehmed | Kıvâmî, haz. R. Türken | 2006
+    - Fransa Sefâretnâmesi | Abdurrahim Muhib Efendi, haz. İ. Küreli | 1992
+    - Gülistan Tercümesi | Seyf-i Sarâyî, haz. A. F. Karamanlıoğlu
+    - Hüsrev ü Şîrîn | Fahrî, haz. Mevlüt Gülmez | 2003
+    - İbnü-Mühennâ Lûgati | haz. Abdullah Battal | 1934
+    - el-İdrâk Hâşiyesi | haz. Veled İzbudak | 1936
+    - İrşâdü’l-Mülûk ve’s-Selâtîn | haz. Recep Toparlı | 1992
+    - Kâbusnâme | Mercimek Ahmed, haz. Orhan Şaik Gökyay | 1944
+    - Kıssa-i Yûsuf | Erzurumlu Darîr, haz. L. Karahan | 1994
+    - Kitâb-ı Bahriye | Pîrî Reis, haz. Yavuz Senemoğlu | 1973
+    - Kitâb-ı Cihânnümâ, I–II | Mehmed Neşrî, haz. F. R. Unat ve M. A. Köymen | 1949–1957
+    - "Kutadgu Bilig I: Metin | Yûsuf Has Hâcib, haz. Reşid Rahmeti Arat | 1947"
+    - Lügat-i Halîmî | Lutfullah Halîmî, haz. Adem Uzun | 2005
+    - Marzubân-nâme Tercümesi | Şeyhoğlu, haz. R. Özavşar | 2009
+    - Münyetü’l-Guzât | haz. M. Uğurlu | 1984
+    - Nemçe Sefâretnâmesi | Ebûbekir Râtib Efendi, haz. Abdullah Uçman | 2012
+    - Nusretnâme | Silâhdâr Fındıklılı Mehmed Ağa
+    - Osmanlı Kanunnâmeleri ve Hukukî Tahlilleri, 1–9 | Ahmed Akgündüz | 1990–1996
+    - Rusya Sefâretnâmesi | Mustafa Rasih Efendi, haz. Y. Karakaya | 1996
+    - Saltuk-nâme, I–III | Ebü’l-Hayr-ı Rûmî, haz. Ş. H. Akalın | 1987–1990
+    - Târîh-i Cevdet, Latin harfleriyle => Târîh-i Cevdet, in Latin letters | Ahmed Cevdet Paşa
+    - Tarih-i Selânikî, I–II | Selânikî Mustafa Efendi, haz. Mehmet İpşirli | 1999
+    - Tevârîh-i Âl-i Osmân | Âşıkpaşazâde, haz. Kemal Yavuz ve M. A. Yekta Saraç | 2003
+    - Tezkiretü’l-Evliyâ Tercümesi | haz. S. Olcay | 1965
+    - Türkische Turfan-Texte, I–X | W. Bang, A. von Gabain ve diğerleri | 1929–1959
+    - Üç Osmanlı Tarihi | Oruç Beğ, Ahmedî, Şükrullah, haz. H. N. Atsız
+    - Viyana Sefâretnâmesi | Mustafa Hattî Efendi, haz. A. İ. Savaş | 1999
+dictionaries:
+  name: Yeni sözlükler ve ansiklopediler => Modern dictionaries and encyclopedias
+  works:
+    - Aile Ansiklopedisi | | 1940
+    - Akısan Cep Ansiklopedisi | | 1954–1959
+    - AnaBritannica | | 1993
+    - Anadilden Derlemeler | Hamit Zübeyr ve İshak Refet | 1932
+    - Ansiklopedik Halk Doktoru | | 1946
+    - Ansiklopedik Sözlük | Milliyet | 1967–1968
+    - Aylık Ansiklopedi | Server İskit | 1944–1950
+    - Basın Ansiklopedisi | | 1963
+    - Büyük Larousse | Milliyet | 1986–1992
+    - Coğrafya Terimleri Sözlüğü | Reşat İzbırak | 1992
+    - Древнетюркский словарь, 2. baskı => Древнетюркский словарь, 2nd ed. | haz. D. M. Nasilov ve diğerleri | 2016
+    - Dünden Bugüne İstanbul Ansiklopedisi | | 1993–1995
+    - Ekonomi Sözlüğü | Orhan Hançerlioğlu | 1986
+    - Etimologičeskij slovar’ bazisnoj leksiki tjurkskix jazykov | A. V. Dybo | 2013
+    - Felsefe ve Gramer Terimleri | Türk Dil Kurumu | 1942
+    - Gelişim Hachette Genel Kültür Ansiklopedisi | | 1993
+    - Hayat Aile Ansiklopedisi | | 1964
+    - Hayat Ansiklopedisi | | 1932–1936
+    - Hayat Ansiklopedisi | | 1961–1964
+    - Hayat Büyük Türk Sözlüğü | Şevket Rado | 1969
+    - Hayat Küçük Ansiklopedi | | 1969
+    - İngilizce-Türkçe Büyük Lûgat | Vasıf | 1943
+    - İngilizce-Türkçe Lûgat | A. Vahid Moran | 1931
+    - İngilizce-Türkçe Yeni Lûgat | İskender | 1931
+    - İmlâ Kılavuzu | Türk Dil Kurumu | 1941
+    - İstanbul Ansiklopedisi | Reşad Ekrem Koçu | 1958–1971
+    - İstanbul Argosu ve Halk Tabirleri | M. Halit Bayrı | 1934
+    - Kıpçak Türkçesi Sözlüğü | Recep Toparlı, Hanifi Vural ve Recep Karaatlı | 2007
+    - Küçük Türkçe Sözlük | | 1959
+    - Meydan Larousse | | 1969–1985
+    - Nasıl Çalışır | Gelişim | 1980
+    - Okyanus Ansiklopedik Sözlük | Pars Tuğlacı | 1971
+    - Osmanlı Tarih Deyimleri ve Terimleri Sözlüğü | Mehmet Zeki Pakalın | 1971
+    - Osmanlıcadan Türkçeye Cep Kılavuzu | Türk Dil Kurumu | 1935
+    - Osmanlıcadan Türkçeye Söz Karşılıkları Tarama Dergisi | Türk Dil Kurumu | 1934
+    - Osmanlıca-Türkçe Sözlük | Mustafa Nihat Özön | 1952
+    - Öz Türkçe Sözlük | Ali Püsküllüoğlu | 1971
+    - Resimli Yeni Lûgat ve Ansiklopedi | İbrahim Alâettin Gövsa | 1947–1954
+    - Resimli Yeni Türkçe Lûgat | Ali Seydi | 1929
+    - Resimli Yeni Türkçe Lûgat | Mithat Sadullah | 1930
+    - Rock Sözlüğü | Metin Solmaz | 1998
+    - Sosyalizm ve Toplumsal Mücadeleler Ansiklopedisi | İletişim | 1988
+    - Talebe Lûgati | | 1931
+    - Tanzimat’tan Cumhuriyet’e Türkiye Ansiklopedisi | İletişim | 1985
+    - Tarama Sözlüğü | Türk Dil Kurumu | 1963–1977
+    - Tarih Lûgati | | 1952
+    - Tarihi ve Etimolojik Türkiye Türkçesi Lugatı, 1–10 | Andreas Tietze | 2016–2020
+    - Temel Britannica | | 1993
+    - Türk Ansiklopedisi | | 1946–1984
+    - Türk Argosu | Ferit Devellioğlu | 1941
+    - Türk Meşhurları Ansiklopedisi | İbrahim Alâettin Gövsa | 1945
+    - Türkçe Sözlük | | 1934
+    - Türkçe Sözlük | | 1946
+    - Türkçe Sözlük, 1. baskı => Türkçe Sözlük, 1st ed. | Türk Dil Kurumu | 1945
+    - Türkçe Sözlük, 1–2 | Türk Dil Kurumu | 1998
+    - Türkçede Mecazlar Sözlüğü | Mehmet Ali Ağakay | 1949
+    - Türkçede Yakın Anlamlı Kelimeler Sözlüğü | Mehmet Ali Ağakay | 1956
+    - Türkçe-Fransızca Yeni Lûgat | Sermet Muhtar | 1930
+    - Türkçe-İngilizce Sözlük | A. Vahid Moran | 1945
+    - Türkçe-İngilizce Yeni Lûgat | H. M. Thomson | 1932
+    - Türkçe Terimler Cep Kılavuzu | Türk Dil Kurumu | 1941
+    - Türkiyede Halk Ağzından Söz Derleme Dergisi | Türk Dil Kurumu | 1939–1942
+    - Wörterbuch des Chaladsch | Gerhard Doerfer ve Semih Tezcan | 1980
+    - Yabancı Kelimeler Lûgatı | | 1939
+    - Yabancı Kelimeler Lûgatı | | 1941
+    - Yeni Talebe Lûgati | | 1943
+    - Yeni Talebe Lûgati | | 1949
+    - Yeni Tarama Sözlüğü | Cem Dilçin | 1983
+    - Yeni Türkçe Lûgat | Mehmed Bahaeddin Toven | 1924 | https://archive.org/details/yeni-turkce-lugat
+    - Yeni Türk Lûgatı | İbrahim Alâettin Gövsa | 1930
+periodicals:
+  name: Gazete ve dergiler => Newspapers and journals
+  works:
+    - 2000’e Doğru | | 1987–1993
+    - 64’ler | | 1988–1992
+    - Akbaba | | 1935–1977
+    - Akis | | 1954–1967
+    - Akşam | | 1934–1964
+    - Amcabey | | 1942–1964
+    - Amiga Dünyası | | 1990–1992
+    - Ant | | 1970–1971
+    - Atsız Mecmua | | 1931–1932
+    - Bilim ve Teknik | TÜBİTAK | 1967–2026
+    - Bilim ve Ütopya | | 1994–2001
+    - Birikim | | 1975–2023
+    - CHIP | | 1996–2023
+    - CINE5 | | 1993–2003
+    - Commodore | | 1986–1992
+    - Cumhuriyet | | 1929–1956
+    - Cumhuriyet Yıllıkları | | 1974–1996
+    - Çarşaf | | 1975–1992
+    - Defter | | 1987–2002
+    - Doğan Kardeş | | 1945–1969
+    - Dolmuş | | 1956–1958
+    - Düşün, Yeni Düşün | | 1984–1989
+    - Emek | | 1969–1975
+    - Felsefe Dergisi | | 1972–1990
+    - Fırt | | 1976–1989
+    - Gameshow | | 1995–2001
+    - Gırgır | | 1972–1985
+    - Haber, Akşam Postası | | 1934–1942
+    - Haftalık Albüm | | 1952–1954
+    - Hâkimiyet-i Milliye | | 1934
+    - Hayat | | 1958–1982
+    - Hayat Tarih Mecmuası | | 1965–1982
+    - Hey | | 1971–1994
+    - Hürriyet | | 1950–1959
+    - Hürriyet Ansiklopedik Yıllığı | | 1974, 1981
+    - İkdam | | 1929
+    - Kadro | | 1932–1934
+    - Karikatür | | 1936–1947
+    - Kumbara | | 1956–1990
+    - Kurun | | 1934–1938
+    - LeMan | | 1991–2022
+    - Limon | | 1986–1991
+    - L-Manyak | | 1996–2016
+    - Lombak | | 2001–2009
+    - Milliyet | | 1929–2007
+    - Milliyet Çocuk | | 1972–1994
+    - Mizah | | 1946–1951
+    - Muhit | | 1928–1933
+    - Nokta | | 1982–2007
+    - Nuh’un Gemisi | | 1949
+    - Öküz | | 1996–2001
+    - Pardon | | 1964–1972
+    - Pazartesi | | 1995–2005
+    - Penguen | | 2002–2003
+    - Resimli Tarih Mecmuası | | 1950–1956
+    - Resimli Uyanış | | 1928–1929
+    - Roll | | 1996–2009
+    - Ses | | 1961–1976
+    - Son Posta | | 1930–1942
+    - Son Saat | | 1929
+    - Şaka | | 1940–1947
+    - Tan | | 1935–1942
+    - Tarih Dünyası | | 1950–1954
+    - Tarih Hazinesi | | 1950–1952
+    - Tarih Konuşuyor | | 1964–1968
+    - Tarih ve Toplum | | 1984–2003
+    - Tef | | 1954–1961
+    - Tele Magazin | | 1978–1992
+    - Tempo | | 1987–2000
+    - Toplum ve Bilim | | 1977–2021
+    - Toplumsal Tarih | | 1994–2002
+    - Türk Dil Kurultayları | | 1933–1945
+    - Türk Dili | Türk Dil Kurumu | 1952–2019
+    - Türk Dili Araştırmaları Yıllığı Belleten | Türk Dil Kurumu | 1953–2009
+    - Türk Dili Tetkik Cemiyeti Bülteni | | 1933–1938
+    - TV’de 7 Gün | | 1975–1992
+    - Ulus | | 1934–1955
+    - Uykusuz | | 2007–2021
+    - Ülkü | | 1933–1946
+    - Vakit | | 1929–1942
+    - Varlık | | 1983–1992
+    - Vatan | | 1940–1957
+    - Yakın Tarihimiz | | 1962–1963
+    - Yarım Ay | | 1935–1945
+    - Yarın | | 1981–1988
+    - Yedigün | | 1933–1950
+    - Yeni Dergi | | 1964–1975
+    - Yeni Gündem | | 1984–1986
+    - Yeni Tarih Dergisi | | 1957–1960
+    - Yıldız | | 1938–1952
+    - Zafer | | 1949–1955
+literature:
+  name: Edebiyat, düşünce ve ders kitapları => Literature, essays and textbooks
+  works:
+    - Geometri | Kemal Atatürk | 1937
+    - Tarih, I–IV | Türk Tarihi Tetkik Cemiyeti | 1931
+    - Bütün Eserleri, I–III | Recaizade Mahmut Ekrem
+    - Gulyabani | Hüseyin Rahmi Gürpınar
+    - Kokotlar Mektebi | Hüseyin Rahmi Gürpınar
+    - Müşâhedât | Ahmed Midhat
+    - Safahat | Mehmed Âkif Ersoy
+    - Türkçülüğün Esasları | Ziya Gökalp
+    - Türkleşmek, İslâmlaşmak, Muasırlaşmak | Ziya Gökalp
+    - Utanmaz Adam | Hüseyin Rahmi Gürpınar
+theses:
+  name: Yüksek lisans ve doktora tezleri => Master’s and doctoral theses
+  works:
+    - "Atabetü’l-Hakayık’ın Gramatiksel Bağlam ve Sıklık Sözlüğü | Hatice Demiryürek | 2012 · Tez No 320285 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Ferec ba‘de’ş-Şidde (Budapeşte nüshası) => Ferec ba‘de’ş-Şidde (Budapest manuscript) | haz. Nourhan Elnagar | 2023 | https://acikerisim.fsm.edu.tr/handle/11352/4755"
+    - "Gülistan Tercümesi, vr. 101a–190a => Gülistan Tercümesi, fols 101a–190a | Manyasoğlu Mahmud, haz. Elif Kuru | 2021 · Tez No 681644 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Gülistan Tercümesi, vr. 1b–100b => Gülistan Tercümesi, fols 1b–100b | Manyasoğlu Mahmud, haz. Ebru Özpehlivan Anaçoğlu | 2019 · Tez No 587657 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Kitâbu’l-İdrâk li-Lisâni’l-Etrâk | Ebû Hayyân, haz. Ünal Aldemir | 2020 · Tez No 642768 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Fatih Devri Kanunnâmeleri | haz. Neşe Yamanoğlu | 2019 · Tez No 586121 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Kanunî Devri Kanunnâmeleri | haz. Onur Yıldırım | 2021 · Tez No 703806 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Kavânîn-i Yeniçeriyân | haz. Arzu İrtegün | 2020 · Tez No 643635 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Mukaddimetü’l-Edeb (Yozgat nüshası) => Mukaddimetü’l-Edeb (Yozgat manuscript) | Zemahşerî, haz. Serkan Cihan | 2021 | https://hdl.handle.net/11655/25617"
+    - "Müntahab-ı Şifâ | Hacı Paşa, haz. Zafer Önler | 1981 · Tez No 371080 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Kısasü’l-Enbiyâ (Leningrad nüshası) => Kısasü’l-Enbiyâ (Leningrad manuscript) | Rabgûzî, haz. Musa Aytekin | 2018 | https://dspace.ankara.edu.tr/items/9c84d3ca-b99b-46e3-bdf3-fe6db75871bc/full"
+    - "Selçuknâme | Yazıcızâde Ali, haz. Abdullah Bakır | 2008 · Tez No 227370 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+    - "Süheyl ü Nevbahâr | Hoca Mes‘ûd, haz. Özkan Ciğa | 2013 · Tez No 357651 | https://tez.yok.gov.tr/UlusalTezMerkezi/tarama.jsp"
+databases:
+  name: Veri tabanları ve kurum yayınları => Databases and publications of institutions
+  works:
+    - Atalar Mirası ve kurum yayınları => Atalar Mirasy and the Academy’s books | Uluslararası Türk Akademisi => International Turkic Academy | | https://turkicacademy.org
+    - An Etymological Dictionary of Pre-Thirteenth-Century Turkish, Dizin I–II => An Etymological Dictionary of Pre-Thirteenth-Century Turkish, Index I–II | Gerard Clauson | 1981
+    - CEToM, Toharca yazmalar => CEToM, Tocharian manuscripts | Viyana Üniversitesi => University of Vienna | | https://cetom.univie.ac.at/
+    - Eski Türk yazıtları => Old Turkic inscriptions | Türik Bitig | | https://belgu.org
+    - İstanbul Kadı Sicilleri | İSAM | | https://kadisicilleri.istanbul/
+    - Old Chinese Reconstruction, sözcük listesi => Old Chinese Reconstruction, word list | William Baxter ve Laurent Sagart | 2014 | https://sites.lsa.umich.edu/ocbaxtersagart/
+    - StarLing etimoloji veri tabanları => StarLing etymological databases | S. A. Starostin ve diğerleri | | https://starlingdb.org/
+    - "Epigraphica Bulgarica | A. Róna-Tas ve S. Fodor | 1973 | https://ebook.ek.szte.hu/index.php/btk-magyarnyelviirodalmi-intezet/catalog/book/169"
+    - "Language and History: Contributions to Comparative Altaistics | haz. A. Róna-Tas | 1986 | https://ebook.ek.szte.hu/index.php/btk-magyarnyelviirodalmi-intezet/catalog/book/192"
+    - "An Introduction to Turkology | A. Róna-Tas | 1991 | https://ebook.ek.szte.hu/index.php/btk-magyarnyelviirodalmi-intezet/catalog/book/198"
+pending:
+  name: Dosyası henüz eklenmeyenler => Files not added yet
+  works:
+    - Dictionnaire turc-français, I–II | A. C. Barbier de Meynard | 1881–1886
+    - Dittionario della lingua turchesca | Pietro Ferraguto, haz. Luciano Rocchi | 2012 | https://hdl.handle.net/10077/14762
+    - Dîvân | Azmizâde Hâletî | | https://ekitap.ktb.gov.tr/TR-196456/azmizade-haleti-divani.html
+    - Dîvân | Bahtî (I. Ahmed) => Bahtî (Ahmed I) | | https://ekitap.ktb.gov.tr/TR-242306/bahtisultan-i-ahmed-divani.html
+    - Dîvân | Nedîm | | https://ekitap.ktb.gov.tr/TR-196897/nedim-divani.html
+    - Dîvân | Nef‘î | | https://ekitap.ktb.gov.tr/TR-206118/nefi-divani.html
+    - Dîvân | Nev‘îzâde Atâyî | | https://ekitap.ktb.gov.tr/TR-194357/nevi-zade-atayi-divani.html
+    - Dîvân | Sünbülzâde Vehbî | | https://ekitap.ktb.gov.tr/TR-196833/sunbulzade-vehbi-divani.html
+    - Dîvân | Şeyhülislâm Yahyâ | | https://ekitap.ktb.gov.tr/TR-78405/seyhulislam-yahya-divani.html
+    - Dîvân | Tokatlı Kânî | | https://ekitap.ktb.gov.tr/TR-194493/kani-divani.html
+    - Dizionario turco-ottomano | Arcangelo Carradori, haz. Luciano Rocchi | 2011 | https://hdl.handle.net/10077/14761
+    - İmlâ Lûgatı | Dil Encümeni | 1928 | https://archive.org/details/imla-lugati-1928
+    - Kâmûs-ı Fransevî | Şemseddin Sâmî | 1885 | https://archive.org/details/sami-1885
+    - Lessico turco | Bernardino Pianzola, haz. Luciano Rocchi | 2009 | https://hdl.handle.net/10077/12894
+    - Lugât-ı Burhân-ı Kâtı‘ | | 1884 | https://archive.org/details/Lugat-iBurhan-iKat
+    - el-Okyânûsu’l-Basît | Mütercim Âsım | 1888 | https://archive.org/details/OkyanusUlBasitTercumetUlKamusUlMuhitCild1
+    - Pali-English Dictionary | T. W. Rhys Davids ve William Stede | 1921–1925 | https://github.com/suttacentral/sc-data
+    - Repertori lessicali turco-ottomani | Giovan Battista Montalbano, haz. Luciano Rocchi | 2014 | https://hdl.handle.net/10077/9711
+    - Sravnitel’nyj slovar’ turecko-tatarskix narečij | L. Z. Budagov | 1869 | https://archive.org/details/sravnitelniy-slovar-turetsko-tatarskih-nareciy
+    - Târîh-i Râşid | Mehmed Râşid | 1741 | https://archive.org/details/McGillLibrary-104404-359
+    - Tazarru‘-nâme | Sinan Paşa, haz. Mertol Tulum | | https://ekitap.yek.gov.tr/urun/tazarru%E2%80%99-name_563.aspx
+    - TBMM Tutanak Dergisi, 1950–2023 | | | https://zenodo.org/records/21529855
+    - Yâdigâr-ı İbn-i Şerîf | Tabîb İbn-i Şerîf | 2017 | https://zeytinburnu.istanbul/wp-content/uploads/2021/10/dokuman_Yadigar-1.pdf

@@ -36,7 +36,7 @@ from kamplatform import mcp as kam_mcp
 from kamplatform import operators as ops
 from kamplatform import overlay
 from kamplatform import packs as packs_mod
-from kamplatform import pdfs
+from kamplatform import inscriptions, pdfs, sourcepage
 from kamplatform import rights
 from kamplatform import scoring
 from kamplatform import security
@@ -1174,6 +1174,8 @@ def create_app() -> FastAPI:
             if info["downloadable"] else {}
         )
         info["scan_url"] = None
+        if page := inscriptions.page(info["work_id"]):        # an inscription has a page of its own, in both languages
+            info["original_url"], info["original_url_en"] = page, inscriptions.page(info["work_id"], "en")
         if record_id:
             rec = bridge.get_record(record_id.strip(), context_n=0) or {}
             if rec.get("has_public_scan_crop"):
@@ -2679,7 +2681,7 @@ def create_app() -> FastAPI:
 
     @app.get("/sitemap.xml")
     def sitemap_xml(request: Request):
-        pages = [(path, None) for path in ("/", "/words", "/how", *patternpage.paths(), "/search", "/contribute", contributors.PATH)]
+        pages = [(path, None) for path in ("/", "/words", "/how", *patternpage.paths(), "/search", "/contribute", contributors.PATH, sourcepage.PATH)]
         pages += [(path, day) for path, day in json.loads(_sitemap_words_kept.get().raw)]
         con = pdb.connect()
         try:
@@ -2813,6 +2815,14 @@ def create_app() -> FastAPI:
     @functools.lru_cache(maxsize=4)
     def _words_body(listed: webcache.Body, base: str, _assets: str) -> webcache.Body:
         return webcache.Body(seo.render_words([path for path, _ in json.loads(listed.raw)], base).encode(), "text/html; charset=utf-8")
+
+    @app.get(sourcepage.PATH, response_class=HTMLResponse)
+    def sources_page(request: Request):
+        return _page_response(request, _sources_body(pdfs.stamp(), _public_base(request), share.asset_stamp()))
+
+    @functools.lru_cache(maxsize=4)
+    def _sources_body(_offered: str, base: str, _assets: str) -> webcache.Body:
+        return webcache.Body(sourcepage.render(base).encode(), "text/html; charset=utf-8")
 
     @app.get(contributors.PATH, response_class=HTMLResponse)
     def contributors_page(request: Request):

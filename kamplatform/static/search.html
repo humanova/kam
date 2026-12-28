@@ -251,7 +251,8 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     let t = String(title || "").trim();
     if (!t || /^[a-z0-9_]+:[\w.:\/-]+$/i.test(t)) return srcShort(sourceId, max);
     t = t.replace(/^[^,:]{2,70}?\s\(eds?\.\),\s+/, "");      // "R. R. Arat (ed.), Kutadgu Bilig I" is known by its title, not by its editor
-    t = t.replace(/\s\((\d{4})\),\s/, ", ").split(/,\s*(?:ed\.|haz\.|hazırlayan|tercüme\b)|\s+\((?:PhD|MA|ed\.)|;\s/)[0].replace(/\s+with .*$/, "").replace(/…$/, "").trim();
+    t = t.replace(/\s\((\d{4})\),\s/, ", ").split(/,\s*(?:ed\.|haz\.|hazırlayan|tercüme\b)|\s+\((?:PhD|MA|ed\.)|;\s/)[0].replace(/\s+with .*$/, "").replace(/…$/, "").replace(/^(.+), The$/, "The $1").trim();
+    if (/^The Tonyukuk.s Memorial Complex/.test(t)) t = T("Tonyukuk inscription", "Tonyukuk Yazıtı");
     return tq(Kam.sourceShort(t, max));
   }
   /** agent-written notes for public display: source and record ids become the source's name, the rest is stripped */

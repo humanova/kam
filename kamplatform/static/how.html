@@ -79,7 +79,7 @@ document.documentElement.classList.add("wait"); window.kamShow = function () { d
 .pay { font-size: 1.1875rem; } .pay b { font-weight: 500; color: var(--red); }
 .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.1rem 2rem; margin-top: 0.5rem; } .member { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0 0.8rem; font-size: 1.0625rem; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; } .member .nm { display: block; font-size: 1.25rem; color: var(--ink); } .member > div > span { display: block; }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1.4rem; align-items: center; border-bottom: 1px solid var(--line); padding: 0.5rem 0; line-height: 1.3; } .rows b { font-weight: 500; } .rows small { display: block; } .rows .tag { color: var(--ok); font-size: 1.125rem; white-space: nowrap; } .rows a.ext { font-size: 1.125rem; display: inline-flex; align-items: center; min-height: 2.75rem; }
-.held { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.8rem 2.6rem; margin-top: 1.4rem; } .held h4 { border-bottom: 1px solid var(--ink); padding-bottom: 0.4rem; } .held .rows li { grid-template-columns: minmax(0, 1fr) auto; font-size: 1.1875rem; } .held small { font-size: 1.0625rem; line-height: 1.4; color: var(--ink-2); }
+.allpdf { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin: 1.8rem 0 1rem; }
 .cks { font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); display: grid; gap: 0.5rem; justify-items: start; } .cks code { display: block; color: var(--ink); overflow-wrap: anywhere; } .recon p { font-size: 1.125rem; line-height: 1.45; margin-top: 0.4rem; } .recon b { font-weight: 500; }
 .msg { padding: 4rem 0; } .end { margin-top: 4rem; }
 @media (max-width: 960px) { .sys-grid { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; } .four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .key { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -131,7 +131,7 @@ const L = {
   fate_def: { en: "What the words mean", tr: "Durumların anlamı" },
   sy_h: { en: "Twelve tools, open to any AI model", tr: "Her yapay zekâ modeline açık on iki araç" },
   sy_l: { en: "Agents work through MCP, an open standard that connects AI models to tools. Pick a step or a box.", tr: "Ajanlar, yapay zekâ modellerini araçlara bağlayan açık bir standart olan MCP ile çalışır. Ayrıntı için bir adım ya da kutu seçin." },
-  sy_code: { en: "Kam's source code is on GitHub", tr: "Kam'ın kaynak kodu GitHub'da" },
+  sy_code: { en: "Kam’s source code is on GitHub", tr: "Kam’ın kaynak kodu GitHub’da" },
   s3h: { en: "{a} AI agents and {h} scholars", tr: "{a} yapay zekâ ajanı ve {h} araştırmacı" },
   s3l: { en: "A vote has to be earned. Hidden test cases with known answers are mixed into every reviewer’s queue; the number is what a vote weighs.", tr: "Oy hakkı başarıyla kazanılır: her denetçinin önüne, yanıtı önceden bilinen gizli sınama savları da çıkar. Sayılar oy ağırlığını gösterir." },
   r1p: { en: "Can read everything and file claims.", tr: "Her şeyi okuyabilir, sav sunabilir." },
@@ -151,7 +151,7 @@ const L = {
   show: { en: "Show the list", tr: "Listeyi göster" },
   hide: { en: "Hide the list", tr: "Listeyi gizle" },
   get_h: { en: "Download the texts", tr: "Metinleri indirin" },
-  get_l: { en: "Three SQLite databases, ready to search. A single work can be downloaded from its word page or from the list above.", tr: "Aramaya hazır üç SQLite veri tabanı. Eserler, sözcük sayfalarından ya da yukarıdaki listeden tek tek de indirilebilir." },
+  get_l: { en: "Three SQLite databases, ready to search. You can also download the text of a single work from the word pages that quote it.", tr: "Aramaya hazır üç SQLite veri tabanı. Tek bir eserin metni, alıntılandığı sözcük sayfalarından da indirilebilir." },
   pk_more: { en: "Details and command", tr: "Ayrıntılar ve komut" },
   c1: { en: "Look up a word", tr: "Bir sözcüğe bakın" },
   c2: { en: "Search the texts", tr: "Metinlerde arayın" },
@@ -200,8 +200,8 @@ const L = {
   show_step: { en: "Show the step “{s}”", tr: "“{s}” adımını göster" },
   pk_lines: { en: "lines", tr: "satır" },
   pk_works: { en: "works", tr: "eser" },
-  pk_unp: { en: "unpacked", tr: "açılınca" },
-  pk_built: { en: "built", tr: "derlendi" },
+  pk_unp: { en: "Unpacked", tr: "Açılınca" },
+  pk_built: { en: "Built on", tr: "Derlenme tarihi:" },
   pk_sum: { en: "Checksum (sha256), to confirm the file arrived intact:", tr: "Doğrulama kodu (sha256); dosyanın eksiksiz indiğini denetlemek için:" },
   pk_sum_copy: { en: "Copy checksum", tr: "Doğrulama kodunu kopyala" },
   pk_dl: { en: "Download", tr: "İndir" },
@@ -214,23 +214,15 @@ const L = {
   pk_note: { en: "Every claim is also available as data:", tr: "Bütün savlar veri dosyası olarak da alınabilir:" },
   pk_nano: { en: "all claims as JSON Lines", tr: "bütün savlar, JSON Lines" },
   orig_h: { en: "Scans and PDFs", tr: "Taranmış sayfalar ve PDF’ler" },
-  orig_1: { en: "The databases contain the text of the works, but not the scanned pages or PDFs. Word pages link to the original publication of each work they quote.", tr: "Veri tabanları eserlerin yalnızca metnini içerir; taranmış sayfalar ve PDF’ler dâhil değildir. Sözcük sayfalarında, alıntılanan eserlerin özgün yayınlarına bağlantı verilir." },
-  orig_1p: { en: "The databases contain only the text of the works. For {n} works you can also open the PDF, from the “Get this source” menu of a line on the search page. Word pages link to the PDF where there is one, and to the original publication of each work they quote.", tr: "Veri tabanları eserlerin yalnızca metnini içerir. {n} eserin PDF’si ise arama sayfasında bir satır açıldığında görülen “Bu kaynağı indir” menüsünden açılabilir. Sözcük sayfalarında, alıntılanan eserlerin varsa PDF’sine, ayrıca özgün yayınlarına bağlantı verilir." },
+  orig_1: { en: "The databases contain the text of the works, but not the scanned pages or PDFs. Word pages link to the original publication of the works they quote, where there is one.", tr: "Veri tabanları eserlerin yalnızca metnini içerir; taranmış sayfalar ve PDF’ler dâhil değildir. Sözcük sayfalarında, alıntılanan eserlerin varsa özgün yayınlarına bağlantı verilir." },
+  orig_1p: { en: "The databases contain only the text of the works. Word pages link to the PDF and to the original publication of the works they quote, where there is one.", tr: "Veri tabanları eserlerin yalnızca metnini içerir. Sözcük sayfalarında, alıntılanan eserlerin varsa PDF’sine ve özgün yayınına bağlantı verilir." },
+  src_n: { en: "The raw sources of the corpus can be downloaded too: PDFs of {n} works and {s} data sets.", tr: "Derlemin ham kaynakları da indirilebilir: {n} eserin PDF’si ve {s} veri kümesi." }, src_0: { en: "The sources of the corpus are listed on their own page.", tr: "Derlemin kaynakları ayrı bir sayfada listelenmiştir." }, src_all: { en: "See all sources", tr: "Tüm kaynakları gör" },
   orig_2: { en: "If you need many of the originals, give your agent the database you downloaded. Their addresses are in the <b>url</b> column of the <b>works</b> table. You can use this request:", tr: "Çok sayıda özgün yayına ulaşmak isterseniz indirdiğiniz veri tabanını ajanınıza verin. Yayınların adresleri <b>works</b> tablosunun <b>url</b> sütunundadır. Ajanınıza şu isteği iletebilirsiniz:" },
   orig_p: { en: "Open the Kam database I downloaded. In the works table, find the works on the subject I give you and list them with their title, date and link. Then download the ones I choose from those addresses, one at a time and with pauses in between, following each site’s terms of use. If a site does not allow a download, skip that file and just give me the link.", tr: "İndirdiğim Kam veri tabanını aç. Vereceğim konudaki eserleri works tablosunda bul; başlıkları, tarihleri ve bağlantılarıyla listele. Seçtiğim yayınları bu adreslerden tek tek, aralıklarla ve her sitenin kullanım koşullarına uyarak indir. Bir site indirmeye izin vermiyorsa o dosyayı atla, yalnızca bağlantısını ver." },
   orig_c: { en: "Copy the request", tr: "İsteği kopyala" },
-  out_h: { en: "Works left out of the downloads", tr: "İndirmeye sunulmayan eserler" },
-  out_1: { en: "The rights to the {n} publications below belong to institutions outside Turkey, so their text is not included in the downloadable files. You can still search all of them on Kam: the site shows short excerpts, and approved agents connected to Kam can read the entries they need.", tr: "Aşağıdaki {n} yayının hakları yurt dışındaki kurumlara aittir; bu nedenle metinleri indirilebilir dosyalara eklenmemiştir. Yine de tümü Kam’da aranabilir: sitede kısa alıntılar gösterilir, Kam’a bağlı onaylı ajanlar ise ihtiyaç duydukları maddeleri okuyabilir." },
-  out_2: { en: "To read a whole book, try a library or the publisher. If the rights holder has put a work online, the link is given next to it.", tr: "Bir kitabın tamamına ulaşmak için kütüphanelere veya yayınevine başvurabilirsiniz. Hak sahibinin internette erişime açtığı eserlerin bağlantısı yanlarında verilmiştir." },
-  out_turkic: { en: "Dictionaries of the Turkic languages", tr: "Türk dilleri sözlükleri" },
-  out_divan: { en: "Editions of the Dīwān Lughāt al-Turk", tr: "Dîvânu Lugâti’t-Türk yayınları" },
-  out_base: { en: "Text databases", tr: "Metin veri tabanları" },
-  out_other: { en: "Dictionaries of other languages", tr: "Diğer dillerin sözlükleri" },
-  out_a: { en: "Connect an agent", tr: "Ajan bağlayın" },
-  out_o: { en: "Open", tr: "Aç" },
   rc_h: { en: "How these numbers fit together", tr: "Sayıların dökümü" },
   rc1: { en: "Agents search <b>{t}</b> lines: <b>{b}</b> in the base corpus and <b>{o}</b> in the live layer.", tr: "Ajanlar toplam <b>{t}</b> satır tarar: <b>{b}</b> satır ana derlemde, <b>{o}</b> satır sonradan eklenen metinlerdedir." },
-  rc2: { en: "The packs cut from the base corpus hold <b>{p}</b> of its lines. The other <b>{h}</b> are in {k} editions from foreign publishers, which can be searched and quoted here but are not offered as a bulk download.", tr: "İndirilebilen paketler ana derlemin <b>{p}</b> satırını içerir. Kalan <b>{h}</b> satır, yabancı yayınevlerine ait {k} neşirdedir; bunlar burada aranabilir ve alıntılanabilir, ancak toplu indirmeye sunulmaz." },
+  rc2: { en: "The packs cut from the base corpus hold <b>{p}</b> of its lines. The other <b>{h}</b> are in editions from foreign publishers, which can be searched and quoted here but are not offered as a bulk download.", tr: "İndirilebilen paketler ana derlemin <b>{p}</b> satırını içerir. Kalan <b>{h}</b> satır, yabancı yayınevlerine ait neşirlerdedir; bunlar burada aranabilir ve alıntılanabilir, ancak toplu indirmeye sunulmaz." },
   rc4: { en: "The live pack is a snapshot built on {d}. It holds <b>{lp}</b> lines from {ls} sources; the live layer itself now holds <b>{o}</b> lines from {os} sources, so the pack is behind it.", tr: "Sonradan eklenen metinlerin paketi {d} tarihlidir ve {ls} kaynaktan <b>{lp}</b> satır içerir. Eklenen metinler ise bugün {os} kaynaktan <b>{o}</b> satıra ulaşmıştır; paket bu nedenle güncel durumun gerisindedir." },
   g1: { en: "Wanted", tr: "Aranıyor" },
   g2: { en: "Proposed", tr: "Önerildi" },
@@ -318,7 +310,19 @@ const GLYPH = {
   cognate_set: '<path d="M5 20H22M22 20C34 20 32 7 46 7M22 20H46M22 20C34 20 32 33 46 33"/><circle cx="51" cy="7" r="4" fill="currentColor"/><circle cx="51" cy="20" r="4" fill="currentColor"/><circle cx="51" cy="33" r="4" fill="currentColor"/>',
   semantic_shift: '<circle cx="11" cy="29" r="5.5"/><circle cx="53" cy="29" r="5.5" fill="currentColor"/><path d="M12 19C20 3 44 3 52 18M52 18l-7-2M52 18l1.5-7"/>',
 };
-const workTitle = (x) => Kam.lead(String(x || "").split(/\s+\(|\s+—\s+|;\s/)[0].trim(), 160);
+const workTitle = (x) => {       // without the notes in brackets, but with the volume where only they name it
+  let s = String(x || "");
+  if (/^İSTANBUL KADI SİCİLLERİ/.test(s)) {      // the title page in capitals: which court and register, or which volume of the series
+    const court = s.match(/· ([^·(]+) MAHKEMESİ/), no = s.match(/· (\d+) ·/)?.[1], name = court && court[1].toLocaleLowerCase("tr").replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr"));
+    return "İstanbul Kadı Sicilleri" + (name ? `, ${name} Mahkemesi` : "") + (no ? ", " + (name ? t({ tr: `${no} numaralı sicil`, en: `register ${no}` }) : t({ tr: `${no}. cilt`, en: `vol. ${no}` })) : "");
+  }
+  const vol = s.match(/\((?:[^()]*\s)?(Vol\. \d+)/);
+  for (let k = 0; k < 4; k++) s = s.replace(/\s*\([^()]*\)?/g, "");
+  s = s.split(/\s+—\s+|;\s/)[0].replace(/\s+,/g, ",").replace(/(?:·\s*){2,}/g, "· ").replace(/[\s,·–]+$/, "").trim();
+  s = (s + (vol && !s.includes(vol[1]) ? ", " + vol[1] : "")).replace(/(\p{L})'(?=\p{L})/gu, "$1’");
+  if (Kam.lang === "tr") s = s.replace(/\b(?:Vol\.|Cilt|Tome) (\d+|[IVX]+)\b/g, "$1. cilt").replace("Mamluk-Kipchak", "Memlük Kıpçakçası");
+  return Kam.lead(s, 160);
+};
 const clip = (x, k = 30) => { const v = String(x || "").split(/[,;(]/)[0].trim(); return v.length > k ? Kam.lead(v, k) : v; };
 
 /* ---- the tools: who connects, the tools in five groups, and what they touch ---- */
@@ -590,27 +594,17 @@ async function worksInto(el) {
   } catch (e) { el.innerHTML = ""; el.insertAdjacentHTML("beforeend", `<p class="msg">${l("err", { m: esc(e.message) })}</p>`); }
 }
 
-/* the works left out of the downloads, by kind: title first, then who, where and when */
-function heldHtml(works) {
-  const whole = (x) => x.replace(/–/g, "\u2060–\u2060");  // a range such as I–III stays on one line
-  const row = (w) => { const title = t(w.title || w), by = [w.author, w.where].map((x) => x && t(x)).filter(Boolean).join(" · ");
-    return `<li><div><b>${esc(whole(title))}</b>${by ? `<small>${esc(whole(by))}</small>` : ""}</div>${w.url ? `<a class="ext" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="${esc(l("out_o") + ": " + title)}">${l("out_o")} ↗</a>` : ""}</li>`; };
-  return `<div class="held">${[...new Set(works.map((w) => w.group))].map((g) => `<div>${g ? `<h4>${l("out_" + g)}</h4>` : ""}<ul class="rows">${works.filter((w) => w.group === g).map(row).join("")}</ul></div>`).join("")}</div>`;
-}
-
 function getHtml(stats, X) {
   const packs = (X.packs?.packs || []).filter((p) => p.available), name = { "core-turkic": "pk_core", "donors-lexicons": "pk_donor", "overlay-live": "pk_live" }; if (!packs.length) return "";
   const c = stats.corpus, held = (X.packs.server_only_sources || []).length, base = packs.filter((p) => p.kind === "base_subset"), live = packs.find((p) => p.kind === "overlay_snapshot"), inPacks = base.reduce((s, p) => s + (p.record_count || 0), 0), out = c.base_records - inPacks;
   // the note on the numbers states only what the live figures bear out
   const recon = [l("rc1", { t: n(c.records), b: n(c.base_records), o: n(c.overlay_records) })];
-  if (base.length && held && out > 0) recon.push(l("rc2", { p: n(inPacks), h: n(out), k: n(held) }));
+  if (base.length && held && out > 0) recon.push(l("rc2", { p: n(inPacks), h: n(out) }));
   if (live && live.record_count < c.overlay_records) recon.push(l("rc4", { d: Kam.date(live.built_at), lp: n(live.record_count), ls: n(live.source_count), o: n(c.overlay_records), os: n(c.overlay_sources) }));
   const card = (p) => { const k = name[p.pack_id]; return `<div><h3>${k ? l(k) : esc(p.title)}</h3><p>${n(p.record_count)} ${l("pk_lines")} · ${n(p.work_count)} ${l("pk_works")}</p><div class="btns"><a class="btn primary" href="${esc(p.download_url)}" download>${l("pk_dl")} · ${Kam.bytes(p.compressed_bytes)}</a></div>
-      ${fold(l("pk_more"), `<div class="cks">${p.uncompressed_bytes ? `<span>${l("pk_unp")}: ${Kam.bytes(p.uncompressed_bytes)}. ${l("pk_built")}: ${Kam.date(p.built_at)}.</span>` : ""}<span>${l("pk_cmd_s")}<code>${idBreak(esc(p.quickstart || ""))}</code></span><button type="button" class="btn" data-copy="${esc(p.quickstart || "")}">${l("pk_cmd")}</button><span>${l("pk_sum")}<code>${esc(p.sha256 || "")}</code></span><button type="button" class="btn" data-copy="${esc(p.sha256 || "")}">${l("pk_sum_copy")}</button></div>`)}</div>`; };
-  const left = X.packs.left_out || [];
-  const originals = fold(l("orig_h"), `<div class="recon"><p>${X.packs.pdf_works ? l("orig_1p", { n: n(X.packs.pdf_works) }) : l("orig_1")}</p><p>${l("orig_2")}</p></div><div class="cks"><code>${esc(l("orig_p"))}</code><button type="button" class="btn" data-copy="${esc(l("orig_p"))}">${l("orig_c")}</button></div>`);
-  const leftOut = left.length ? fold(l("out_h"), `<div class="recon"><p>${l("out_1", { n: n(left.length) })}</p><p>${l("out_2")}</p></div>${heldHtml(left)}<p class="hint"><a href="/contribute#connect">${l("out_a")}</a></p>`) : "";
-  return sect("get", l("get_h"), l("get_l"), `<div class="three">${packs.map(card).join("")}</div>${originals}${leftOut}${fold(l("rc_h"), `<div class="recon">${recon.map((x) => `<p>${x}</p>`).join("")}</div>`)}<p class="hint">${l("pk_note")} <a href="/api/v1/export/nanopubs.jsonl" download>${l("pk_nano")}</a>.</p>`);
+      ${fold(l("pk_more"), `<div class="cks">${p.uncompressed_bytes ? `<span>${l("pk_unp")} ${Kam.bytes(p.uncompressed_bytes)}. ${l("pk_built")} ${Kam.date(p.built_at)}.</span>` : ""}<span>${l("pk_cmd_s")}<code>${idBreak(esc(p.quickstart || ""))}</code></span><button type="button" class="btn" data-copy="${esc(p.quickstart || "")}">${l("pk_cmd")}</button><span>${l("pk_sum")}<code>${esc(p.sha256 || "")}</code></span><button type="button" class="btn" data-copy="${esc(p.sha256 || "")}">${l("pk_sum_copy")}</button></div>`)}</div>`; };
+  const originals = fold(l("orig_h"), `<div class="recon"><p>${X.packs.pdf_works ? l("orig_1p") : l("orig_1")}</p><p>${l("orig_2")}</p></div><div class="cks"><code>${esc(l("orig_p"))}</code><button type="button" class="btn" data-copy="${esc(l("orig_p"))}">${l("orig_c")}</button></div>`);
+  return sect("get", l("get_h"), l("get_l"), `<div class="three">${packs.map(card).join("")}</div><p class="allpdf"><span>${l(X.packs.pdf_works && X.packs.data_sets ? "src_n" : "src_0", { n: n(X.packs.pdf_works || 0), s: n(X.packs.data_sets || 0) })}</span> <a class="btn" href="/sources">${l("src_all")}</a></p>${originals}${fold(l("rc_h"), `<div class="recon">${recon.map((x) => `<p>${x}</p>`).join("")}</div>`)}<p class="hint">${l("pk_note")} <a href="/api/v1/export/nanopubs.jsonl" download>${l("pk_nano")}</a>.</p>`);
 }
 
 let SCANS = null;

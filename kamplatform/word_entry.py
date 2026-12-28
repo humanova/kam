@@ -69,8 +69,8 @@ _KNOWN_WORKS: dict[str, dict[str, Any]] = {
         "author": "Yûnus Emre",
         "short_title": "Dîvân",
         "full_title": "Yûnus Emre Dîvânı (Bursa yazması)",
-        "editor": None,
-        "edition_year": None,
+        "editor": "E. Kuybu",
+        "edition_year": 2015,
         "composed_from": 1307,
         "composed_to": 1320,
     },
@@ -78,10 +78,19 @@ _KNOWN_WORKS: dict[str, dict[str, Any]] = {
         "author": "Lâmiî Çelebi",
         "short_title": "Ferhâd ile Şîrîn",
         "full_title": "Lâmiî Çelebi, Ferhâd ile Şîrîn",
-        "editor": None,
-        "edition_year": 2018,
+        "editor": "H. A. Esir",
+        "edition_year": 2017,
         "composed_from": 1512,
         "composed_to": 1512,
+    },
+    "ktb_ekitap:muini_mesnevi_i_muradiyye": {
+        "author": "Mu‘înî",
+        "short_title": "Mesnevî-i Murâdiyye",
+        "full_title": "Mu‘înî, Mesnevî-i Murâdiyye",
+        "editor": "K. Yavuz",
+        "edition_year": 2008,
+        "composed_from": 1436,
+        "composed_to": 1436,
     },
     "ktb_ekitap:garib_name": {
         "author": "Âşık Paşa",
@@ -96,8 +105,8 @@ _KNOWN_WORKS: dict[str, dict[str, Any]] = {
         "author": "Ahmedî",
         "short_title": "İskender-nâme",
         "full_title": "Ahmedî, İskender-nâme",
-        "editor": "İ. Ünver",
-        "edition_year": 1983,
+        "editor": "Y. Akdoğan",
+        "edition_year": None,
         "composed_from": 1390,
         "composed_to": 1413,
     },
@@ -134,8 +143,8 @@ _KNOWN_WORKS: dict[str, dict[str, Any]] = {
         "author": "Zemahşerî (anon. terc.)",
         "short_title": "Mukaddimetü'l-Edeb",
         "full_title": "Mukaddimetü'l-Edeb (Yozgat nüshası)",
-        "editor": "N. Yüce",
-        "edition_year": 1988,
+        "editor": "S. Cihan",
+        "edition_year": 2021,
         "copy_from": 1257,
         "copy_to": 1257,
     },
@@ -282,7 +291,7 @@ norm_lemma = pdb.norm_lemma
 # Raise this when stored pages can no longer be read by the code: none is shown until it is built again.
 ENTRY_VERSION = "v4"
 # Raise this when a change to the code changes what a word page says: a stored page is shown until its new one is ready.
-ENTRY_RULES = "2"
+ENTRY_RULES = "3"
 
 
 @functools.lru_cache(maxsize=1)
@@ -891,6 +900,14 @@ def _extract_scan_meta(
         "edition": edition_str or work_cit.get("short_title") or "",
         "page": meta.get("pdf_page_rendered"),
     }
+
+
+def _lines_in_work(lemma: str, quoted: str, work_id: str) -> str | None:
+    """Address of the search for a word inside one work: by its modern spelling, or as the line spells it (teñiz) where only that finds anything."""
+    for q in dict.fromkeys((lemma, quoted.strip().lower())):
+        if q and bridge.search_corpus([q], work_id=work_id, limit=1, include_counts=False)["hits"]:
+            return f"/search?q={url_quote(q, safe='')}&work_id={url_quote(work_id, safe='')}"
+    return None
 
 
 def _can_download_work(work_id: str, cache: dict[str, tuple[bool, str | None]]) -> tuple[bool, str | None]:
@@ -1561,7 +1578,7 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
                 "locator": parse_locator(rid, cand["item"].get("locator")),
                 "can_show_scan": bool(can_scan),
                 "can_download": bool(can_dl),
-                "text_url": f"/search?q={url_quote(clean, safe='')}&work_id={url_quote(wid, safe='')}",
+                "text_url": _lines_in_work(clean, matched_form, wid),
                 "more_in_period": more_cnt if idx_p == 0 else 0,
             }
             if can_dl and dl_url:

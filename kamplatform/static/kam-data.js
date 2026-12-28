@@ -533,9 +533,10 @@
     lines: { en: "{n} lines, each with its record ID", tr: "{n} satır; her biri kayıt kimliğiyle" }, jsonl_s: { en: "one line per record, with dates", tr: "kayıt başına bir satır, tarihleriyle" },
     scan: { en: "Scan of the cited page (.png)", tr: "Atıf yapılan sayfanın görüntüsü (.png)" }, scan_s: { en: "check the reading against the original", tr: "okumayı aslıyla karşılaştırın" },
     pdf: { en: "Open the PDF{b}", tr: "PDF’yi aç{b}" }, pdf_page: { en: "opens at the cited page", tr: "atıf yapılan sayfada açılır" },
-    pdf_volume: { en: "PDF, volume {n}{b}", tr: "PDF, {n}. cilt{b}" }, pdf_issue: { en: "PDF, issue {n}{b}", tr: "PDF, {n}. sayı{b}" }, pdf_part: { en: "PDF, part {n}{b}", tr: "PDF, {n}. bölüm{b}" }, pdf_file: { en: "PDF, file {n}{b}", tr: "PDF, {n}. dosya{b}" }, pdf_tab: { en: "opens in a new tab", tr: "yeni sekmede açılır" },
-    orig: { en: "Original publication", tr: "Özgün yayın" }, pack: { en: "Whole collection ({b})", tr: "Koleksiyonun tamamı ({b})" },
+    pdf_volume: { en: "PDF, volume {n}{b}", tr: "PDF, {n}. cilt{b}" }, pdf_issue: { en: "PDF, issue {n}{b}", tr: "PDF, {n}. sayı{b}" }, pdf_part: { en: "PDF, part {n}{b}", tr: "PDF, {n}. bölüm{b}" }, pdf_latest: { en: "Open the PDF{b}", tr: "PDF’yi aç{b}" }, pdf_earlier: { en: "PDF, earlier version{b}", tr: "PDF, önceki sürüm{b}" }, pdf_file: { en: "PDF, file {n}{b}", tr: "PDF, {n}. dosya{b}" },
+    orig: { en: "Original publication", tr: "Özgün yayın" }, belgu: { en: "Open on Belgü", tr: "Belgü’de aç" }, pack: { en: "Whole collection ({b})", tr: "Koleksiyonun tamamı ({b})" },
     pack_s: { en: "{t}: every text in one database file. Large download.", tr: "{t}: bütün metinler tek bir veri tabanı dosyasında. Büyük dosya." },
+    "pack_core-turkic": { en: "Historical Turkish texts", tr: "Tarihî Türkçe metinler" }, "pack_donors-lexicons": { en: "Donor-language dictionaries", tr: "Kaynak dil sözlükleri" }, "pack_overlay-live": { en: "Live additions and wordlists", tr: "Sonradan eklenen metinler ve sözcük listeleri" },
     big: { en: "For researchers", tr: "Araştırmacılar için" }, this: { en: "This source", tr: "Bu kaynak" },
     note: { en: "Cite the edition named above, not Kam. Each line carries its record ID.", tr: "Kaynak olarak Kam’ı değil, yukarıda adı geçen neşri gösterin. Her satırda kayıt kimliği bulunur." },
     fail: { en: "Could not look this source up. Try again in a moment.", tr: "Bu kaynağın bilgileri şu anda alınamadı. Biraz sonra yeniden deneyin." },
@@ -547,11 +548,12 @@
     const rows = [], big = [];
     if (d.scan_url) rows.push(item(d.scan_url, fill("scan"), fill("scan_s"), `download="kam-${Kam.esc(d.filename_stem)}-page.png"`));
     for (const x of d.pdf ? [d.pdf] : d.pdf_parts || [])      // a work in several volumes has a row for each
-      rows.push(item(x.url, fill(x.kind ? "pdf_" + x.kind : "pdf", { n: x.n, b: x.bytes ? ` (${Kam.bytes(x.bytes)})` : "" }) + " ↗", fill(x.at_page ? "pdf_page" : "pdf_tab"), 'target="_blank" rel="noopener"'));
-    if (d.original_url) { let host = ""; try { host = new URL(d.original_url).hostname.replace(/^www\./, ""); } catch {} rows.push(item(d.original_url, fill("orig") + " ↗", Kam.esc(host), 'target="_blank" rel="noopener"')); }
+      rows.push(item(x.url, fill(x.kind ? "pdf_" + x.kind : "pdf", { n: x.n, b: x.bytes ? ` (${Kam.bytes(x.bytes)})` : "" }) + " ↗", x.at_page ? fill("pdf_page") : "", 'target="_blank" rel="noopener"'));
+    if (Kam.lang === "en" && d.original_url_en) d = { ...d, original_url: d.original_url_en };
+    if (d.original_url) { let host = ""; try { host = new URL(d.original_url).hostname.replace(/^www\./, ""); } catch {} rows.push(item(d.original_url, (d.original_url_en ? fill("belgu") : fill("orig")) + " ↗", Kam.esc(host), 'target="_blank" rel="noopener"')); }
     if (d.formats?.txt) rows.push(item(d.formats.txt, fill("txt"), fill("lines", { n: Kam.n(d.records) }), "download"));
     if (d.formats?.jsonl) big.push(item(d.formats.jsonl, fill("jsonl"), fill("jsonl_s"), "download"));
-    if (d.pack) big.push(item(d.pack.download_url, fill("pack", { b: Kam.bytes(d.pack.compressed_bytes) }), fill("pack_s", { t: Kam.esc(d.pack.title) }), "download"));
+    if (d.pack) big.push(item(d.pack.download_url, fill("pack", { b: Kam.bytes(d.pack.compressed_bytes) }), fill("pack_s", { t: Kam.esc(DL["pack_" + d.pack.pack_id] ? fill("pack_" + d.pack.pack_id) : d.pack.title) }), "download"));
     const title = d.title ? `<p class="dl-h">${Kam.esc(Kam.lead(String(d.title).split(/\s+\(|;\s/)[0], 90))}</p>` : "";
     return title + (d.downloadable ? "" : `<p class="dl-wait">${fill("blocked")}</p>`) + rows.join("") +
       (big.length ? `<p class="dl-g">${fill("big")}</p>` + big.join("") : "") + (rows.length || big.length ? `<p class="dl-note">${fill("note")}</p>` : "");

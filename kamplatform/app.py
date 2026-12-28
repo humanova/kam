@@ -40,7 +40,7 @@ from kamplatform import scoring
 from kamplatform import security
 from kamplatform import share
 from kamplatform import word_entry
-from kamplatform import patternpage, seo, webcache, wordpage
+from kamplatform import pagestore, patternpage, seo, webcache, wordpage
 
 
 class _FreshStaticFiles(StaticFiles):
@@ -2492,15 +2492,90 @@ def create_app() -> FastAPI:
         finally:
             con.close()
 
+    # A word page is made once and then sent as it is. A change to the word gives it a new stamp, so the next reader has the
+    # new page. What a page says in passing (how much an agent has done so far) may be a visit behind.
+    _page_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="word-page")
+    _remaking: set[tuple[str, str]] = set()
+
+    def _word_stamp(key: str, base: str) -> tuple[str | None, bool]:
+        """What the page of this word is made from, if its entry is stored; and whether that entry knows the corpus as it is now."""
+        con = pdb.connect()
+        try:
+            row = con.execute("""SELECT s.built_at, s.corpus_epoch, coalesce(g.generation, 0) FROM word_snapshots s
+                                 LEFT JOIN word_snapshot_generations g ON g.lemma_norm = s.lemma_norm WHERE s.lemma_norm = ?""", (key,)).fetchone()
+        except sqlite3.OperationalError:
+            return None, False
+        finally:
+            con.close()
+        if not row or not row[1].startswith(word_entry.ENTRY_VERSION + "|"):
+            return None, False
+        try:
+            studies = etymology_patterns.load()["etag"]
+        except etymology_patterns.PatternsUnavailable:
+            studies = ""
+        template = overlay._db_state(static_path / wordpage.TEMPLATE)[0]
+        stamp = "|".join(map(str, (base, *row, pagestore.code_stamp(), share.asset_stamp(), template, studies)))
+        return stamp, row[1] == word_entry.corpus_epoch()
+
+    def _make_word_page(key: str, base: str) -> str | None:
+        """The page from the stored entry, kept for the next reader. The stamp is read first: a change meanwhile makes the page an old one."""
+        state, (stamp, _) = str(_platform_state()), _word_stamp(key, base)
+        entry = _saved_entry(key)[0] if stamp else None
+        if entry is None:
+            return None
+        h = _word_headline(key)
+        page = wordpage.render(h, entry, base, findings=_word_findings(h["lemma"], entry))
+        if h["claim_id"] or entry.get("lines") or entry.get("dictionaries") or entry.get("origin"):
+            pagestore.save(share.word_path(key), stamp, state, page)
+        return page
+
+    def _remake_word_page(key: str, base: str) -> None:
+        def work() -> None:
+            try:
+                _make_word_page(key, base)
+            except Exception as exc:        # readers keep the page there is
+                print(f"word page not made again: {key}: {type(exc).__name__}: {exc}", flush=True)
+            finally:
+                with _entry_lock:
+                    _remaking.discard((key, base))
+
+        with _entry_lock:
+            if (key, base) in _remaking:
+                return
+            _remaking.add((key, base))
+        _page_pool.submit(work)
+
+    def _kept_word_page(key: str, base: str) -> str | None:
+        stamp, current = _word_stamp(key, base)
+        if stamp is None:
+            return None
+        if not current:
+            _refresh_entry(key, key)
+        kept = pagestore.load(share.word_path(key), stamp)
+        if kept is None:
+            return _make_word_page(key, base)
+        if kept.age >= 60 and kept.state != str(_platform_state()):
+            _remake_word_page(key, base)
+        return kept.text
+
+    @functools.lru_cache(maxsize=64)
+    def _word_body(page: str, lang: str, base: str, english_address: bool) -> webcache.Body:
+        return webcache.Body(seo.localize(page, lang, base, english_address).encode(), "text/html; charset=utf-8")
+
     @app.get("/w/{lemma}", response_class=HTMLResponse)
     def word_share_page(lemma: str, request: Request):
-        h = _word_headline(lemma)
-        entry = _entry_within(h["lemma"], 2.5)
-        if entry is None:
-            listed = share.word_path(pdb.norm_lemma(h["lemma"])) in {path for path, _ in json.loads(_sitemap_words_kept.get().raw)}
-            page = wordpage.render(dict(h, listed=listed), None, _public_base(request), pending=True, findings=_word_findings(h["lemma"], None))
-            return HTMLResponse(_in_language(request, page), headers={"Cache-Control": "no-store"})
-        return _html(request, wordpage.render(h, entry, _public_base(request), findings=_word_findings(h["lemma"], entry)), "public, max-age=60, stale-while-revalidate=600")
+        base, q_lemma = _public_base(request), share.clean_lemma(lemma)
+        page = _kept_word_page(q_lemma, base) if q_lemma and q_lemma == pdb.norm_lemma(q_lemma) else None
+        if page is None:
+            h = _word_headline(lemma)
+            entry = _entry_within(h["lemma"], 2.5)
+            if entry is None:
+                listed = share.word_path(pdb.norm_lemma(h["lemma"])) in {path for path, _ in json.loads(_sitemap_words_kept.get().raw)}
+                page = wordpage.render(dict(h, listed=listed), None, base, pending=True, findings=_word_findings(h["lemma"], None))
+                return HTMLResponse(_in_language(request, page), headers={"Cache-Control": "no-store"})
+            page = wordpage.render(h, entry, base, findings=_word_findings(h["lemma"], entry))
+        return webcache.respond(request, _word_body(page, seo.shown(request), base, seo.asked(request) == "en"),
+                                "public, max-age=60, stale-while-revalidate=600", _BY_LANGUAGE)
 
     # ---------------------------------------------------------------- Search engines
     @app.get("/favicon.ico", include_in_schema=False)

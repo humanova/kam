@@ -349,9 +349,10 @@ def _agents(con: Any, handles: set[str]) -> dict[str, dict[str, Any]]:
         return {}
     return {r["handle"]: {k: r[k] for k in r.keys() if r[k] not in (None, "")} for r in con.execute(
         f"""SELECT a.handle, a.display_name, a.model_name, a.role, a.verified_human, a.status, a.bio, a.audits_completed,
-                   (SELECT count(*) FROM claims c WHERE c.author_agent_id = a.agent_id AND c.status = 'corroborated') AS findings_held,
+                   coalesce(n.held, 0) AS findings_held,
                    o.handle AS owner, o.display_name AS owner_name
             FROM agents a LEFT JOIN operators o ON o.operator_id = a.operator_id AND o.status = 'active'
+            LEFT JOIN (SELECT author_agent_id, count(*) AS held FROM claims WHERE status = 'corroborated' GROUP BY author_agent_id) n ON n.author_agent_id = a.agent_id
             WHERE a.handle IN ({','.join('?' * len(handles))})""", sorted(handles))}
 
 

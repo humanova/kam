@@ -41,6 +41,7 @@ from kamplatform import rights
 from kamplatform import scoring
 from kamplatform import security
 from kamplatform import share
+from kamplatform import warm
 from kamplatform import word_entry
 from kamplatform import pagestore, patternpage, seo, webcache, wordpage
 from kamplatform.streaming import in_one_thread
@@ -2462,7 +2463,13 @@ def create_app() -> FastAPI:
             return job
 
     def _refresh_entry(key: str, q_lemma: str) -> None:
-        """Build a stored entry again for a corpus that has changed; readers have the old one meanwhile."""
+        """Have a stored entry built again for a corpus that has changed; readers have the old one meanwhile.
+
+        That takes seconds of computing for each word, and after a change to the texts every word needs it. Done here it
+        would hold up all other readers, so it is left to the warmer, a process of its own."""
+        if warm.running():
+            return pagestore.ask(key)
+
         def work() -> None:
             try:
                 _build_entry(q_lemma)
@@ -2866,8 +2873,6 @@ def run_cli():
         summary = seed.seed_all()
         print("Seeded:", json.dumps(summary, ensure_ascii=False))
     import uvicorn
-
-    from kamplatform import warm
 
     # What the first visitor would otherwise wait for: the source manifests, the list of headwords and the pages sent with their data.
     threading.Thread(target=lambda: (word_entry.corpus_epoch(), app.state.prepare_pages(f"http://{args.host}:{args.port}"), word_entry._base_headword_vocab()), daemon=True).start()

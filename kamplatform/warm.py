@@ -1,8 +1,9 @@
 """Keeps word pages ready, in a process of its own so that readers never wait for it.
 
 It builds the date index of the base corpus (see date_order), keeps the side index of the overlay (see hit_index) and the pattern index (see pattern_index)
-current and builds, one after another, the pages of words that agents have worked on and that have no stored page for the
-corpus as it is now. The server starts it; `KAM_WARM=0` turns it off. Only one runs per project folder, whoever starts it.
+current and gathers, one after another, the stored words that are older than the corpus as it is now: first those whose
+page a reader has opened (see pagestore.ask), then those that agents have worked on. The server starts it; `KAM_WARM=0`
+turns it off. Only one runs per project folder, whoever starts it.
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from kamcorpus import config as corpus_config
 from kamcorpus.phase2 import date_order
 from kamplatform import config
 from kamplatform import db as pdb
-from kamplatform import hit_index, pattern_index, word_entry
+from kamplatform import hit_index, pagestore, pattern_index, word_entry
 
 
 def missing(con) -> list[str]:
@@ -41,6 +42,27 @@ def missing(con) -> list[str]:
         if key not in have:
             words[key] = None
     return list(words)
+
+
+def _lock_path() -> Path:
+    return config.platform_db_path().with_name(".warm.lock")
+
+
+def running() -> bool:
+    """Whether a warmer is at work for this project folder, whoever started it."""
+    try:
+        with open(_lock_path()) as f:
+            fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)      # shared, so that two who look do not see each other
+        return False
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+
+
+def waiting(con) -> list[str]:
+    """The words to build now, in order: what readers have opened, then what is `missing`."""
+    return list(dict.fromkeys([*pagestore.asked(), *missing(con)]))
 
 
 def index_patterns() -> subprocess.Popen | None:
@@ -61,7 +83,7 @@ def order_by_date() -> None:
 
 
 def run(parent: int | None = None) -> None:
-    lock = open(config.platform_db_path().with_name(".warm.lock"), "w")
+    lock = open(_lock_path(), "w")
     stop = threading.Event()
 
     def orphaned() -> bool:
@@ -88,19 +110,20 @@ def run(parent: int | None = None) -> None:
         if (indexing is None or indexing.poll() is not None) and time.monotonic() >= next_try:
             indexing, next_try = index_patterns(), time.monotonic() + 300      # an import may outdate it while it is built
         with contextlib.closing(pdb.connect()) as con:
-            todo = [w for w in missing(con) if w not in failed]
-            for word in todo[:50]:
+            todo = [w for w in waiting(con) if w not in failed]
+            for word in todo[:10]:      # then look again: a reader may have opened another page
                 t = time.monotonic()
                 try:
                     word_entry.get_word_entry(con, word)
                 except Exception as exc:
                     failed.add(word)
                     print(f"page for {word!r} not prepared: {type(exc).__name__}: {exc}", flush=True)
+                pagestore.done(word)
                 time.sleep(min(1.0, (time.monotonic() - t) / 2))
                 if orphaned() or not hit_index.is_current(db):
                     break
         if not todo:
-            time.sleep(20)
+            time.sleep(5)
     stop.set()
     if indexing and indexing.poll() is None:
         indexing.terminate()

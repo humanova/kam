@@ -1,8 +1,11 @@
 """What makes the site quick must not change what it says: the side index, the kept answers and the stored word pages."""
 from __future__ import annotations
 
+import fcntl
 import json
+import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -11,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from kamplatform import app as kam_app
 from kamplatform import db as pdb
-from kamplatform import hit_index, overlay, security, seed, warm, webcache, word_entry
+from kamplatform import hit_index, overlay, pagestore, security, seed, warm, webcache, word_entry
 
 
 def _fill_overlay(n: int = 60) -> None:
@@ -175,6 +178,45 @@ def test_a_corpus_change_does_not_make_readers_wait_but_a_change_to_the_word_doe
     n = len(builds)
     client.get("/w/evren")
     assert len(builds) > n
+    con.close()
+
+
+def test_a_running_warmer_builds_the_pages_readers_open_and_the_server_does_not(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    entry = client.get("/api/v1/words/evren?entry_only=true").json()["entry"]
+    con = pdb.connect()
+    con.execute("UPDATE word_snapshots SET corpus_epoch = ?", (word_entry.ENTRY_VERSION + "|an earlier corpus",))
+    con.commit()
+    builds, real = [], word_entry.get_word_entry
+    monkeypatch.setattr(word_entry, "get_word_entry", lambda c, w, **k: builds.append(w) or real(c, w, **k))
+    monkeypatch.setattr(hit_index, "is_current", lambda db: True)
+    monkeypatch.setattr(hit_index, "keep_current", lambda stop: None)
+    monkeypatch.setattr(warm, "order_by_date", lambda: None)
+    monkeypatch.setattr(warm, "index_patterns", lambda: None)
+    assert not warm.running()
+    with open(warm._lock_path(), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        assert warm.running()
+        for _ in range(2):
+            assert "data-pending" not in client.get("/w/evren").text      # the old page, at once
+        assert client.get("/w/evren/ready").json() == {"ready": True}
+        time.sleep(0.5)
+        assert builds == [] and pagestore.asked() == ["evren"]
+    others = warm.missing(con)
+    assert warm.waiting(con) == ["evren", *(w for w in others if w != "evren")]
+
+    parent = [os.getppid()]
+    monkeypatch.setattr(warm.os, "getppid", lambda: parent[0])
+    warmer = threading.Thread(target=warm.run, args=(parent[0],), daemon=True)
+    warmer.start()
+    for _ in range(300):
+        if builds and not pagestore.asked():
+            break
+        time.sleep(0.1)
+    parent[0] = -1
+    warmer.join(30)
+    assert not warmer.is_alive() and builds[0] == "evren" and pagestore.asked() == []
+    row = con.execute("SELECT entry_json, corpus_epoch FROM word_snapshots WHERE lemma_norm = 'evren'").fetchone()
+    assert row[1] == word_entry.corpus_epoch() and len(json.loads(row[0])["lines"]) == len(entry["lines"])
     con.close()
 
 

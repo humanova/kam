@@ -10,7 +10,7 @@ import hashlib
 import sqlite3
 import time
 import zlib
-from contextlib import closing
+from contextlib import closing, suppress
 from pathlib import Path
 from typing import NamedTuple
 
@@ -45,6 +45,7 @@ def _connect() -> sqlite3.Connection:
         con.execute("PRAGMA synchronous = OFF")        # nothing here is worth waiting for the disk
         con.execute("""CREATE TABLE IF NOT EXISTS pages (
                            address TEXT PRIMARY KEY, stamp TEXT NOT NULL, state TEXT NOT NULL, made_at REAL NOT NULL, body BLOB NOT NULL)""")
+        con.execute("CREATE TABLE IF NOT EXISTS asked (word TEXT PRIMARY KEY, at REAL NOT NULL)")
     except sqlite3.Error:
         con.close()
         raise
@@ -68,3 +69,26 @@ def save(address: str, stamp: str, state: str, text: str) -> None:
                         (address, stamp, state, time.time(), zlib.compress(text.encode(), 6)))
     except sqlite3.Error as exc:
         print(f"page not kept: {address}: {exc}", flush=True)
+
+
+def ask(word: str) -> None:
+    """Note that a reader was shown an entry older than the corpus, so that the warmer (see warm) builds it before others."""
+    try:
+        with closing(_connect()) as con, con:
+            con.execute("INSERT OR IGNORE INTO asked (word, at) VALUES (?, ?)", (word, time.time()))
+    except sqlite3.Error as exc:
+        print(f"not noted for building: {word}: {exc}", flush=True)
+
+
+def asked() -> list[str]:
+    """The words noted by `ask`, the one that has waited longest first."""
+    try:
+        with closing(_connect()) as con:
+            return [r[0] for r in con.execute("SELECT word FROM asked ORDER BY at, word")]
+    except sqlite3.Error:
+        return []
+
+
+def done(word: str) -> None:
+    with suppress(sqlite3.Error), closing(_connect()) as con, con:
+        con.execute("DELETE FROM asked WHERE word = ?", (word,))

@@ -196,6 +196,7 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
     }
     function news(d) {      // what came in since then is tied on one by one
       const gone = on.filter((i) => !d.words.some((w) => w.id === i)).map(word), old = new Map(D.words.map((w) => [w.id, state(w)]));
+      const since = Date.parse(D.at) - 1e4; d.words.forEach((w) => w.events.forEach((e) => at(e) < since && met.add(id(w, e))));      // a word new to the page comes with its past
       D = { ...d, agents: { ...D.agents, ...d.agents }, words: [...d.words, ...gone] };
       queue = d.words.flatMap((w) => w.events.filter((e) => !met.has(id(w, e))).map((e) => ({ i: w.id, k: id(w, e), t: at(e) }))).sort((a, b) => a.t - b.t);
       before = Object.fromEntries(d.words.map((w) => [w.id, old.get(w.id) || "waiting"])); on.forEach((i) => { if (!queue.some((x) => x.i === i) && old.get(i) !== word(i).state) put(i); }); head();
@@ -213,7 +214,7 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
     }
     async function look() {
       if (busy || document.hidden || !inView) return; busy = true;
-      try { const r = await fetch(Kam.API + "/activity"), d = r.ok ? await r.json() : null; if (d?.words.length) { if (D && !calm.matches && Date.now() - read < 9e4) news(d); else if (!open) show(d); read = Date.now(); } } catch {} finally { busy = false; }
+      try { const r = await fetch(Kam.API + "/activity", { cache: "no-cache" }), d = r.ok ? await r.json() : null; if (d?.words.length) { if (D && !calm.matches && Date.now() - read < 9e4) news(d); else if (!open) show(d); read = Date.now(); } } catch {} finally { busy = false; }
     }
     el.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (!b) return; const was = open, k = b.dataset.k; open = was === k ? "" : k; for (const i of new Set([was, k].filter(Boolean).map((x) => x.split("|")[0]))) if (on.includes(i)) put(i); el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); });
     small.addEventListener("change", () => D && show(D));

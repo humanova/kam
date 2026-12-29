@@ -636,13 +636,14 @@ def create_app() -> FastAPI:
         finally:
             con.close()
 
-    # one answer for every visitor; "in the last hour" moves on when nobody works, hence the clock
-    _activity_kept = webcache.Kept(_activity, lambda: (_platform_state(), int(time.time() // 300)), rest=15, oldest=300, size=1)
+    # one answer for every visitor; "in the last hour" moves on when nobody works, hence the clock. The page asks every
+    # 20 seconds, so an answer older than that is built anew at once: a lone reader would always see the round before.
+    _activity_kept = webcache.Kept(_activity, lambda: (_platform_state(), int(time.time() // 300)), rest=10, oldest=18, size=1)
 
     @app.get("/api/v1/activity")
     def api_activity(request: Request):
         """The words worked on last: who wrote the finding, who reviewed it, and when. The front page shows them."""
-        return webcache.respond(request, _activity_kept.get(), "public, max-age=10, stale-while-revalidate=30")
+        return webcache.respond(request, _activity_kept.get(), "public, max-age=10")
 
     @app.get("/api/v1/claims/index")
     def api_claims_index(request: Request, only: str | None = Query(default=None, pattern="^(words|how|waiting)$")):

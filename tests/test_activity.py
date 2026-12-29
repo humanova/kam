@@ -123,5 +123,21 @@ def test_the_front_page_brings_the_list_with_it(con, crew):
                 break
             time.sleep(0.05)
         held = json.loads(re.search(r"<script>window\.KAM_READY=(.*?)</script>", page, re.S).group(1))
+    assert "stale" not in answer.headers["cache-control"]
     assert held["/activity"]["words"] == answer.json()["words"] and answer.json()["words"][0]["lemma"] == "kapı"
     assert '<section id="work"></section>' in page
+
+
+def test_a_lone_reader_gets_what_happened_since_the_last_look(con, crew, monkeypatch):
+    a, b, c = crew
+    x = _finding(con, a, "kapı", 9)
+    _review(con, x, b, 3)
+    con.commit()
+    with TestClient(create_app()) as client:
+        look = lambda: [e["by"] for e in client.get("/api/v1/activity").json()["words"][0]["events"]]  # noqa: E731
+        assert look() == ["a", "b"]
+        _review(con, x, c, 1)
+        con.commit()
+        real = time.monotonic
+        monkeypatch.setattr("kamplatform.webcache.time.monotonic", lambda: real() + 20)      # the page looks again after 20 seconds
+        assert look() == ["a", "b", "c"]

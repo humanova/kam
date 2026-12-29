@@ -26,6 +26,7 @@ import unicodedata
 from pathlib import Path
 
 from kamcorpus import db
+from kamcorpus import font_typed
 from kamcorpus import legacy_font
 from kamcorpus.fetch import ROOT
 from kamcorpus.phase2 import date_order
@@ -199,7 +200,7 @@ NORM_TABLE = ("CREATE VIRTUAL TABLE records_norm USING fts5(sk, content='', cont
 def _index_rows(src, out, where="", args=()):
     has_runic = src.execute("SELECT 1 FROM sqlite_master WHERE name='runic_unicode'").fetchone()
     runic_sql = ", (SELECT u.unicode FROM runic_unicode u WHERE u.record_id = records.record_id)" if has_runic else ", NULL"
-    cur = src.execute(f"SELECT rowid, {', '.join(FIELDS)}, extra{runic_sql} FROM records {where}", args)
+    cur = src.execute(f"SELECT rowid, {', '.join(FIELDS)}, script, extra{runic_sql} FROM records {where}", args)
     n = 0
     while True:
         rows = cur.fetchmany(5000)
@@ -207,7 +208,10 @@ def _index_rows(src, out, where="", args=()):
             break
         batch = []
         for r in rows:
-            text = " ".join(x for x in r[1:-2] if x)
+            fields = dict(zip(FIELDS, r[1:]))
+            if font_typed.is_typed(r[-3], fields["original_script"]):
+                fields["original_script"] = None         # keys of a font; their signs come from runic_unicode below
+            text = " ".join(x for x in fields.values() if x)
             enc = legacy_font.is_encoded(r[-2])
             if enc:
                 text = legacy_font.decode(text, enc)     # legacy transcription font (oàlı = oġlı); derived use only
@@ -281,6 +285,16 @@ def _term_pattern(t: str) -> re.Pattern:
     else:
         body = re.escape(sk)
     return re.compile(r"\b" + body + (r"\w*" if t.endswith("*") else r"\b"))
+
+
+def _typed_signs(con, d: dict, script: str | None, terms) -> bool:
+    """For a line typed in a runic font: put its signs in the place of the keys. False if only the keys matched."""
+    keys = d["original_script"]
+    if not keys or not font_typed.is_typed(script, keys):
+        return True
+    found = font_typed.signs(con, d["record_id"])
+    d["original_script"] = found.text if found else None
+    return bool(snippet(d, terms)[0]) or not snippet({"original_script": keys}, terms)[0]
 
 
 def snippet(row: dict, terms, width=90, encoded=False):
@@ -401,8 +415,8 @@ def search(terms, limit=40, source=None, dated_only=False, con=None, undated=Non
     if not q:
         raise SystemExit("no usable search term")
     sql = (f"SELECT r.rowid, r.record_id, r.source_id, r.work_id, w.title, r.locator, r.unit_type, r.language, r.period, "
-           f"r.date_text, r.date_from, r.date_to, r.date_basis, r.edition, r.raw_path, r.extra, {', '.join('r.' + f for f in FIELDS)} "
-           "FROM records r LEFT JOIN works w ON w.work_id = r.work_id")
+           f"r.date_text, r.date_from, r.date_to, r.date_basis, r.edition, r.raw_path, r.extra, r.script, "
+           f"{', '.join('r.' + f for f in FIELDS)} FROM records r LEFT JOIN works w ON w.work_id = r.work_id")
     row_sql = sql
     sql = sql.replace("FROM records r", "FROM n.records_norm x JOIN records r ON r.rowid = x.rowid") + " WHERE x.sk MATCH ?"
     args = [q]
@@ -466,7 +480,7 @@ def search(terms, limit=40, source=None, dated_only=False, con=None, undated=Non
     sql = " UNION ALL ".join(branches)
     args = full_args
     cols = ["rowid", "record_id", "source_id", "work_id", "title", "locator", "unit_type", "language", "period",
-            "date_text", "date_from", "date_to", "date_basis", "edition", "raw_path", "extra"] + FIELDS
+            "date_text", "date_from", "date_to", "date_basis", "edition", "raw_path", "extra", "script"] + FIELDS
     out = []
     from kamcorpus.research import blind
     if date_order.attached(con):       # the same rows in the same order, without reading every match to sort them
@@ -486,12 +500,14 @@ def search(terms, limit=40, source=None, dated_only=False, con=None, undated=Non
             continue
         if blind.active():
             d["etymology"] = None
+        if not _typed_signs(con, d, d.pop("script"), terms):
+            continue
         enc = legacy_font.is_encoded(d.pop("extra"))
         d["hit_field"], d["context"] = snippet(d, terms, encoded=enc)
         if headword_rank:
             d["headword_rank"] = headword_rank(d["headword"])
         if enc:
-            d["font_encoded"] = True                 # context shown as stored; matched via the decoded reading
+            d["font_encoded"] = enc                  # context shown as stored; matched via the decoded reading
         for f in FIELDS:
             d.pop(f)
         out.append(d)
@@ -536,12 +552,14 @@ def undated(terms, con, source=None, work_id=None, exclude_sources=None, exclude
         d = dict(zip(cols, r))
         if blind.hidden(d["source_id"], d["work_id"], d["unit_type"]) or (keep and not keep(d)):
             continue
+        if not _typed_signs(con, d, d["script"], terms):
+            continue
         n += 1
         if len(out) < limit:
             enc = legacy_font.is_encoded(d.pop("extra"))
             d["hit_field"], d["context"] = snippet(d, terms, encoded=enc)
             if enc:
-                d["font_encoded"] = True
+                d["font_encoded"] = enc
             for f in FIELDS:
                 d.pop(f)
             out.append(d)

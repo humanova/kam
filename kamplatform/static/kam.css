@@ -1,8 +1,11 @@
 /* The look every page shares: one column, one typeface, red for what the eye should find first.
    Anything a reader does not need at once sits behind a small button (.fold). A page adds only its own parts. */
+/* Old Turkic runes: many phones and computers have no letters for them; fetched only by pages that show some.
+   Noto Sans Old Turkic, © Google LLC, SIL Open Font License 1.1 */
+@font-face { font-family: "Kam Runes"; src: url(/static/NotoSansOldTurkic-Regular.ttf) format("truetype"); unicode-range: U+10C00-10C4F; font-display: swap; }
 :root {
   --ink: #111111;  --ink-2: #5c5c5c;  --red: #b8241a;  --line: #e4dfdc;  --ok: #1d6a45;  --wait: #8a5a00;  --soft: #f6f3f1;
-  --serif: "Alegreya", "Gentium Book Plus", "Noto Serif", Georgia, serif;
+  --serif: "Alegreya", "Kam Runes", "Gentium Book Plus", "Noto Serif", Georgia, serif;
   --num: var(--serif);  --body: var(--serif);  --display: var(--serif);  --quote: var(--serif);  --side: 9.25rem;
   --mono: ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light;

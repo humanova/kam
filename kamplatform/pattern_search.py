@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Iterator
 
+from kamcorpus import font_typed
 from kamcorpus import legacy_font
 from kamcorpus import manifest as kmf
 from kamcorpus.phase2 import timeline as ktimeline
@@ -158,6 +159,11 @@ def search(find: Any, pattern: str, *, works: Any = None, sources: Any = None, e
                     text = row[field]
                     if not text:
                         continue
+                    if field == "original_script" and font_typed.is_typed(row["script"], text):
+                        signs = font_typed.signs(con, row["record_id"], text)
+                        if not signs:
+                            continue
+                        text = signs.text
                     text = bridge.decode_display_text(row, text) if enc else text
                     hit = find(text, row["source_id"])
                     if hit:

@@ -17,6 +17,7 @@ import regex
 
 from kamcorpus import date_basis as kdb_basis
 from kamcorpus import db as kdb
+from kamcorpus import font_typed
 from kamcorpus import legacy_font
 from kamcorpus import manifest as kmf
 from kamcorpus import time_limit
@@ -107,6 +108,16 @@ def decode_display_text(row: dict[str, Any], text: str | None) -> str:
         except Exception:
             return text
     return text
+
+
+def _typed_context(con: sqlite3.Connection, ctx: list[dict[str, Any]]) -> None:
+    """Neighbouring lines that would show the bare keys of a runic font get their signs, or no text."""
+    ids = [c["record_id"] for c in ctx]
+    for r in con.execute(f"""SELECT record_id, script, original_script FROM records WHERE record_id IN ({','.join('?' * len(ids))})
+                             AND coalesce(transliteration, transcription) IS NULL AND original_script IS NOT NULL""", ids):
+        if font_typed.is_typed(r["script"], r["original_script"]):
+            found = font_typed.signs(con, r["record_id"], r["original_script"])
+            next(c for c in ctx if c["record_id"] == r["record_id"])["t"] = found.text.replace("\n", " / ") if found else ""
 
 
 def get_settled_facts_for(
@@ -607,8 +618,8 @@ def _undated_matches(
         return None
     examples = []
     for h in base:
-        if h.pop("font_encoded", None) and h.get("context"):
-            h["context"] = legacy_font.decode(h["context"])
+        if (enc := h.pop("font_encoded", None)) and h.get("context"):
+            h["context"] = legacy_font.decode(h["context"], enc)
         examples.append({k: h.get(k) for k in ("record_id", "source_id", "work_id", "title", "locator", "context")})
     return _undated_note(n + n_ov, (examples + extra)[:UNDATED_EXAMPLES])
 
@@ -880,8 +891,8 @@ def search_corpus(
     for h in map(kmf.corrected, hits):
         if h.get("font_encoded") and h.get("context"):
             try:
-                h["context"] = legacy_font.decode(h["context"])
-                h["context_decoded"] = True
+                h["context"] = legacy_font.decode(h["context"], h["font_encoded"])
+                h["context_decoded"] = h["font_encoded"] = True
             except Exception:
                 pass
         lay = kmf.layers_for(h.get("record_id"), h.get("work_id"), h.get("source_id"))
@@ -1141,8 +1152,8 @@ def _clean_timeline_hit(item: dict[str, Any], compact: bool) -> dict[str, Any]:
     d = dict(item)
     if d.get("font_encoded") and d.get("context"):
         try:
-            d["context"] = legacy_font.decode(d["context"])
-            d["context_decoded"] = True
+            d["context"] = legacy_font.decode(d["context"], d["font_encoded"])
+            d["context_decoded"] = d["font_encoded"] = True
         except Exception:
             pass
     if compact:
@@ -1830,6 +1841,16 @@ def get_record(
                 fields[f] = val
                 if enc:
                     decoded_fields[f] = decode_display_text(row, val)
+        signs = None
+        if font_typed.is_typed(row.get("script"), row.get("original_script")) and row.get("original_script"):
+            found = font_typed.signs(con, cur, row["original_script"])
+            signs = {"state": ("converted" if found.sure else "doubtful") if found else "unreadable"}
+            decoded_fields = {**fields, **decoded_fields}
+            decoded_fields.pop("original_script")
+            if found:
+                decoded_fields["original_script"] = found.text
+        if ctx:
+            _typed_context(con, ctx)
         for c_item in ctx:
             if enc and c_item.get("t"):
                 c_item["t_decoded"] = decode_display_text(row, c_item["t"])
@@ -1866,9 +1887,10 @@ def get_record(
             "tier_registered": tier_known,
             "reading_type": reading,
             "evidence_date": ev_date,
-            "font_encoded": bool(enc),
+            "font_encoded": bool(enc or signs),
             "fields": fields,
             "decoded_fields": decoded_fields,
+            "translation_lang": row.get("translation_lang"),
             "manifest_layers": lay.as_dict() if lay else None,
             "context": ctx,
             "has_pdf_scan": pdf is not None and page_idx is not None,
@@ -1877,6 +1899,8 @@ def get_record(
             "rights_tier": "restricted" if is_base_res else "open",
             "settled_facts": facts,
         }
+        if signs:
+            out_rec["signs"] = signs
         if ocr_warns:
             out_rec["ocr_coverage_warning"] = ocr_warns[0]
         if public_restricted and is_base_res:
@@ -2316,8 +2340,11 @@ def work_download_info(*, work_id: str | None = None, record_id: str | None = No
     }
 
 
-def _download_line_text(row: dict[str, Any], in_ov: bool) -> dict[str, str]:
+def _download_line_text(row: dict[str, Any], in_ov: bool, con: sqlite3.Connection) -> dict[str, str]:
     out: dict[str, str] = {}
+    if font_typed.is_typed(row.get("script"), row.get("original_script")):
+        signs = font_typed.signs(con, row["record_id"], row.get("original_script"))
+        row = {**row, "original_script": signs.text if signs else None}
     for field in _DOWNLOAD_TEXT_FIELDS:
         val = row.get(field)
         if not val:
@@ -2367,7 +2394,7 @@ def iter_work_download(work_id: str, fmt: str = "txt"):
                     row = dict(raw)
                     if in_ov and "extra" not in row:
                         row["extra"] = row.get("extra_json")
-                    texts = _download_line_text(row, in_ov)
+                    texts = _download_line_text(row, in_ov, con)
                     if fmt == "jsonl":
                         obj = {k: row.get(k) for k in _DOWNLOAD_META_FIELDS if row.get(k) not in (None, "")}
                         obj.update(texts)
@@ -2559,10 +2586,14 @@ def browse_work(
 
     def _format_row(row: dict[str, Any], in_ov: bool, *, max_preview: int = 260) -> dict[str, Any]:
         enc = legacy_font.is_encoded(row.get("extra") or row.get("extra_json"))
+        original = row.get("original_script")
+        if original and font_typed.is_typed(row.get("script"), original):
+            signs = font_typed.signs(con, row["record_id"], original)
+            original = signs.text if signs else None
         raw_txt = (
             row.get("transliteration")
             or row.get("transcription")
-            or row.get("original_script")
+            or original
             or row.get("gloss")
             or row.get("body")
             or ""
@@ -3085,7 +3116,7 @@ def fuzzy_search(
                             f"(date_from IS NOT NULL OR unit_type NOT IN ({','.join('?' * len(_NOT_OLD_TEXT_UNITS))}))")
                         r_args.extend(sorted(_NOT_OLD_TEXT_UNITS))
                     sql = f"""SELECT record_id, source_id, work_id, unit_type, locator, seq, date_text, date_from, date_to,
-                                     headword, transliteration, transcription, original_script, gloss, body, extra, raw_path, raw_locator
+                                     headword, transliteration, transcription, original_script, gloss, body, script, extra, raw_path, raw_locator
                               FROM records WHERE {' AND '.join(r_where)}
                               ORDER BY CASE WHEN date_from IS NULL THEN 1 ELSE 0 END, date_from ASC, seq ASC, rowid ASC
                               LIMIT ?"""
@@ -3098,6 +3129,11 @@ def fuzzy_search(
                             txt = row.get(fld)
                             if not txt:
                                 continue
+                            if fld == "original_script" and font_typed.is_typed(row["script"], txt):
+                                signs = font_typed.signs(con, row["record_id"], txt)
+                                if not signs:
+                                    continue
+                                txt = signs.text
                             search_txt = decode_display_text(row, txt) if enc else txt
                             found = find(search_txt, row["source_id"])
                             if found:

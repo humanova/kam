@@ -70,7 +70,7 @@ dialog.inspector { border: 1px solid var(--ink); padding: 0; width: min(66rem, c
 .ins-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 0 1.6rem 1.4rem; display: grid; gap: 0.9rem; align-content: start; } .ins-body > * { min-width: 0; } .ins-meta { color: var(--ink-2); font-size: 1.125rem; overflow-wrap: anywhere; } .ins-meta .yr { font-size: 1.5rem; }
 .ins-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8rem; align-items: start; } .ins-grid.two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } .ins-grid > * { min-width: 0; margin: 0; } .ins-grid.two > .scan-col { position: sticky; top: 0; } .ins-body section { margin: 0; } .ins-h { font-size: 1.125rem; font-weight: 400; color: var(--ink-2); margin-bottom: 0.4rem; }
 .ctx > li { padding: 0.45rem 0; border-top: 1px solid var(--line); font-size: 1.1875rem; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; } .ctx > li:first-child { border-top: 0; } .ctx > li.here { color: var(--ink); border-left: 3px solid var(--red); padding-left: 0.9rem; } .loc { display: block; font-size: 1rem; color: var(--ink-2); } .loc b { font-weight: 400; color: var(--red); margin-right: 0.5rem; }
-.line { font-size: 1.5rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; } .line.flow { white-space: normal; } .line + .fl, .line + .line { margin-top: 0.6rem; } .fl { font-size: 1.0625rem; color: var(--ink-2); } .fold2 > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .fold2 > summary::-webkit-details-marker { display: none; } .fold2 > summary::after { content: "+"; margin-left: 0.4em; } .fold2[open] > summary::after { content: "−"; } .fold2 > summary:hover { color: var(--red); } .fold2 > .line { font-size: 1.1875rem; }
+.line { font-size: 1.5rem; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; } .line.flow { white-space: normal; } .line + .fl, .line + .line, .quiet + .fl { margin-top: 0.6rem; } .fl { font-size: 1.0625rem; color: var(--ink-2); } .fold2 > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.125rem; color: var(--ink-2); text-decoration: underline dotted 1px; text-underline-offset: 0.22em; } .fold2 > summary::-webkit-details-marker { display: none; } .fold2 > summary::after { content: "+"; margin-left: 0.4em; } .fold2[open] > summary::after { content: "−"; } .fold2 > summary:hover { color: var(--red); } .fold2 > .line { font-size: 1.1875rem; }
 .scan-frame { border: 1px solid var(--line); min-height: 13rem; display: grid; place-items: center; overflow: hidden; position: relative; } .scan-frame img { display: block; width: 100%; height: auto; } .scan-frame.loading img { opacity: 0.35; } .wait { position: absolute; font-size: 1.0625rem; color: var(--ink-2); background: #fff; padding: 0.1rem 0.6rem; } .scan-frame:not(.loading) .wait { display: none; } .scan-ctrl { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
 .scan-ctrl .btn { border: 0; padding: 0; font-size: 1.0625rem; color: var(--ink-2); } .scan-ctrl .btn:hover { color: var(--red); } .quiet { font-size: 1.0625rem; color: var(--ink-2); }
 dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size: 1.125rem; line-height: 1.4; } dl.dates dt { color: var(--ink-2); } dl.dates dt, dl.dates dd { padding: 0.3rem 0; overflow-wrap: anywhere; } dl.dates dd b { font-weight: 500; margin-right: 0.5rem; }
@@ -500,6 +500,12 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   };
   const SCOPE = { source: { en: "About this source", tr: "Bu kaynak hakkında" }, work: { en: "About this work", tr: "Bu eser hakkında" }, record: { en: "About this line", tr: "Bu satır hakkında" }, lemma: { en: "About this word", tr: "Bu sözcük hakkında" } };
 
+  /** an excerpt cut from a dictionary's stored list of meanings: the meanings alone, without the names of its data fields */
+  function plainGloss(text) {
+    if (!/"\w+":\s?(?:"|null|\[|\d)/.test(text)) return text;
+    return text.replace(/\\"/g, "”").replace(/, "\w*"?:?( ?…)?$/, "$1").replace(/"(?:lang|source|notes|prefix|gloss_id|concepticon)":\s*(?:null|\d+|"[^"]*"?)/g, "").replace(/"\w+":\s*(?:null|\d+)/g, "").replace(/"\w+":\s*/g, "")
+      .replace(/"[\s,\[\]{}]*"/g, "; ").replace(/^(… ?)?[\s,;"\[\]{}]+/, "$1").replace(/[\s,;"{}]*(?:"[\s,\[\]{}]*)( ?…)?$/, "$1");
+  }
   function hitCard(h, o, i = 0) {
     const rid = h.record_id || "", year = h.date_from > 0 && h.date_to - h.date_from > 200 ? Kam.lineYears(h.date_from, h.date_to) : yrs(h.date_from, h.date_to), title = workTitle(h.title || h.work_title, h.source_id);
     let quote;
@@ -507,7 +513,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
       const hw = String(h.headword).replace(/\s+/g, " ").trim();
       quote = `<b>${esc(hw)}</b>${h.gloss ? " " + esc(String(h.gloss).replace(/^[\s,;:—-]+/, "")) : ""}`;
     } else {
-      const text = String(typeof h.context === "string" ? h.context : h.snippet || "").replace(/\s+/g, " ").trim();
+      const text = plainGloss(String(typeof h.context === "string" ? h.context : h.snippet || "").replace(/\s+/g, " ").trim());
       const nd = h.matched ? [{ t: fold(h.matched).out, star: false }] : o.needles, m = matches(text, nd);
       const cutA = m.length && m[0][0] >= 85 && !/^…/.test(text), cutB = m.length && text.length - m[0][1] >= 85 && !/…$/.test(text);
       quote = text ? (cutA ? "… " : "") + markHtml(text, nd) + (cutB ? " …" : "") : "";
@@ -856,12 +862,26 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   let ins = null; // { id, needle, opener }
   $("#ins-close").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
-    const o = ins?.opener, id = ins?.id, url = ins?.back; ins = null;
+    const o = ins?.opener, id = ins?.id, url = ins?.back; ins = null; delete $("#ins-body").dataset.line;
     if (new URLSearchParams(location.search).has("record")) history.replaceState(null, "", url && !new URL(url).searchParams.has("record") ? url : "/search");
     const back = o && o.isConnected ? o : [...document.querySelectorAll("[data-inspect]")].find((b) => b.dataset.inspect === id);
     back?.focus();
   });
-  function lineHtml(rec, needles) {
+  /** Arabic, Hebrew, Syriac and runic text runs right to left, even where a scan's text begins with Latin letters */
+  const rtl = (s) => (String(s).match(/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]|[\u{10a00}-\u{10cff}]/gu) || []).length > (String(s).match(/[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/gu) || []).length;
+  const dirAttr = (s) => (rtl(s) ? ' dir="rtl"' : "");
+  /** the parts of a line in reading order: [field, text, label] */
+  function partsOf(rec) {
+    if (rec.readable) {
+      const mine = Kam.lang === "tr" ? "Turkish" : "English", list = [...rec.readable];
+      // a meaning in the reader's language stands before the same meaning in others
+      list.sort((a, b) => (a.field === "gloss" && b.field === "gloss" ? (b.language === mine) - (a.language === mine) : 0));
+      return list.map((p) => {
+        const about = [p.language && (p.field === "translation" || p.language !== mine) ? langTr(p.language) : "", p.by].filter(Boolean).join(", ");
+        // room around the word dividers of runes, so that a line ends between two words
+        return [p.field, p.field === "original_script" && rtl(p.text) ? p.text.replace(/ *: */g, " : ").trim() : p.text, (FIELD[p.field] ? L(FIELD[p.field]) : p.field) + (about ? ` (${about})` : "")];
+      });
+    }
     const src = Object.keys(rec.decoded_fields || {}).length ? rec.decoded_fields : rec.fields || {};
     const seen = new Set(), fields = [];
     for (const k of Object.keys(FIELD)) {
@@ -869,17 +889,31 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
       seen.add(v); fields.push([k, v]);
     }
     for (const [k, v] of Object.entries(src)) if (!FIELD[k] && String(v || "").trim() && !seen.has(String(v).trim())) fields.push([k, String(v).trim()]);
-    if (!fields.length) return `<p class="quiet">${T("No text is stored for this line.", "Bu satır için kayıtlı metin yok.")}</p>`;
-    return fields.map(([k, v]) => {
-      const label = fields.length > 1 ? `<p class="fl">${esc(FIELD[k] ? L(FIELD[k]) : k.replace(/_/g, " "))}</p>` : "";
-      if (v.length <= 700) return `${label}<p class="line">${markHtml(v, needles)}</p>`;
+    return fields.map(([k, v]) => [k, v, FIELD[k] ? L(FIELD[k]) : k.replace(/_/g, " ")]);
+  }
+  /** how the runes of a line came to be shown, or why they are not */
+  function signsNote(rec) {
+    const state = rec.signs?.state; if (!state) return "";
+    const text = state === "unreadable" ? T("The source typed the original script for a special font; it cannot be shown here.", "Özgün yazı kaynakta özel bir yazı tipiyle dizildiği için burada gösterilemiyor.")
+      : [T("Typed in the source for a special font; converted here to standard Old Turkic letters.", "Kaynakta özel bir yazı tipiyle dizilen metin, standart Göktürk harflerine çevrilmiştir."),
+        state === "doubtful" ? T("Some of them are uncertain.", "Bazıları kesin değildir.") : "",
+        String(rec.decoded_fields?.original_script || "").includes("·") ? T("A dot stands for a sign that cannot be read.", "Nokta, okunamayan harfi gösterir.") : ""].filter(Boolean).join(" ");
+    return `<p class="quiet">${text}</p>`;
+  }
+  function lineHtml(rec, needles) {
+    const fields = partsOf(rec), note = signsNote(rec);
+    if (!fields.length) return note || `<p class="quiet">${T("No text is stored for this line.", "Bu satır için kayıtlı metin yok.")}</p>`;
+    const shown = fields.some(([k]) => k === "original_script");
+    return fields.map(([k, v, name]) => {
+      const label = fields.length > 1 ? `<p class="fl">${esc(name)}</p>` : "", dir = dirAttr(v);
+      if (v.length <= 700) return `${label}<p class="line"${dir}>${markHtml(v, needles)}</p>${k === "original_script" ? note : ""}`;
       const m = matches(v, needles), at = m.length ? m[0][0] : 0;
       let a = Math.max(0, at - 280), b = Math.min(v.length, (m.length ? m[0][1] : 0) + 320);
       if (a > 0) { const s = v.indexOf(" ", a); if (s > 0 && s < at) a = s + 1; }
       if (b < v.length) { const s = v.lastIndexOf(" ", b); if (s > at) b = s; }
-      return `${label}<p class="line flow">${a > 0 ? "… " : ""}${markHtml(v.slice(a, b).replace(/\s+/g, " "), needles)}${b < v.length ? " …" : ""}</p>
-        <details class="fold2"><summary>${T("Show the whole passage", "Parçanın tamamını göster")}</summary><p class="line">${markHtml(v, needles)}</p></details>`;
-    }).join("");
+      return `${label}<p class="line flow"${dir}>${a > 0 ? "… " : ""}${markHtml(v.slice(a, b).replace(/\s+/g, " "), needles)}${b < v.length ? " …" : ""}</p>
+        <details class="fold2"><summary>${T("Show the whole passage", "Parçanın tamamını göster")}</summary><p class="line"${dir}>${markHtml(v, needles)}</p></details>`;
+    }).join("") + (shown ? "" : note);
   }
   function datesHtml(rec) {
     const ml = rec.manifest_layers, ev = rec.evidence_date || {}, rows = [];
@@ -907,7 +941,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     const others = ctx.filter((c) => c.record_id !== id), text = (c) => String(c.t_decoded || c.t || "").trim();
     const li = (c, cut) => (c.record_id === id
       ? `<li class="here"><span class="loc"><b>${T("The cited line", "Atıf yapılan satır")}</b>${esc(loc(c.locator || ""))}</span>${here}</li>`
-      : `<li><span class="loc">${esc(loc(c.locator || ""))}</span>${esc(cut ? Kam.lead(text(c).replace(/\s+/g, " "), 300) : text(c))}</li>`);
+      : `<li${dirAttr(text(c))}><span class="loc" dir="ltr">${esc(loc(c.locator || ""))}</span>${esc(cut ? Kam.lead(text(c).replace(/\s+/g, " "), 300) : text(c))}</li>`);
     let textHtml;
     if (!others.length) textHtml = `<div class="solo-line">${here}</div>`;
     else if (others.some((c) => text(c).length > 320)) textHtml = `<div class="solo-line">${here}</div><details class="fold2"><summary>${T(`What comes before and after (${others.length})`, `Öncesi ve sonrası (${others.length})`)}</summary><ol class="ctx">${others.map((c) => li(c, true)).join("")}</ol></details>`;
@@ -917,12 +951,18 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
         <div class="scan-frame loading" id="scan-frame"><img id="scan-img" alt="${T("Scan of the cited page", "Atıf yapılan sayfanın görüntüsü")}"><span class="wait">${T("Loading the page…", "Sayfa yükleniyor…")}</span></div>
         <div class="scan-ctrl"><button type="button" class="btn sm" data-page="-1">← ${T("Previous page", "Önceki sayfa")}</button><button type="button" class="btn sm" data-page="0" disabled>${T("Cited page", "Atıf yapılan sayfa")}</button><button type="button" class="btn sm" data-page="1">${T("Next page", "Sonraki sayfa")} →</button></div></section>` : "";
     const cautions = cautionsFold(cautionItems({ facts: rec.settled_facts, ocr: rec.ocr_coverage_warning ? [{ ...rec.ocr_coverage_warning, reocr_companions: [] }] : [] }), "line");
+    const reached = $("#ins-body").dataset.line === id;       // only the language changed: leave the reader where they are
+    $("#ins-body").dataset.line = id;
     dialog.classList.toggle("narrow", !scan);
     $("#ins-body").innerHTML = `<p class="ins-meta">${meta}</p>
       <div class="ins-grid${scan ? " two" : ""}"><section>${textHtml}${scan ? "" : `<p class="quiet" style="margin-top:0.8rem">${T("No page image can be shown for this line.", "Bu satır için gösterilebilecek bir sayfa görüntüsü yok.")}</p>`}</section>${scanHtml}</div>
       ${cautions}
       <div class="ins-foot"><details class="fold"><summary>${T("Dating and citation", "Tarihleme ve künye")}</summary><div>${datesHtml(rec)}${rec.edition ? `<p class="quiet">${T("Edition:", "Neşir:")} ${esc(tq(rec.edition))}</p>` : ""}
         <div class="idrow"><span>${T("Record ID", "Kayıt kimliği")}</span><code>${esc(id)}</code><button type="button" class="btn sm" id="copy-rid">${T("Copy", "Kopyala")}</button></div></div></details>${Kam.sourceMenu(id, { label: title, cls: "up" })}</div>`;
+    // the lines before it can fill a phone's whole screen: open at the cited line
+    const body = $("#ins-body"), cited = $(".ctx > .here", body);
+    if (!reached) body.scrollTop = 0;
+    if (!reached && cited && matchMedia("(max-width: 900px)").matches) body.scrollTop += cited.getBoundingClientRect().top - body.getBoundingClientRect().top;
     $("#copy-rid").onclick = async () => { try { await navigator.clipboard.writeText(id); $("#copy-rid").textContent = T("Copied", "Kopyalandı"); } catch {} };
     if (scan) {
       let off = 0;

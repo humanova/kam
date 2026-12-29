@@ -37,7 +37,7 @@ from kamplatform import mcp as kam_mcp
 from kamplatform import operators as ops
 from kamplatform import overlay
 from kamplatform import packs as packs_mod
-from kamplatform import inscriptions, pdfs, sourcepage
+from kamplatform import inscriptions, line_text, pdfs, sourcepage
 from kamplatform import rights
 from kamplatform import scoring
 from kamplatform import security
@@ -1420,7 +1420,10 @@ def create_app() -> FastAPI:
             )
             if not rec:
                 raise HTTPException(status_code=404, detail=f"Record not found: {record_id}")
-            return rec
+            for line in rec.get("context") or []:       # a neighbour that is a dictionary entry: its meaning, not its JSON
+                if str(line.get("t") or "").startswith(("[", "{")) and not line.get("t_decoded"):
+                    line["t_decoded"] = "; ".join(text for _, text in line_text.meanings(line["t"]))
+            return {**rec, "readable": line_text.parts(rec)}
         finally:
             con.close()
 

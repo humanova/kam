@@ -253,9 +253,13 @@ def record(r: dict[str, Any], seen: set[str] | None = None, limit: int = 6000, m
     q = r.get("quote_cut")
     marks = ((q or {}).get("quote"), *marks)
     decoded = r.get("decoded_fields") or {}
+    signs = (r.get("signs") or {}).get("state")
     for name, text in {**(r.get("fields") or {}), **decoded}.items():
-        if text:
-            out.append(f"{name}{' (decoded)' if name in decoded else ''}: {_around(text, marks, limit)}")
+        if name == "original_script" and signs:
+            out.append("original_script: typed for the source's own font, cannot be read here" if signs == "unreadable" else
+                       f"original_script (signs converted from the source's font{', some uncertain' if signs == 'doubtful' else ''}): {_around(text, marks, limit)}")
+        elif text:
+            out.append(f"{name}{' (decoded)' if name in decoded and text != (r.get('fields') or {}).get(name) else ''}: {_around(text, marks, limit)}")
     if q:
         out.append(f"QUOTE FOUND in {q['field']}: {_flat(q.get('quote'))}" if q.get("quote") else f"QUOTE NOT FOUND: {_flat(q.get('error') or q)}")
     lines = r.get("context") or []

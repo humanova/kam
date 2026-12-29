@@ -13,6 +13,7 @@ Apply only to records with extra.font_encoded (plain text may contain real à, �
 from __future__ import annotations
 
 import json
+import re
 
 MAP = {
     "À": "ā", "Á": "Ā", "à": "ġ", "á": "ġ",
@@ -37,16 +38,24 @@ EFRAS = {
 # Ȥormuzta = burχan, χormuzta; ލ niލmat = niʿmat; Ɨ nirvƗ = nirvā; ਌ sö਌, bi਌, ü਌ä = söz, biz, üzä; ҕ meҕn, teҕg =
 # mẹn, tẹg (a dot below e); ҽ tҽmir, kҽþä, ҽr = temir, keča, er; ৬ janu৬, qu৬ = janut, qut.
 # Not mapped (not certain without the page images): ঌ, ৢ.
-# The Russian (Cyrillic shifted by −0x1D6) is restored by the module itself into extra.derived_cyrillic.
+# The Russian stands 0x1D6 places too low, and spaces and brackets 0x1D: ɫɬɭɩɧɹ = ступня (see _dts_russian).
 DTS = {"Ȗ": "γ", "ȗ": "γ", "ƾ": "ŋ", "ƽ": "Ŋ", "þ": "č", "ý": "Č", "į": "δ", "Ȥ": "χ", "ލ": "ʿ", "Ɨ": "ā",
        "\u0a0c": "z", "ҕ": "\u0323", "ҽ": "e", "৬": "t"}
 _T = {"latin1": str.maketrans(MAP), "timesefras": str.maketrans(EFRAS), "dts": str.maketrans(DTS)}
 CHARS = "".join(MAP)
 
 
+def _dts_russian(s: str) -> str:
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", lambda m: chr(ord(m.group()) + 0x1D), s)
+    return re.sub(r"\S+", lambda m: m.group() if re.search(r"[A-Za-z]", m.group()) else
+                  re.sub(r"[\u023a-\u0279]", lambda c: chr(ord(c.group()) + 0x1D6), m.group()), s)
+
+
 def decode(s: str | None, enc="latin1") -> str:
     if not s:
         return s or ""
+    if enc == "dts":
+        s = _dts_russian(s)
     return s.translate(_T.get(enc if isinstance(enc, str) else "latin1", _T["latin1"]))
 
 

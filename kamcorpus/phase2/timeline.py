@@ -34,6 +34,7 @@ import sys
 import unicodedata
 
 from kamcorpus import date_basis as DB
+from kamcorpus import font_typed
 from kamcorpus import legacy_font
 from kamcorpus import time_limit
 from kamcorpus.research import metalang
@@ -957,6 +958,8 @@ def timeline(terms, exclude=None, top=5, undated_examples=3, con=None, include_t
         row = dict(zip(FIELDS, r[:len(FIELDS)]))
         if blind.active() and "etymology" in row:
             row["etymology"] = None                  # blind mode: never match or show etymology fields
+        if font_typed.is_typed(h["script"], row["original_script"]):
+            row["original_script"] = None            # keys of a font, no words; the signs are matched as a derived layer
         fh = set()
         enc = legacy_font.is_encoded(r[-2])
         kept, dropped = forms(row, pats, ex, fh, encoded=enc)
@@ -972,7 +975,7 @@ def timeline(terms, exclude=None, top=5, undated_examples=3, con=None, include_t
             h["date_flags"] = list(h.get("date_flags") or []) + [
                 f"wide date {a0}–{b0}: ranked at {b0}, not firmly earlier than records dated inside the range"]
         if enc:
-            h["font_encoded"] = True
+            h["font_encoded"] = enc
         h["hit_field"], h["context"] = _context(row, kept[0] if kept else (dropped[0] if dropped else ""))
         if kept and fh and fh <= TRANSLATION_FIELDS and not include_translations:
             translation_only[b] = translation_only.get(b, 0) + 1

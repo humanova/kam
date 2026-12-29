@@ -811,19 +811,6 @@ def _dictionaries(entry: dict[str, Any]) -> str:
     return f'{old}<ul class="dict">{"".join(rows)}</ul><p class="fine">{note}</p>'
 
 
-def _periods(entry: dict[str, Any]) -> str:
-    chart = entry.get("chart") or {}
-    periods = [p for p in chart.get("periods") or [] if p.get("hits") and p.get("key") != "dictionaries"]
-    if not periods:
-        return ""
-    top, rows = max(p["hits"] for p in periods), ""
-    for p in periods:
-        tr, en = _PERIOD.get(p.get("key") or "", (str(p.get("key")), str(p.get("key"))))
-        rows += (f'<li><span>{_both(tr, en)} <small>{_e(p["from"])}–{_e(p["to"])}</small></span>'
-                 f'<span class="bar"><i style="width:{max(1.0, p["hits"] * 100 / top):.1f}%"></i></span><span class="n">{_both(*_num(p["hits"]))}</span></li>')
-    return (f'<ul class="pers">{rows}</ul><p class="fine">{_both("Sözcüğün geçtiği metin satırlarının sayısı. Kişi adları ile günümüz araştırmaları sayıma katılmadı.", "How many lines of text have the word. Names of people and modern research are left out.")}</p>')
-
-
 def _sources(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any]) -> str:
     rows = ""
     for s in entry.get("sources") or []:
@@ -859,9 +846,6 @@ def _drawers(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
     dicts = entry.get("dictionaries") or []
     if dicts:
         panels.append(("dict", _both(f"Sözlüklerde · {len(dicts)}", f"In dictionaries · {len(dicts)}"), _dictionaries(entry)))
-    spread = _periods(entry)
-    if spread:
-        panels.append(("spread", _both("Dönemlere göre", "By period"), spread))
     rest, k = _others(f, used)
     if k:
         panels.append(("findings", _both(f"Öteki bulgular · {k}", f"Other findings · {k}"), rest))

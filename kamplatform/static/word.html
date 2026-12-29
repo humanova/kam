@@ -111,8 +111,6 @@ mark { background: none; color: var(--red); font-weight: 600; }
 .dict li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); padding: 0.7rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .dict b { font-weight: 600; } .dict li p { font-size: 1.25rem; }
 .dict .yr { font-size: 1.25rem; } p + .dict { margin-top: 0.7rem; }
 .sc summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.0625rem; color: var(--ink-2); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.22em; } .sc summary:hover { color: var(--red); }
-.pers li { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) 4rem; gap: 1rem; align-items: center; padding: 0.3rem 0; } .pers small { white-space: nowrap; }
-.pers .bar i { display: block; height: 0.7rem; background: var(--red); } .pers .n { text-align: right; }
 .fine { color: var(--ink-2); font-size: 1.0625rem; margin-top: 0.6rem; }
 footer { margin-top: 4.5rem; border-top: 1px solid var(--line); padding: 1.2rem 0 2rem; color: var(--ink-2); font-size: 1.0625rem; } footer .wrap { display: grid; gap: 0.4rem; } footer a { color: inherit; }
 .toast { position: fixed; z-index: 9; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 0.5rem 1.1rem; font-size: 1.125rem; max-width: calc(100vw - 2rem); }
@@ -140,7 +138,7 @@ dialog img { display: block; width: 100%; height: auto; margin: 0.8rem 0; } dial
   body { font-size: 1.25rem; } .hd { margin-top: 1.8rem; } .ics { margin-top: 0.3rem; }
   .hist > li, .means li { grid-template-columns: minmax(0, 1fr); } .when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; } blockquote { font-size: 1.4375rem; }
   .means li { padding: 0.35rem 0; } .means .yr { line-height: 1.2; }
-  .pers li { grid-template-columns: minmax(0, 1fr) 4rem; gap: 0 1rem; } .pers .bar { grid-column: 1; grid-row: 2; } .srcs li { flex-wrap: wrap; } .works, .works li { display: flex; } .works { flex-direction: column; } .works .get { display: flex; gap: 0 1.3rem; width: 100%; }
+  .srcs li { flex-wrap: wrap; } .works, .works li { display: flex; } .works { flex-direction: column; } .works .get { display: flex; gap: 0 1.3rem; width: 100%; }
 }
 @media (max-width: 480px) { #topheader .kam-head-inner { column-gap: 0.8rem; } #topheader .brand { flex: none; } #topheader form { flex: 1 1 4.5rem; min-width: 0; width: auto; } #topheader form input { width: 100%; min-width: 0; } }
 @media print { .ics, .boxes, footer, .kam-header form, .kam-nav, .langs { display: none !important; } }

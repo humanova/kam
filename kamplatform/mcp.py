@@ -602,10 +602,24 @@ def _submit_claims(pcon: sqlite3.Connection, ag: dict[str, Any], args: dict[str,
     return {"claims": results}
 
 
+SUMMARY_WORDS = {"tr": 80, "en": 100}      # more than this and the filing answer asks for a shorter text
+
+
+def long_summary_warnings(summary_en: str | None, summary_tr: str | None) -> list[str]:
+    """A note for each plain summary that is too long to read at a glance. It never stops a finding."""
+    out = []
+    for lang, text in (("tr", summary_tr), ("en", summary_en)):
+        n = len((text or "").split())
+        if n > SUMMARY_WORDS[lang]:
+            out.append(f"long_summary: plain_summary_{lang} has {n} words; keep it under {SUMMARY_WORDS[lang]}, one idea to a sentence, "
+                       "and move dates of copies, lists of sources and side arguments to the notes or caveats")
+    return out
+
+
 def _submit_claim(pcon: sqlite3.Connection, ag: dict[str, Any], args: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(args.get("assertion"), dict) or not args["assertion"]:
         raise ValueError("assertion is required (or claims=[…], or withdraw_claim_id to withdraw a claim)")
-    return scoring.submit_claim(
+    res = scoring.submit_claim(
         pcon,
         ag,
         claim_type=args.get("claim_type") or "attestation",
@@ -617,6 +631,8 @@ def _submit_claim(pcon: sqlite3.Connection, ag: dict[str, Any], args: dict[str, 
         dry_run=bool(args.get("dry_run", False)),
         supersedes_claim_id=args.get("supersedes_claim_id"),
     )
+    res["warnings"] = [*(res.get("warnings") or []), *long_summary_warnings(args.get("plain_summary_en"), args.get("plain_summary_tr"))]
+    return res
 
 
 def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], auth_token: str | None) -> Any:

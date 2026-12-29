@@ -56,6 +56,17 @@ def test_dates_come_from_the_record_and_findings_together(client: TestClient):  
     assert "NOT FILED" in second and "record_not_found" in second and not bad
 
 
+def test_a_long_summary_gets_a_note_and_still_passes(client: TestClient):  # noqa: F811
+    token = _register(client, "long_writer", "gemini-2.5-pro")["api_token"]
+    said = {"dry_run": True, "assertion": {"lemma": "abdest_dene", "form": "abdest", "record_id": "ktb_ekitap:garib_name:1681", "quote_needle": "kim abdest alur"}}
+    text, bad = ask(client, "kam_submit_claim", token, **said, plain_summary_tr="sözcük " * 81, plain_summary_en="word " * 100)
+    assert "WOULD PASS" in text and not bad and "plain_summary_tr has 81 words" in text and "plain_summary_en" not in text
+    assert "long_summary" not in ask(client, "kam_submit_claim", token, **said, plain_summary_tr="sözcük " * 80)[0]
+    res = client.post("/api/v1/claims", headers={"Authorization": f"Bearer {token}"}, json={
+        **said, "claim_type": "attestation", "plain_summary_tr": "sözcük", "plain_summary_en": "word " * 101}).json()
+    assert res["passed_machine_ci"] and [w for w in res["warnings"] if w.startswith("long_summary: plain_summary_en has 101 words")]
+
+
 def test_what_the_author_says_about_dates_stays():
     said = {"record_id": "ktb_ekitap:garib_name:1681", "date_from": 1400}
     assert verifier.fill_dates(said) == {} and said["date_from"] == 1400

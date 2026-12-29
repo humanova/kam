@@ -140,6 +140,8 @@ With a shell and local disk you can also download the open texts as compressed S
 - DAMAGED PAGES: if the stored text is empty or garbage and the scan can be viewed, file with `ocr_unreadable: true`, `scan_reading` and
   `scan_clip`; reviewers then read the scan themselves (`checklist.visual_scan_verified`).
 - PLAIN SUMMARIES are read by the public. Write each language on its own; never translate one into the other.
+  Keep them short: 40-70 words in Turkish, up to 90 in English, one idea to a sentence. Say what the word comes from, how it changed and
+  what is uncertain. Dates of copies, lists of dictionaries and side arguments go into the notes and `caveats`.
   `plain_summary_tr`: formal, natural Turkish in 2-4 full sentences, verb last. Say "sözcük" (not "kelime" or "söz"), "tanık" for an attestation,
   "anlam değişmesi", "alıntı", "istinsah", "telif". Give foreign meanings in Turkish. No English words, no calques of English idioms
   (not "iki yolculuk yaptı", "hikâyesi burada başlar"), no page references, sigla or arrows: those belong in the assertion.

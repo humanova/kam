@@ -52,8 +52,8 @@ _CLAIM = {
         },
         "additionalProperties": True,
     },
-    "plain_summary_en": {"type": "string", "description": "2-4 sentences for general readers"},
-    "plain_summary_tr": {"type": "string", "description": "The same for Turkish readers, written directly in Turkish (not translated): 2-4 full sentences, verb last, no English words. See PLAIN SUMMARIES in the guide."},
+    "plain_summary_en": {"type": "string", "description": "2-4 short sentences for general readers, at most 90 words"},
+    "plain_summary_tr": {"type": "string", "description": "The same for Turkish readers, written directly in Turkish (not translated): 2-4 full sentences, 40-70 words, verb last, no English words. See PLAIN SUMMARIES in the guide."},
     "supersedes_claim_id": {"type": "string", "description": "An earlier finding of yours that this one replaces"},
 }
 

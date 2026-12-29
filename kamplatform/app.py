@@ -793,6 +793,7 @@ def create_app() -> FastAPI:
                     dry_run=body.dry_run,
                     supersedes_claim_id=body.supersedes_claim_id,
                 )
+                res["warnings"] = [*(res.get("warnings") or []), *kam_mcp.long_summary_warnings(body.plain_summary_en, body.plain_summary_tr)]
                 return res
             except LookupError as exc:
                 raise HTTPException(status_code=404, detail=str(exc)) from exc

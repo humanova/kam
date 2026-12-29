@@ -959,11 +959,16 @@ def model_label(name: str | None) -> str:
     return " ".join(w[:1].upper() + w[1:] for w in words)
 
 
-def opening(text: str | None, most: int = 280) -> str:
-    """The first sentence or two of a claim's plain summary, for a list; nothing if it was not written to be read."""
+def sentences(text: str | None) -> list[str]:
+    """A claim's plain summary, sentence by sentence; nothing if it was not written to be read."""
     if not text or re.match(r"^“[^”]+” (?:anlam |semantic |\(<)", text):
-        return ""
-    parts = re.split(r"(?<=[^\s.]{3}[.!?])\s+(?=[A-ZÇĞİÖŞÜÂÎ0-9“‘'])", text.strip())
+        return []
+    return re.split(r"(?<=[^\s.]{3}[.!?])\s+(?=[A-ZÇĞİÖŞÜÂÎ0-9“‘'])", text.strip())
+
+
+def opening(text: str | None, most: int = 280) -> str:
+    """The first sentence or two of a claim's plain summary, for a list."""
+    parts = sentences(text) or [""]
     two = " ".join(parts[:2])
     return two if len(two) <= most else parts[0] if len(parts[0]) <= most else ""
 

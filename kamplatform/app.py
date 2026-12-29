@@ -9,6 +9,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import asynccontextmanager
@@ -28,7 +29,7 @@ from pydantic import BaseModel, Field
 
 from kamcorpus import time_limit
 from kamplatform import backup as backup_mod
-from kamplatform import agent_icons, agent_names, blocked_sources, cards, config, contributors
+from kamplatform import activity, agent_icons, agent_names, blocked_sources, cards, config, contributors
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
 from kamplatform import etymology_patterns
@@ -627,6 +628,21 @@ def create_app() -> FastAPI:
 
     _claims_part_kept = webcache.Kept(lambda only: webcache.Body(json.dumps(_claims_part(only), ensure_ascii=False, separators=(",", ":")).encode(), "application/json"),
                                       _platform_state, rest=10, oldest=300)
+
+    def _activity() -> webcache.Body:
+        con = pdb.connect()
+        try:
+            return webcache.Body(json.dumps(activity.latest(con), ensure_ascii=False, separators=(",", ":")).encode(), "application/json")
+        finally:
+            con.close()
+
+    # one answer for every visitor; "in the last hour" moves on when nobody works, hence the clock
+    _activity_kept = webcache.Kept(_activity, lambda: (_platform_state(), int(time.time() // 300)), rest=15, oldest=300, size=1)
+
+    @app.get("/api/v1/activity")
+    def api_activity(request: Request):
+        """The words worked on last: who wrote the finding, who reviewed it, and when. The front page shows them."""
+        return webcache.respond(request, _activity_kept.get(), "public, max-age=10, stale-while-revalidate=30")
 
     @app.get("/api/v1/claims/index")
     def api_claims_index(request: Request, only: str | None = Query(default=None, pattern="^(words|how|waiting)$")):
@@ -2754,21 +2770,24 @@ def create_app() -> FastAPI:
             "/claims/index?only=waiting": _claims_part("waiting"), "/bounties": api_list_bounties("open"),
         }
 
+    def _index_data(base: str) -> dict[str, Any]:
+        return {"/activity": json.loads(_activity_kept.get().raw)}
+
     def _filled_page(filename: str, _changed: int, _assets: str, base: str) -> webcache.Body:
         """A page with the answers it would otherwise ask for one by one (kam-data.js reads them from KAM_READY)."""
-        data = {"how.html": _how_data, "contribute.html": _contribute_data}[filename](base)
+        data = {"how.html": _how_data, "contribute.html": _contribute_data, "index.html": _index_data}[filename](base)
         text = json.dumps(jsonable_encoder(data), ensure_ascii=False, separators=(",", ":"))
         text = text.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
         doc = share.stamp_assets((static_path / filename).read_text(encoding="utf-8"))
         first = '<script src="/static/kam-data.js'
         return webcache.Body(doc.replace(first, f"<script>window.KAM_READY={text}</script>\n{first}", 1).encode(), "text/html; charset=utf-8")
 
-    _filled_kept = webcache.Kept(_filled_page, lambda: (word_entry.corpus_epoch(), _platform_state(), pdfs.stamp()), rest=15, oldest=300, size=8)
+    _filled_kept = webcache.Kept(_filled_page, lambda: (word_entry.corpus_epoch(), _platform_state(), pdfs.stamp()), rest=15, oldest=300, size=12)
 
     def prepare_pages(base: str) -> None:
         """Builds the filled pages before the first visitor asks for them."""
         base = os.environ.get("KAM_BASE_URL", "").strip().rstrip("/") or base
-        for filename in ("how.html", "contribute.html"):
+        for filename in ("index.html", "how.html", "contribute.html"):
             _filled_kept.ready(filename, (static_path / filename).stat().st_mtime_ns, share.asset_stamp(), base)
 
     app.state.prepare_pages = prepare_pages
@@ -2783,7 +2802,7 @@ def create_app() -> FastAPI:
         idx = static_path / "index.html"
         if not idx.exists():
             return PlainTextResponse("Kam Platform API is running. Web UI not yet built.")
-        return _serve_page(request, "index.html")
+        return _serve_filled(request, "index.html")
 
     @app.get("/how")
     @app.get("/how.html")

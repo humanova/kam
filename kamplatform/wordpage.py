@@ -401,15 +401,21 @@ def _by(p: dict[str, Any]) -> str:
     return f'<button type="button" class="ag" {data}>{face}</button>'
 
 
-def _why(text: Any, limit: int = 170) -> str:
-    """One or two sentences of an agent's reason; agents write these in English."""
+def reason(text: Any, limit: int = 170) -> str:
+    """One or two sentences of an agent's reason."""
     s = re.sub(r"\b(?:corpus|overlay)\.sqlite(?:\s*(?:and|,|/|\+)\s*(?:corpus|overlay)\.sqlite)?", "the corpus", _clean(text))
     if not s:
         return ""
     lead, rest = _split(s, limit)
     if not rest and len(lead) > limit + 90:
         lead = lead[:limit].rsplit(" ", 1)[0].rstrip(",;:(") + "…"
-    return f"<small>{_only_en(lead)}</small>"
+    return lead
+
+
+def _why(text: Any) -> str:
+    """The reason, small; agents write these in English."""
+    lead = reason(text)
+    return f"<small>{_only_en(lead)}</small>" if lead else ""
 
 
 def _pop(pid: str, title: tuple[str, str], body: str) -> str:

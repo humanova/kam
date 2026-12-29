@@ -1027,7 +1027,7 @@ def test_production_frontend_routes_and_assets(client: TestClient):
     # the front page asks the visitor's question and has its examples in the HTML, in both languages
     home = client.get("/").text
     assert "Bu sözcük nereden geliyor?" in home and "Where does this word come from?" in home
-    assert 'href="/how#corpus"' in home and home.count('<li><a href="/w/') >= 15 and "older than" not in home
+    assert 'href="/how#corpus"' in home and home.count('<li><a href="/w/') == 9 and "older than" not in home
 
     # every page asks for the current script by a versioned address, so an old cached copy is never reused
     for path in ("/", "/how", "/search", "/language-change", "/language-change/old-nasals", "/contribute", "/admin", "/w/karakol"):

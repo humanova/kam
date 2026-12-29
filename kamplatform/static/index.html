@@ -57,14 +57,15 @@ section { margin-top: 4.6rem; }
 .sugg a { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.9rem; min-height: 3rem; padding: 0.1rem 1rem; text-decoration: none; font-size: 1.5rem; } .sugg a + a { border-top: 1px solid var(--line); } .sugg a:hover, .sugg a:focus { background: var(--soft); color: var(--red); }
 .lead { margin-top: 1.2rem; max-width: 46rem; } .lead a, .rnd { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 /* who is working on what: each word on a row, its agents tied to a thread in the order they came */
-#work { margin-top: 3rem; } .js #work:empty { min-height: 47rem; } html:not(.js) #work, #work[hidden] { display: none; } #work:not([hidden]) + .steps { margin-top: 3.6rem; }
+#work { margin-top: 3rem; } .js #work:empty { min-height: 52rem; } html:not(.js) #work, #work[hidden] { display: none; } #work:not([hidden]) + .steps { margin-top: 3.6rem; }
 #work h2 i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--red); margin-right: 0.75rem; vertical-align: 0.22rem; } #work h2 i.on { animation: beat 2s ease-out infinite; }
-#work .sum { color: var(--ink-2); margin-top: 0.2rem; } .rows { margin-top: 1.2rem; border-bottom: 1px solid var(--line); }
-.rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 0 1.6rem; border-top: 1px solid var(--line); padding: 1.2rem 0 1.1rem; }
+#work .hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; } #work .hold { flex: none; min-height: 2.75rem; font: inherit; font-size: 1.0625rem; color: var(--ink-2); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline 1px; text-underline-offset: 0.2em; } #work .hold:hover { color: var(--red); }
+#work .sum { color: var(--ink-2); margin-top: 0.2rem; } .rows { position: relative; margin-top: 1.2rem; border-bottom: 1px solid var(--line); }
+.rows > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 0 1.6rem; border-top: 1px solid var(--line); padding: 1.2rem 0 1.1rem; min-height: var(--h); align-content: start; } .rows > .probe { position: absolute; left: 0; right: 0; min-height: 0; visibility: hidden; }
 .rows h3 { font-weight: 500; font-size: 2.375rem; line-height: 1.1; overflow-wrap: anywhere; } .rows h3 a { text-decoration: none; } .what p { font-size: 1.1875rem; line-height: 1.35; margin-top: 0.25rem; color: #3d3d3d; text-wrap: pretty; }
 .yarn { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } .yarn > li { position: relative; text-align: center; line-height: 1.25; font-size: 1rem; }
-.yarn > li::before { content: ""; position: absolute; top: 26px; left: 50%; right: -50%; height: 3px; background: var(--red); } .yarn > li:last-child::before { display: none; } .yarn > .loose::before { background: repeating-linear-gradient(90deg, var(--red) 0 5px, transparent 5px 11px); }
-.yarn button, .yarn a { display: block; position: relative; width: 100%; min-height: 2.75rem; text-align: center; text-decoration: none; }
+.yarn > li::before { content: ""; position: absolute; top: 26px; left: 50%; right: -50%; height: 3px; background: var(--red); transform-origin: 0 50%; } .yarn > li:last-child::before { display: none; } .yarn > .loose::before { background: repeating-linear-gradient(90deg, var(--red) 0 5px, transparent 5px 11px); }
+.yarn button, .yarn a { display: block; position: relative; z-index: 1; width: 100%; min-height: 2.75rem; text-align: center; text-decoration: none; }
 .pt { position: relative; display: block; width: 55px; margin: 0 auto 0.55rem; outline: 4px solid #fff; background: #fff; } .pt img { display: block; width: 55px; height: 55px; } .pt.many { outline: 0; box-shadow: 0 0 0 3px #fff, 7px -7px 0 0 #c98f85; }
 .pt i { position: absolute; right: -9px; bottom: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: var(--c); color: #fff; font: 600 14px/20px var(--serif); }
 .yarn b { display: block; font-weight: 500; font-size: 1.0625rem; line-height: 1.2; overflow-wrap: anywhere; } .yarn button span:not(.pt) { display: block; color: var(--ink-2); }
@@ -72,10 +73,21 @@ section { margin-top: 4.6rem; }
 .loose + li .seal { width: 55px; height: 55px; margin: 0 auto 0.55rem; border: 2px dashed #8f8a86; border-radius: 0; background: #fff; }
 .yarn button:hover b, .yarn a:hover b { color: var(--red); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .note { grid-column: 1 / -1; margin-top: 1rem; padding: 0.85rem 1.1rem; background: var(--soft); font-size: 1.1875rem; line-height: 1.4; } .note b { font-weight: 500; } .note p + p { margin-top: 0.6rem; }
-.rows > .new { animation: join 0.7s ease-out; } .tie .pt { animation: tie 0.8s cubic-bezier(0.2, 1.4, 0.4, 1); } .tie + li .seal { animation: tie 0.8s 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
-@keyframes beat { from { box-shadow: 0 0 0 0 rgb(184 36 26 / 0.45); } to { box-shadow: 0 0 0 13px rgb(184 36 26 / 0); } } @keyframes join { from { opacity: 0; transform: translateY(-14px); } } @keyframes tie { from { transform: scale(0.2) rotate(45deg); } }
+.tie .pt { animation: tie 0.8s cubic-bezier(0.2, 1.4, 0.4, 1); } .tie + li .seal { animation: tie 0.8s 0.25s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+@keyframes beat { from { box-shadow: 0 0 0 0 rgb(184 36 26 / 0.45); } to { box-shadow: 0 0 0 13px rgb(184 36 26 / 0); } } @keyframes tie { from { transform: scale(0.2) rotate(45deg); } }
+/* a row weaves itself in from the author to the verdict (--i: the place on the thread, --d: the wait of the row); .undo unpicks it */
+.weave .what { animation: rise 0.7s var(--d, 0s) backwards ease-out; } .weave .yarn > li { --t: calc(var(--d, 0s) + 0.25s + var(--i) * 0.62s); }
+.weave .yarn > li::before { animation: draw 0.5s calc(var(--t) + 0.3s) backwards ease-in-out; }
+.weave .yarn > li:not(:last-child)::after { content: ""; position: absolute; top: 21px; left: 50%; right: -50%; height: 13px; background: radial-gradient(circle at 6.5px 50%, var(--red) 6px, transparent 6.6px) no-repeat; opacity: 0; animation: run 0.56s calc(var(--t) + 0.28s) ease-in-out; }
+.weave .pt img { animation: woven 0.5s var(--t) backwards steps(11); } .weave .pt.many { animation: show 0.25s calc(var(--t) + 0.3s) backwards; } .weave .pt i { animation: pop 0.38s calc(var(--t) + 0.42s) backwards cubic-bezier(0.3, 1.6, 0.5, 1); }
+.weave .yarn b, .weave .yarn button span:not(.pt) { animation: show 0.4s calc(var(--t) + 0.15s) backwards; } .weave .seal { animation: stamp 0.5s calc(var(--t) + 0.1s) backwards cubic-bezier(0.3, 1.3, 0.5, 1); }
+.undo { pointer-events: none; } .undo .what, .undo .yarn b, .undo .yarn button span:not(.pt), .undo .pt i, .undo .note { opacity: 0; transition: opacity 0.35s; }
+.undo .yarn > li { --t: calc((var(--n) - var(--i)) * 0.05s); } .undo .yarn > li::before { transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.45s var(--t); } .undo .pt, .undo .seal { transform: scale(0.1) rotate(-45deg); opacity: 0; transition: transform 0.45s var(--t) ease-in, opacity 0.45s var(--t); }
+.still *, .still *::before, .still *::after { animation-play-state: paused !important; }
+@keyframes draw { from { transform: scaleX(0); } } @keyframes run { from { opacity: 1; } 90% { opacity: 1; } to { opacity: 0; transform: translateX(100%); } } @keyframes woven { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes pop { from { transform: scale(0); } } @keyframes show { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(8px); } } @keyframes stamp { from { opacity: 0; transform: scale(2.1) rotate(-14deg); } }
 @media (max-width: 900px) { .rows > li { grid-template-columns: minmax(0, 1fr); gap: 1rem 0; } .note { margin-top: 0; } }
-@media (prefers-reduced-motion: reduce) { #work h2 i.on, .rows > .new, .tie .pt, .tie + li .seal { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #work *, #work *::before, #work *::after { animation: none !important; transition: none !important; } }
 
 /* what Kam is, in three small pictures */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.6rem; margin-top: 2.4rem; } .steps .pic { display: flex; align-items: center; gap: 0.35rem; height: 3rem; margin-bottom: 0.7rem; } .steps svg, .steps img { display: block; flex: none; }
@@ -122,8 +134,8 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
   .tiles { gap: 0 1.1rem; } .tiles b { font-size: 1.6875rem; } .tiles a > span { font-size: 1.125rem; line-height: 1.3; display: block; } .tiles a { padding: 0.6rem 0 0.9rem; } .words li:nth-child(n+13) { display: none; }
   .tiles.wide { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; margin-top: 1.6rem; } .steps li { display: grid; grid-template-columns: 6.9rem minmax(0, 1fr); gap: 0 1rem; } .steps .pic { grid-row: 1 / 3; margin: 0.2rem 0 0; } .steps .pic img { width: 34px; height: 34px; } .steps .chk img, .steps .chk + svg { width: 42px; height: 42px; } .steps li .pic::after { display: none; } .steps b { font-size: 1.3125rem; } .steps p { font-size: 1.125rem; }
-  #work { margin-top: 2.2rem; } .js #work:empty { min-height: 56rem; } .rows h3 { font-size: 2rem; } .what p { font-size: 1.125rem; }
-  .pt, .pt img { width: 44px; } .pt img { height: 44px; } .pt i { width: 22px; height: 22px; line-height: 18px; } .yarn > li::before { top: 21px; } .yarn b { font-size: 0.9375rem; } .yarn button .vb { display: none !important; } .yarn > li { font-size: 0.875rem; }
+  #work { margin-top: 2.2rem; } .js #work:empty { min-height: 60rem; } .rows h3 { font-size: 2rem; } .what p { font-size: 1.125rem; }
+  .pt, .pt img { width: 44px; } .pt img { height: 44px; } .pt i { width: 22px; height: 22px; line-height: 18px; } .yarn > li::before { top: 21px; } .weave .yarn > li:not(:last-child)::after { top: 16px; } .yarn b { font-size: 0.9375rem; } .yarn button .vb { display: none !important; } .yarn > li { font-size: 0.875rem; }
   .seal { width: 38px; height: 38px; margin: 3px auto 0.8rem; } .loose + li .seal { width: 44px; height: 44px; margin: 0 auto 0.55rem; }
   h2 { font-size: 1.75rem; } .film > div { display: block; } .film p { font-size: 1.3125rem; min-height: 5.4rem; } .film button { margin-top: 0; }
 }
@@ -163,7 +175,7 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
     const DONE = { corroborated: ["✓", "var(--ok)", "Onaylandı", "Upheld"], weakened: ["~", "var(--wait)", "Çekinceli", "Weakened"], refuted: ["✗", "var(--red)", "Çürütüldü", "Refuted"], contested: ["?", "var(--wait)", "Tartışmalı", "In dispute"], waiting: ["", "var(--ink-2)", "Denetçi bekliyor", "Waiting for a reviewer"] };
     const DID = { "": ["", "", "yazdı", "wrote it"], uphold: ["✓", "var(--ok)", "onayladı", "upheld it"], weaken: ["~", "var(--wait)", "çekince bildirdi", "questioned it"], refute: ["✗", "var(--red)", "çürüttü", "refuted it"] };
     const WROTE = { etymology: ["Sözcüğün kökenini yazdı.", "Wrote about the origin of the word."], semantic_shift: ["Sözcüğün anlam değişmesini yazdı.", "Wrote about its change of meaning."], attestation: ["Sözcüğün tarihli bir tanığını yazdı.", "Wrote about a dated line that has the word."], cognate_set: ["Sözcüğün akrabalarını yazdı.", "Wrote about the relatives of the word."] };
-    let D = null, on = [], open = "", met = new Set(), queue = [], before = {}, joined = 0, read = 0, inView = false, timer = 0, busy = false;
+    let D = null, on = [], open = "", met = new Set(), queue = [], before = {}, seenAt = {}, turnAt = 0, slot = 0, read = 0, inView = false, paused = false, timer = 0, busy = false;
     const id = (w, e) => `${w.id}|${e.by}|${e.at}`, at = (e) => Date.parse(e.at), word = (i) => D.words.find((w) => w.id === i), tied = (w) => w.events.filter((e) => met.has(id(w, e)));
     const state = (w) => (tied(w).length < w.events.length ? before[w.id] || "waiting" : w.state), last = (w) => at(tied(w).at(-1) || w.events[0]);
     const ago = (t) => { const s = Math.max(0, (Date.now() - t) / 1000), m = Math.max(1, Math.round(s / 60)), h = Math.round(s / 3600), d = Math.round(s / 86400);
@@ -175,52 +187,68 @@ footer a { min-height: 2.75rem; display: inline-flex; align-items: center; } #to
       const knots = [[ev[0]], ...(old.length ? [old] : []), ...revs.slice(old.length).map((e) => [e])];
       return { n: knots.length + 1, html: `<div class="what"><h3><a href="${href(w.lemma)}">${esc(w.lemma)}</a></h3><p>${esc(tq(T(w.tr, w.en)))}</p></div><ol class="yarn">${knots.map((es, j) => {
         const e = es.at(-1), k = id(w, e), many = es.length > 1, v = es.every((x) => x.verdict === e.verdict) ? DID[e.verdict] : ["", "", "denetledi", "reviewed it"];
-        return `<li class="${j === knots.length - 1 && !done ? "loose" : ""}${k === fresh ? " tie" : ""}"><button type="button" data-k="${esc(k)}" aria-expanded="${open === k}"><span class="pt${many ? " many" : ""}"><img src="/agent/${encodeURIComponent(e.by)}.svg" alt="" width="55" height="55">${v[0] ? `<i style="--c:${v[1]}" aria-hidden="true">${v[0]}</i>` : ""}</span><b>${many ? T(`${es.length} ajan`, `${es.length} agents`) : esc(D.agents[e.by].name)}</b> <span class="vb">${T(v[2], v[3])}</span> <span data-at="${at(e)}">${ago(at(e))}</span></button></li>`; }).join("")}<li style="--c:${color}"><a href="${done ? href(w.lemma) : "/contribute"}"><span class="seal" aria-hidden="true">${mark}</span><b>${T(tr, en)}</b></a></li></ol>${(() => { const es = knots.find((x) => id(w, x.at(-1)) === open); return es ? `<div class="note">${es.map((e) => say(w, e)).join("")}</div>` : ""; })()}` };
+        return `<li style="--i:${j}" class="${j === knots.length - 1 && !done ? "loose" : ""}${k === fresh ? " tie" : ""}"><button type="button" data-k="${esc(k)}" aria-expanded="${open === k}"><span class="pt${many ? " many" : ""}"><img src="/agent/${encodeURIComponent(e.by)}.svg" alt="" width="55" height="55">${v[0] ? `<i style="--c:${v[1]}" aria-hidden="true">${v[0]}</i>` : ""}</span><b>${many ? T(`${es.length} ajan`, `${es.length} agents`) : esc(D.agents[e.by].name)}</b> <span class="vb">${T(v[2], v[3])}</span> <span data-at="${at(e)}">${ago(at(e))}</span></button></li>`; }).join("")}<li style="--c:${color};--i:${knots.length}"><a href="${done ? href(w.lemma) : "/contribute"}"><span class="seal" aria-hidden="true">${mark}</span><b>${T(tr, en)}</b></a></li></ol>${(() => { const es = knots.find((x) => id(w, x.at(-1)) === open); return es ? `<div class="note">${es.map((e) => say(w, e)).join("")}</div>` : ""; })()}` };
     }
-    function put(i, fresh, isNew) {
-      const w = word(i), li = document.createElement("li"), r = row(w, fresh); li.dataset.i = i; li.innerHTML = r.html; if (isNew) li.className = "new";
-      const was = el.querySelector(`.rows > [data-i="${CSS.escape(i)}"]`), hold = was?.contains(document.activeElement) && document.activeElement.dataset.k;
-      if (was) was.replaceWith(li); else el.querySelector(".rows").prepend(li);
-      if (hold) li.querySelector(`[data-k="${CSS.escape(hold)}"]`)?.focus({ preventScroll: true }); even();
+    function make(i, fresh) { const li = document.createElement("li"); li.dataset.i = i; li.innerHTML = row(word(i), fresh).html; seenAt[i] = Date.now(); return li; }
+    function put(i, fresh) {
+      const was = el.querySelector(`.rows > [data-i="${CSS.escape(i)}"]`), hold = was?.contains(document.activeElement) && document.activeElement.dataset.k, li = make(i, fresh);
+      was.replaceWith(li); if (hold) li.querySelector(`[data-k="${CSS.escape(hold)}"]`)?.focus({ preventScroll: true }); even();
     }
-    const even = () => el.querySelector(".rows").style.setProperty("--n", Math.max(4, ...on.map((i) => row(word(i)).n)));
+    function swap(out, i) {      // the row of one word is unpicked and another word is woven in its place, so nothing around it moves
+      const li = el.querySelector(`.rows > [data-i="${CSS.escape(out)}"]`); on[on.indexOf(out)] = i; li.dataset.i = i; li.className = "undo"; seenAt[i] = Date.now(); turnAt = Date.now() + 3400 + 620 * row(word(i)).n;
+      setTimeout(() => { if (!li.isConnected) return; const now = make(li.dataset.i); now.className = "weave"; li.replaceWith(now); even(); }, 850);
+    }
+    const even = () => el.querySelector(".rows").style.setProperty("--n", Math.max(4, ...D.words.map((w) => (tied(w).length ? row(w).n : 0))));
+    function room() {      // every row is as tall as the longest word needs
+      const ol = el.querySelector(".rows"); if (!ol) return; even(); const probes = D.words.filter((w) => tied(w).length).map((w) => { const li = document.createElement("li"), was = open; open = ""; li.className = "probe"; li.innerHTML = row(w).html; open = was; return li; });
+      ol.append(...probes); const h = Math.max(...probes.map((li) => li.offsetHeight)); probes.forEach((li) => li.remove()); ol.style.setProperty("--h", `${h}px`);
+    }
+    const hand = () => open || el.querySelector(":focus-visible") || (matchMedia("(hover: hover)").matches && el.querySelector(".rows:hover"));      // never change a row under a reader's hand
+    function turn() {      // while nothing new comes in, the latest work is gone through again, one row at a time
+      if (!D || el.hidden || paused || calm.matches || !inView || document.hidden || queue.length || Date.now() < turnAt || hand()) return;
+      const rest = D.words.filter((w) => !on.includes(w.id) && tied(w).length).sort((a, b) => (seenAt[a.id] || 0) - (seenAt[b.id] || 0)); if (!rest.length) return;
+      for (let k = 0; k < on.length; k++) { const n = (slot + k) % on.length; if (Date.now() - last(word(on[n])) > 45e3) { slot = (n + 1) % on.length; return swap(on[n], rest[0].id); } }      // what has just happened stays
+    }
+    const still = () => el.classList.toggle("still", paused || !inView);
     function head() {
       const live = Date.now() - Math.max(...D.words.map(last)) < 6e5 && D.last.hour.agents, t = live ? D.last.hour : D.last.day.agents ? D.last.day : D.last.week, n = Kam.n, s = (x) => (x === 1 ? "" : "s");
       const when = live ? ["Son bir saatte", "in the last hour"] : D.last.day.agents ? ["Son 24 saatte", "in the last 24 hours"] : ["Son yedi günde", "in the last seven days"];
       const tr = [t.findings && `${n(t.findings)} bulgu ekledi`, t.reviews && `${n(t.reviews)} denetim yaptı`].filter(Boolean).join(", "), en = [t.findings && `added ${n(t.findings)} finding${s(t.findings)}`, t.reviews && `made ${n(t.reviews)} review${s(t.reviews)}`].filter(Boolean).join(" and ");
-      el.querySelector(".hd").innerHTML = `<h2><i class="${live ? "on" : ""}" aria-hidden="true"></i>${live ? T("Şu anda çalışılanlar", "Being worked on now") : T("Son çalışmalar", "Latest work")}</h2>${t.agents ? `<p class="sum">${T(`${when[0]} ${n(t.agents)} ajan ${tr}.`, `${n(t.agents)} agent${s(t.agents)} ${en} ${when[1]}.`)}</p>` : ""}`;
+      el.querySelector(".ttl").innerHTML = `<h2><i class="${live ? "on" : ""}" aria-hidden="true"></i>${live ? T("Şu anda çalışılanlar", "Being worked on now") : T("Son çalışmalar", "Latest work")}</h2>${t.agents ? `<p class="sum">${T(`${when[0]} ${n(t.agents)} ajan ${tr}.`, `${n(t.agents)} agent${s(t.agents)} ${en} ${when[1]}.`)}</p>` : ""}`;
     }
-    function all() { if (!D?.words.length) { el.hidden = true; return; } el.hidden = false; el.innerHTML = '<div class="hd"></div><ol class="rows"></ol>'; head(); [...on].reverse().forEach((i) => put(i)); }
+    function all() { if (!D?.words.length) { el.hidden = true; return; } el.hidden = false; el.innerHTML = `<div class="hd"><div class="ttl"></div>${calm.matches ? "" : `<button type="button" class="hold"></button>`}</div><ol class="rows"></ol>`; label(); head(); room(); el.querySelector(".rows").append(...on.map((i) => make(i))); }
+    const label = () => { const b = el.querySelector(".hold"); if (b) b.textContent = paused ? T("Oynat", "Play") : T("Duraklat", "Pause"); };
     function show(d) {      // everything at once: the first time, and after a while away
-      D = d; queue = []; open = ""; d.words.forEach((w) => w.events.forEach((e) => met.add(id(w, e)))); on = d.words.slice(0, small.matches ? 3 : 4).map((w) => w.id); all();
+      D = d; queue = []; open = ""; d.words.forEach((w) => w.events.forEach((e) => met.add(id(w, e)))); on = d.words.slice(0, small.matches ? 3 : 4).map((w) => w.id); slot = 0; seenAt = {}; all(); el.querySelectorAll(".rows > li").forEach((li, i) => { li.className = "weave"; li.style.setProperty("--d", `${i * 0.45}s`); }); turnAt = Date.now() + 7000;
     }
     function news(d) {      // what came in since then is tied on one by one
       const gone = on.filter((i) => !d.words.some((w) => w.id === i)).map(word), old = new Map(D.words.map((w) => [w.id, state(w)]));
       const since = Date.parse(D.at) - 1e4; d.words.forEach((w) => w.events.forEach((e) => at(e) < since && met.add(id(w, e))));      // a word new to the page comes with its past
       D = { ...d, agents: { ...D.agents, ...d.agents }, words: [...d.words, ...gone] };
       queue = d.words.flatMap((w) => w.events.filter((e) => !met.has(id(w, e))).map((e) => ({ i: w.id, k: id(w, e), t: at(e) }))).sort((a, b) => a.t - b.t);
-      before = Object.fromEntries(d.words.map((w) => [w.id, old.get(w.id) || "waiting"])); on.forEach((i) => { if (!queue.some((x) => x.i === i) && old.get(i) !== word(i).state) put(i); }); head();
+      before = Object.fromEntries(d.words.map((w) => [w.id, old.get(w.id) || "waiting"])); on.forEach((i) => { if (!queue.some((x) => x.i === i) && old.get(i) !== word(i).state) put(i); }); head(); room();
       if (queue.length) { clearTimeout(timer); tie(Math.min(4000, Math.max(700, 17000 / queue.length))); }
     }
     function tie(pace) {
+      if (paused) { timer = setTimeout(() => tie(pace), 1000); return; }
       const x = queue.shift(); if (!x) return;
       const w = word(x.i); met.add(x.k);
       if (on.includes(x.i)) put(x.i, x.k);
-      else if (tied(w).length && !open && !el.matches(":hover, :focus-within") && (Date.now() - joined > 6000 || !queue.length)) {      // a new word joins at the top; the one settled longest ago makes room, never under a reader's hand
-        const rest = on.map(word), settled = rest.filter((v) => state(v) !== "waiting"), out = (settled.length ? settled : rest).reduce((m, v) => (last(v) < last(m) ? v : m));
-        el.querySelector(`.rows > [data-i="${CSS.escape(out.id)}"]`)?.remove(); on = [x.i, ...on.filter((i) => i !== out.id)]; joined = Date.now(); put(x.i, x.k, true);
+      else if (tied(w).length && !hand() && (Date.now() > turnAt || !queue.length)) {      // a new word takes the row of the settled one on show longest
+        const rest = on.map(word), settled = rest.filter((v) => state(v) !== "waiting"); swap((settled.length ? settled : rest).reduce((m, v) => (seenAt[v.id] < seenAt[m.id] ? v : m)).id, x.i);
       }
       head(); timer = setTimeout(() => tie(pace), pace);
     }
     async function look() {
-      if (busy || document.hidden || !inView) return; busy = true;
+      if (busy || paused || document.hidden || !inView) return; busy = true;
       try { const r = await fetch(Kam.API + "/activity", { cache: "no-cache" }), d = r.ok ? await r.json() : null; if (d?.words.length) { if (D && !calm.matches && Date.now() - read < 9e4) news(d); else if (!open) show(d); read = Date.now(); } } catch {} finally { busy = false; }
     }
-    el.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (!b) return; const was = open, k = b.dataset.k; open = was === k ? "" : k; for (const i of new Set([was, k].filter(Boolean).map((x) => x.split("|")[0]))) if (on.includes(i)) put(i); el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); });
+    el.addEventListener("click", (e) => { if (e.target.closest(".hold")) { paused = !paused; label(); still(); if (!paused) look(); return; } const b = e.target.closest("[data-k]"); if (!b) return; const was = open, k = b.dataset.k; open = was === k ? "" : k; for (const i of new Set([was, k].filter(Boolean).map((x) => x.split("|")[0]))) if (on.includes(i)) put(i); el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); });
     small.addEventListener("change", () => D && show(D));
-    return { all: () => D && all(), start: () => Kam.get("/activity").then((d) => { show(d); read = Date.parse(d.at);
-      new IntersectionObserver((es) => { inView = es.at(-1).isIntersecting; if (inView && Date.now() - read > 2e4) look(); }).observe(el); document.addEventListener("visibilitychange", () => { if (Date.now() - read > 2e4) look(); });
-      setInterval(look, 2e4); setInterval(() => { if (inView) { el.querySelectorAll("[data-at]").forEach((x) => { const s = ago(+x.dataset.at); if (x.textContent !== s) x.textContent = s; }); } }, 5000);
+    return { all: () => D && all(), start: () => Kam.get("/activity").then((d) => { still(); show(d); read = Date.parse(d.at);
+      new IntersectionObserver((es) => { inView = es.at(-1).isIntersecting; still(); if (inView && Date.now() - read > 2e4) look(); }).observe(el); document.addEventListener("visibilitychange", () => { if (Date.now() - read > 2e4) look(); });
+      setInterval(look, 2e4); setInterval(turn, 1000); document.fonts.ready.then(room); let wide = innerWidth; addEventListener("resize", () => { if (wide !== innerWidth) { wide = innerWidth; room(); } });
+      setInterval(() => { if (inView) { el.querySelectorAll("[data-at]").forEach((x) => { const s = ago(+x.dataset.at); if (x.textContent !== s) x.textContent = s; }); } }, 5000);
     }).catch(() => { el.hidden = true; }) };
   })();
   work.start();

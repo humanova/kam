@@ -33,6 +33,10 @@
 "Byzantine Greek phanárion",
 "Old Anatolian Turkish fenar"
 ],
+"kam:ety:0023": [
+"Tocharian tmāne",
+"Old Turkic tümen"
+],
 "kam:ety:0024": [
 "Ancient Greek limḗn",
 "Byzantine Greek limáni"
@@ -140,11 +144,18 @@
 "kam:ety:0084": [
 "Arabic zayt"
 ],
+"kam:ety:0085": [
+"Persian xarbuz"
+],
 "kam:ety:0088": [
 "Persian šōrbā"
 ],
 "kam:ety:0092": [
 "Armenian pʿetʿak"
+],
+"kam:ety:0093": [
+"Byzantine Greek anihtári",
+"Old Anatolian Turkish anıhtar"
 ],
 "kam:ety:0094": [
 "Greek πέραμα"
@@ -463,6 +474,9 @@
 "Persian jins",
 "Old Anatolian Turkish cins"
 ],
+"kam:ety:0311": [
+"Turkish coş- + -ku"
+],
 "kam:ety:0331": [
 "Persian dar + Arabic ḥāl",
 "Persian dar ḥāl",
@@ -550,6 +564,9 @@
 "kam:ety:0489": [
 "Arabic qahwa + Persian rang",
 "Ottoman Turkish kahve rengi"
+],
+"kam:ety:0490": [
+"Romanian Galați"
 ],
 "kam:ety:0491": [
 "Old Turkic qaɣan"
@@ -987,6 +1004,9 @@
 "Persian kārvān",
 "Old Anatolian Turkish karvan"
 ],
+"kam:ety:1234": [
+"Old Turkic tıŋla-"
+],
 "kam:ety:1235": [
 "Old Turkic yalga-"
 ],
@@ -1002,8 +1022,20 @@
 "kam:ety:1244": [
 "Old Turkic tuzak"
 ],
+"kam:ety:1245": [
+"Old Turkic kirpi"
+],
 "kam:ety:1247": [
 "Old Turkic otağ"
+],
+"kam:ety:1248": [
+"Persian kamar"
+],
+"kam:ety:1249": [
+"Persian anjīr"
+],
+"kam:ety:1250": [
+"Arabic ʿilāc"
 ],
 "kam:ety:1254": [
 "Old Turkic ugraş-"
@@ -1019,6 +1051,9 @@
 "kam:ety:1282": [
 "Old Anatolian Turkish soŋuç"
 ],
+"kam:ety:1283": [
+"Old Turkic uduz"
+],
 "kam:ety:1287": [
 "Old Turkic isit-"
 ],
@@ -1033,12 +1068,24 @@
 "Turkish depre-",
 "Turkish deprem"
 ],
+"kam:ety:1304": [
+"Turkish kaplu + bağa"
+],
 "kam:ety:1306": [
 "Greek tēle + Latin vīsiō",
 "French télévision"
 ],
 "kam:ety:1307": [
 "Old Turkic kurtul-"
+],
+"kam:ety:1309": [
+"Old Turkic ısır-"
+],
+"kam:ety:1312": [
+"Old Turkic ter + -le-"
+],
+"kam:ety:1313": [
+"Old Turkic tak-"
 ],
 "kam:ety:1315": [
 "Arabic ḥaḍara",
@@ -1047,12 +1094,143 @@
 "kam:ety:1319": [
 "Old Turkic köç"
 ],
+"kam:ety:1324": [
+"Greek pulítsa",
+"Old Anatolian Turkish bülüc"
+],
 "kam:ety:1326": [
 "Old Turkic kepeli",
 "Turkish kebelek"
 ],
+"kam:ety:1327": [
+"Persian kūy"
+],
+"kam:ety:1329": [
+"Turkish gürülde-",
+"Old Anatolian Turkish gürüldü"
+],
 "kam:ety:1333": [
 "Old Turkic tuy-",
 "Turkish duy- + -gu"
+],
+"kam:ety:1340": [
+"Turkish öğren-"
+],
+"kam:ety:1342": [
+"Greek domátes"
+],
+"kam:ety:1344": [
+"Karakhanid yası"
+],
+"kam:ety:1349": [
+"Middle Persian spāh",
+"Persian sipāh",
+"Persian sipāhī"
+],
+"kam:ety:2328": [
+"Turkic çap- + -gın",
+"Ottoman Turkish çapgın"
+],
+"kam:ety:2330": [
+"Arabic budalāʾ",
+"Ottoman Turkish büdela"
+],
+"kam:ety:2331": [
+"Greek keratás"
+],
+"kam:ety:2332": [
+"Greek angareía"
+],
+"kam:ety:2333": [
+"Persian xar-gala"
+],
+"kam:ety:2334": [
+"Greek astakós"
+],
+"kam:ety:2335": [
+"Persian jān-bāz"
+],
+"kam:ety:2336": [
+"Persian kūshk"
+],
+"kam:ety:2337": [
+"Ancient Greek oktapódion",
+"Greek htapódi",
+"Ottoman Turkish ıhtapot"
+],
+"kam:ety:2338": [
+"Persian chobān"
+],
+"kam:ety:2341": [
+"Persian chār-chūba",
+"Ottoman Turkish çerçive"
+],
+"kam:ety:2342": [
+"Medieval Greek kountoúra",
+"Ottoman Turkish kondura"
+],
+"kam:ety:2344": [
+"Arabic fustuq",
+"Old Anatolian Turkish fustuk"
+],
+"kam:ety:2345": [
+"Greek tsimpídi"
+],
+"kam:ety:2346": [
+"Persian qalb-zan",
+"Ottoman Turkish kalbezen"
+],
+"kam:ety:2347": [
+"Persian darbazīn",
+"Old Anatolian Turkish darabozan"
+],
+"kam:ety:2349": [
+"Greek metaprátis",
+"Ottoman Turkish matrabaz"
+],
+"kam:ety:2350": [
+"Persian bāzargān"
+],
+"kam:ety:2351": [
+"Italian ciarlatano",
+"French charlatan"
+],
+"kam:ety:2632": [
+"Greek skára",
+"Ottoman Turkish ıskara"
+],
+"kam:ety:2633": [
+"Ancient Greek kinára",
+"Greek anginára"
+],
+"kam:ety:2635": [
+"Italian baule"
+],
+"kam:ety:2637": [
+"Greek papás",
+"Turkish papas"
+],
+"kam:ety:2638": [
+"Persian parcham"
+],
+"kam:ety:2640": [
+"Arabic kabāb"
+],
+"kam:ety:2642": [
+"Persian jumbish",
+"Ottoman Turkish cünbiş"
+],
+"kam:ety:2644": [
+"Arabic khinzīr"
+],
+"kam:ety:2645": [
+"Persian kamāncha",
+"Ottoman Turkish kemançe"
+],
+"kam:ety:2769": [
+"Armenian avanak"
+],
+"kam:ety:2953": [
+"Arabic ibrīq"
 ]
 }

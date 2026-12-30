@@ -875,6 +875,20 @@ def _quarantined_bodies(con: sqlite3.Connection, work_id: str) -> dict[str, str]
 _STATS_CACHE: dict[str, tuple[tuple, dict[str, Any]]] = {}
 
 
+def read_again(record_ids: list[str]) -> set[str]:
+    """Of these old scan pages, those that have been read again since: the new reading stands beside the old one."""
+    old = [r for r in record_ids if ":reocr" not in r and not r.startswith(("modern_dict:", "open_chronicles:"))]
+    con = connect(create=False) if old else None
+    if con is None:
+        return set()
+    try:
+        return {r for r in old if con.execute("SELECT 1 FROM records WHERE record_id >= ? AND record_id < ? LIMIT 1", (f"{r}:reocr", f"{r}:reocs")).fetchone()}
+    except sqlite3.OperationalError:
+        return set()
+    finally:
+        con.close()
+
+
 def _db_state(path: Path) -> tuple:
     """What changes whenever the database file is written: size and time of the file and of its write-ahead log.
     An empty log counts as none: a reader creates one without writing anything."""

@@ -979,6 +979,10 @@ def search_corpus(
         seen_ids.add(rid)
         combined.append(item)
 
+    if not wid_clean:                                   # the old reading of a page gives way to the new one
+        replaced = overlay.read_again([h["record_id"] for h in combined])
+        combined = [h for h in combined if h["record_id"] not in replaced]
+
     def _hit_sort_key(item: dict[str, Any]) -> tuple[Any, ...]:
         df = item.get("date_from")
         tr = _tier_rank.get(item.get("tier") or "scholarship", 3)

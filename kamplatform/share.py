@@ -50,7 +50,7 @@ _STATUS_MARK = {
 # what kind of date a first dated text carries: (tr, en, short tr, short en), as Kam.LAYER
 _LAYER = {
     "copied": ("istinsah tarihi", "manuscript copy date", "istinsah", "copied"),
-    "composed": ("yazılış tarihi; nüshası daha geç", "composition date, later copy", "yazılış", "composed"),
+    "composed": ("telif tarihi; nüshası daha geç", "composition date, later copy", "telif", "composed"),
     "document": ("tarihli belge", "dated document", "belge", "document"),
     "published": ("basım tarihi", "print publication date", "basım", "published"),
 }
@@ -636,7 +636,7 @@ def _card_quote(prov: dict[str, Any], a: dict[str, Any], lemma: str, form: str, 
 
 _HEX = {"ink": "#111111", "dim": "#5c5c5c", "red": "#b8241a", "ok": "#1d6a45", "wait": "#8a5a00"}
 _CARD_LAYER = {
-    "copied": "nüshanın tarihi", "composed": "yazıldığı tarih; nüsha daha geç", "document": "belgenin tarihi",
+    "copied": "nüshanın tarihi", "composed": "telif tarihi; nüshası daha geç", "document": "belgenin tarihi",
     "published": "basıldığı tarih",
 }
 _AXIS_TICKS = (800, 1000, 1200, 1400, 1600, 1800, 2000)

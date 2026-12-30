@@ -31,6 +31,10 @@ from kamplatform import blocked_sources
 from kamplatform import config
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
+from kamplatform import dictionary_page
+from kamplatform import hit_index
+from kamplatform import example_line
+from kamplatform import open_questions
 from kamplatform import overlay as overlay_mod
 
 # ---------------------------------------------------------------------------
@@ -252,7 +256,7 @@ _NON_PRIMARY_WORK_SUBSTRS: tuple[str, ...] = (
     "durretul_mudiyye", "kipcak", "muhenna", "bahsayis", "houtsma", "meninski", "redhouse",
     "zenker", "kamus", "lehce", "vambery", "budagov", "pavet", "hindoglu", "ahteri",
     "burhan", "okyanus", "kieffer", "barbier", "rasanen", "sevortyan", "khalaj",
-    "steingass", "boerio", "ducange", "bub_gb_", "etymologisches", "opytslovariatiu",
+    "steingass", "boerio", "ducange", "kahane_tietze", "bub_gb_", "etymologisches", "opytslovariatiu",
 )
 
 # Modern editorial commentary / footnotes / back-of-book index noise (excluded from unreviewed primary history)
@@ -293,7 +297,7 @@ norm_lemma = pdb.norm_lemma
 # Raise this when stored pages can no longer be read by the code: none is shown until it is built again.
 ENTRY_VERSION = "v4"
 # Raise this when a change to the code changes what a word page says: a stored page is shown until its new one is ready.
-ENTRY_RULES = "6"
+ENTRY_RULES = "8"
 
 
 @functools.lru_cache(maxsize=1)
@@ -925,16 +929,67 @@ def _can_download_work(work_id: str, cache: dict[str, tuple[bool, str | None]]) 
     return ok, url
 
 
+_MAX_DICTIONARY_PAGES = 3000     # of one source, oldest dictionaries first; common words stand on more
+
+
+def _overlay_dictionary_pages(terms: list[str], words: list[str]) -> list[dict[str, Any]] | None:
+    """Every page of the re-read and modern dictionaries on which one of the terms may open an entry.
+
+    None without the side index: the caller then asks the ordinary search for the first few."""
+    con = overlay_mod.connect(create=False)
+    if con is None:
+        return None
+    out: list[dict[str, Any]] = []
+    try:
+        for source in ("reocr_ia", "modern_dict"):
+            q = overlay_mod._fts_query(terms if source == "reocr_ia" else words)
+            places = hit_index.top_rows(con, config.overlay_db_path(), q, limit=_MAX_DICTIONARY_PAGES, primary=False, source=source) if q else []
+            if places is None:
+                return None
+            for i in range(0, len(places), 400):
+                part = places[i : i + 400]
+                for r in con.execute(
+                    f"""SELECT record_id, work_id, headword, coalesce(body, transcription, '') AS text
+                        FROM records WHERE rowid IN ({','.join('?' * len(part))})""", part,
+                ):
+                    if r["headword"] or source == "reocr_ia" or any(dictionary_page.may_open(w, r["text"]) for w in words):
+                        out.append({"record_id": r["record_id"], "work_id": r["work_id"], "headword": r["headword"]})
+    except sqlite3.OperationalError:
+        return None
+    finally:
+        con.close()
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def _known_word_of(path: str, _state: tuple) -> Any:
+    try:
+        return dictionary_page.known_words(sqlite3.connect(f"file:{path}?mode=ro", uri=True, check_same_thread=False), "records_norm")
+    except sqlite3.Error:
+        return lambda _word: True
+
+
+def _known_word() -> Any:
+    """Tells whether a spelling is a word the corpus knows; accepts everything where there is no index to ask."""
+    path = corpus_config.norm_db()
+    try:
+        st = path.stat()
+    except OSError:
+        return lambda _word: True
+    return _known_word_of(str(path), (st.st_mtime_ns, st.st_size))
+
+
 def _fetch_dictionary_entries(
     lemma: str,
     match_re_all: re.Pattern[str],
     match_re_lat: re.Pattern[str],
     dl_cache: dict[str, tuple[bool, str | None]],
 ) -> list[dict[str, Any]]:
-    """Gather up to 7 clean verbatim dictionary entries from Kam's base + overlay lexicons."""
+    """The word's own entry in up to 7 dictionaries: never a neighbour, a passing mention or a page that was not read."""
     clean = lemma.strip()
     diach = bridge.older_shapes([clean])[0] if len(clean) >= 4 else []
     latin_terms = list(dict.fromkeys([clean] + diach[:3]))
+    words = [w for w in dict.fromkeys(t.strip().strip("=*") for t in latin_terms) if w]
     ara_terms: list[str] = []
     try:
         ara_terms = kottoman.ottoman_arabic_search_variants([clean], max_per_term=2, include_twins=True)[:4]
@@ -943,184 +998,116 @@ def _fetch_dictionary_entries(
     all_terms = list(dict.fromkeys(t for t in (latin_terms + ara_terms) if t and t.strip()))
 
     raw_hits: list[dict[str, Any]] = []
-    try:
-        ov_d = overlay_mod.search_overlay(all_terms, source="reocr_ia", limit=45, dated_only=False, primary_first=False)
-        raw_hits.extend(ov_d)
-    except Exception:
-        pass
-    try:
-        ov_m = overlay_mod.search_overlay(latin_terms, source="modern_dict", limit=35, dated_only=False, primary_first=False)
-        raw_hits.extend(ov_m)
-    except Exception:
-        pass
-    try:
-        base_d = bridge.search_corpus(latin_terms, tier="lexicon", dated_only=False, limit=40, public_restricted=False)
-        raw_hits.extend(base_d.get("hits") or [])
-    except Exception:
-        pass
-    if ara_terms:
-        try:
-            base_ar = bridge.search_corpus(ara_terms, tier="lexicon", dated_only=False, limit=25, public_restricted=False)
-            raw_hits.extend(base_ar.get("hits") or [])
-        except Exception:
-            pass
+    pages = _overlay_dictionary_pages(all_terms, latin_terms)
+    if pages is None:
+        for terms, source, limit in ((all_terms, "reocr_ia", 45), (latin_terms, "modern_dict", 35)):
+            try:
+                raw_hits.extend(overlay_mod.search_overlay(terms, source=source, limit=limit, dated_only=False, primary_first=False))
+            except Exception:
+                pass
+    else:
+        raw_hits.extend(pages)
+    for terms, limit in ((latin_terms, 40), (ara_terms, 25)):
+        if terms:
+            try:
+                raw_hits.extend(bridge.search_corpus(terms, tier="lexicon", dated_only=False, limit=limit, public_restricted=False).get("hits") or [])
+            except Exception:
+                pass
 
-    # Group by canonical dictionary catalog key (at most 1 crisp entry per dictionary!)
-    by_dict: dict[str, tuple[int, dict[str, Any]]] = {}
-    rows_by_key: dict[str, dict[str, Any]] = {}
     seen_rids: set[str] = set()
-    candidates: list[tuple[dict[str, Any], str, str, str, dict[str, Any]]] = []
+    candidates: list[tuple[dict[str, Any], str, str, dict[str, Any]]] = []
     for h in raw_hits:
         rid = str(h.get("record_id") or "")
         wid = str(h.get("work_id") or "")
         if not rid or rid in seen_rids or rid.startswith(("kaikki:", "wiktionary_refs:")):
             continue
         seen_rids.add(rid)
-
-        cat_match = None
-        cat_key = None
-        for pat, info in _DICT_CATALOG:
-            if pat in wid or pat in rid:
-                cat_key = info["short_name"]
-                cat_match = info
-                break
-        if cat_match and cat_key:
-            candidates.append((h, rid, wid, cat_key, cat_match))
-
+        cat = next((info for pat, info in _DICT_CATALOG if pat in wid or pat in rid), None)
+        if cat:
+            candidates.append((h, rid, wid, cat))
+    replaced = overlay_mod.read_again([c[1] for c in candidates])
+    candidates = [c for c in candidates if c[1] not in replaced]
     try:
         records = bridge.get_reading_rows([c[1] for c in candidates])
     except sqlite3.OperationalError:
         records = {}
 
-    for h, rid, wid, cat_key, cat_match in candidates:
-        # Only allow Ottoman Arabic guesses on dictionaries that genuinely print Ottoman/Turkic Arabic headwords!
-        active_re = match_re_all if cat_match.get("arabic_headwords") else match_re_lat
-
+    known = _known_word()
+    by_dict: dict[str, tuple[float, dict[str, Any]]] = {}      # one entry for each dictionary
+    rows_by_key: dict[str, dict[str, Any]] = {}
+    for h, rid, wid, cat in candidates:
+        key = cat["short_name"]
         rec = records.get(rid) or {}
         fields = rec.get("fields") or {}
         decoded = rec.get("decoded_fields") or {}
-
         hw = _clean_plain(fields.get("headword") or h.get("headword") or "")
-        structured_gloss = _clean_plain(
-            decoded.get("gloss") or fields.get("gloss") or decoded.get("translation") or fields.get("translation") or ""
-        )
-        full_body = _clean_plain(
-            decoded.get("body") or fields.get("body") or decoded.get("transcription") or fields.get("transcription")
-            or h.get("context") or ""
-        )
-        # Rejoin hyphenated line breaks BEFORE matching so e.g. `evren-\nsel` is never misread as `evren`!
-        full_body = re.sub(r"-\s*\n\s*", "", full_body)
-        # If the record has an explicit headword (e.g. Lehce-i Osmânî, Yeni Tarama, DLT Dizini),
-        # require the headword itself to match — never show the entry for `cezve` (`جذو`) as the entry for `kahve`!
+        gloss = _clean_plain(decoded.get("gloss") or fields.get("gloss") or decoded.get("translation") or fields.get("translation") or "")
+        body = _clean_plain(decoded.get("body") or fields.get("body") or decoded.get("transcription") or fields.get("transcription") or h.get("context") or "")
+        well_read = ":reocr-chandra2" in rid
+        own_words = words if key in dictionary_page.OLD_SPELLINGS or hw else words[:1]
+        # Only dictionaries that print Turkish headwords in Arabic letters are asked for the guessed Ottoman spellings
+        arabic = ara_terms if cat.get("arabic_headwords") else []
+        spelling = None
+
         if hw:
-            m_hw = active_re.search(hw)
-            if not m_hw:
+            exact = dictionary_page.same_headword(hw, own_words)
+            m = None if exact else match_re_all.match(hw) if arabic and _detect_script(hw) == "Arab" else None
+            if not exact and not (m and m.end() == len(hw)):
                 continue
+            text, score = gloss or body, 75.0 if gloss else 60.0
+        elif key in dictionary_page.SPELLING_LISTS:
+            spelling = dictionary_page.listed_spelling(body, clean)
+            if not spelling:
+                continue
+            text, score = spelling, 40.0
         else:
-            m_hw = None
-
-        txt = structured_gloss if (structured_gloss and m_hw) else (full_body or structured_gloss)
-        if not txt:
+            text = dictionary_page.read_entry(key, body, own_words, arabic, well_read=well_read) or ""
+            score = 40.0
+        if not text or not spelling and not dictionary_page.readable(text, clean, known):
             continue
-        m_txt = active_re.search(txt)
-        if not m_hw and not m_txt:
-            continue
-        # Reject OCR line-wrap false splits like `evren\nsel` (Turkish word `evrensel` broken across a line without hyphen)
-        if not m_hw and m_txt:
-            after_m = txt[m_txt.end() : m_txt.end() + 8]
-            if re.match(r"^\n(?:sel|sal|lik|lık|luk|lük|ci|cı|cu|cü|siz|sız|zın|zin|lar|ler)\b", after_m, re.I):
-                continue
-            if re.search(r"\b(?:ÖNSÖZ|SUNUŞ|kültür\s+birikim|kitap-okuma)\b", txt[:300], re.I):
-                continue
-
-        # Score: strongly prefer structured headword entries (`yeni_tarama:...:e37`, `dlt_tdk_dizin`, etc.) over buried gloss mentions
-        score = 0
-        if hw and norm_lemma(hw) == norm_lemma(clean):
-            score += 70
-        elif m_hw:
-            score += 55
-        elif re.search(rf"(?:^|\n)\s*(?:{active_re.pattern})\s*(?:[,.\[:;\-\(\s]|$)", full_body, re.I | re.U):
-            score += 40
-        elif m_txt and m_txt.start() < 90:
-            score += 20
-        else:
-            score += 5
-        if structured_gloss:
-            score += 18
-        if ":reocr-chandra2" in rid:
-            score += 15  # Prefer Chandra OCR 2 over legacy IA OCR
-        if len(txt) < 15:
-            score -= 12
-
-        prev = by_dict.get(cat_key)
+        headword = hw or spelling or dictionary_page.printed_headword(text, own_words) or clean
+        # A page read again is trusted more; of two entries the one that says more is taken
+        score += (15 if well_read else 0) + (8 if dictionary_page.marked(text, own_words) else 0) + (10 if dictionary_page.same_letters(headword, clean) else 0) + min(len(text), 120) / 12
+        prev = by_dict.get(key)
         if prev and prev[0] >= score:
             continue
 
-        # Extract focused verbatim gloss: structured gloss verbatim, OR forward-sliced from match start on multi-entry OCR pages!
-        truncated = False
-        if structured_gloss and m_hw:
-            gloss = structured_gloss
-            if len(gloss) > 280:
-                gloss = gloss[:275].rsplit(" ", 1)[0].strip()
-                truncated = True
-        else:
-            src_txt = full_body or txt
-            m = active_re.search(src_txt)
-            if m:
-                # Start at the line containing the match if it begins within 14 chars before the match (preserves headword!),
-                # otherwise start right at m.start() so we NEVER grab the tail of the previous dictionary entry!
-                ln_start = src_txt.rfind("\n", 0, m.start())
-                lo = (ln_start + 1) if (ln_start != -1 and (m.start() - (ln_start + 1)) <= 14) else m.start()
-                hi = min(len(src_txt), lo + 260)
-                if hi < len(src_txt):
-                    sp = src_txt.rfind(" ", m.end(), hi)
-                    if sp != -1 and sp > m.end():
-                        hi = sp
-                    truncated = True
-                gloss = src_txt[lo:hi].strip()
-                # Collapse stray line-break hyphenation in OCR glosses cleanly
-                gloss = re.sub(r"-\s*\n\s*", "", gloss)
-            else:
-                gloss = src_txt[:260].rsplit(" ", 1)[0].strip()
-                truncated = len(src_txt) > 260
-
-        script = _detect_script(gloss)
-        lang = cat_match["lang"]
+        shown, truncated = dictionary_page.shorten(text)
+        script = _detect_script(shown)
+        lang = cat["lang"]
         if script == "Arab" and lang not in ("ar", "fa", "ota"):
             lang = "ota"
-
         can_dl, _ = _can_download_work(wid, dl_cache)
-        quote_only = bool(cat_match["quote_only"] or not can_dl)
-        rows_by_key[cat_key] = rec.get("row") or {}
-
-        by_dict[cat_key] = (
-            score,
-            {
-                "line_id": rid,
-                "work_id": wid,
-                "short_name": cat_match["short_name"],
-                "full_title": cat_match["full_title"],
-                "year": cat_match["year"],
-                "covers_from": cat_match["covers_from"],
-                "covers_to": cat_match["covers_to"],
-                "headword": hw or (m_txt.group(0) if m_txt else clean),
-                "gloss": gloss,
-                "gloss_lang": lang,
-                "gloss_script": script,
-                "truncated": truncated,
-                "quote_only": quote_only,
-                "can_show_scan": False,
-            },
-        )
+        rows_by_key[key] = rec.get("row") or {}
+        item = {
+            "line_id": rid,
+            "work_id": wid,
+            "short_name": key,
+            "full_title": cat["full_title"],
+            "year": cat["year"],
+            "covers_from": cat["covers_from"],
+            "covers_to": cat["covers_to"],
+            "headword": headword,
+            "gloss": "" if spelling else shown,
+            "gloss_lang": lang,
+            "gloss_script": script,
+            "truncated": truncated,
+            "quote_only": bool(cat["quote_only"] or not can_dl),
+            "can_show_scan": False,
+        }
+        if spelling:
+            item["spelling_only"] = True
+        by_dict[key] = (score, item)
 
     # Scan rights touch the disk, so they are asked only for the entry each dictionary ends up with.
     for key, (_score, item) in by_dict.items():
         row = rows_by_key[key]
         item["can_show_scan"] = bool(row) and bridge.can_serve_scan_crop(row)[0]
 
-    items = [v[1] for v in by_dict.values()]
+    # Where more than seven have the word, a bare spelling goes before a meaning does
+    items = sorted((v[1] for v in by_dict.values()), key=lambda x: (bool(x.get("spelling_only")), x.get("covers_from") or x.get("year") or 9999, x.get("year") or 9999))[:7]
     items.sort(key=lambda x: (x.get("covers_from") or x.get("year") or 9999, x.get("year") or 9999))
-    return items[:7]
+    return items
 
 
 def _extract_cognates(con: sqlite3.Connection, lemma: str, claims: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1167,6 +1154,30 @@ def _extract_cognates(con: sqlite3.Connection, lemma: str, claims: list[dict[str
     except Exception:
         pass
     return out
+
+
+def _earliest_reviewed(lines: list[dict[str, Any]], claims: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The oldest dated line that has been read and found right. A line only search has found may be another word, so it
+    never dates the word; an upheld finding does, even where its line is not among the few that `lines` holds."""
+    found = [ln for ln in lines if ln["status"] == "reviewed" and ln.get("display_year") is not None]
+    listed = {ln["line_id"] for ln in found}
+    for c in claims:
+        if (c["claim_type"] != "attestation" or c["status"] != "corroborated" or c.get("date_from") is None
+                or c.get("record_id") in listed):
+            continue
+        wid, sid = c.get("work_id") or "", c.get("source_id") or ""
+        prov = pdb.jload(c.get("provenance_json"), {}) or {}
+        layers = prov.get("manifest_layers") or {}
+        composed, copied = {"from": c["date_from"], "to": c.get("date_to")}, layers.get("copied") or {}
+        if c.get("date_layer") != "composed":
+            composed, copied = {}, composed
+        found.append({
+            "display_year": c["date_from"],
+            "composed_from": composed.get("from"), "composed_to": composed.get("to"),
+            "copy_from": copied.get("from"), "copy_to": copied.get("to"),
+            "work": parse_work_citation(wid, sid, prov.get("work_title"), kmf.manifest_for(wid, sid)),
+        })
+    return min(found, key=lambda ln: ln["display_year"], default=None)
 
 
 # ---------------------------------------------------------------------------
@@ -1350,6 +1361,7 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
     scan_embeds_used = 0
 
     buckets = tl.get("buckets") or {}
+    known = _known_word()
 
     for b_label, p_key, span_from, span_to in PERIOD_ORDER:
         bdata = buckets.get(b_label) or {}
@@ -1410,7 +1422,7 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
                 continue
 
             raw_ctx = str(item.get("context") or "")
-            seg_res = build_line_segments(raw_ctx, match_re)
+            seg_res = build_line_segments(example_line.clean(raw_ctx, wid), match_re)
             # If snippet truncated before the match (e.g. page-start truncation like Neşrî p. 285), fetch full record body once!
             if seg_res is None:
                 try:
@@ -1422,9 +1434,12 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
                             dec.get("transcription") or dec.get("transliteration") or dec.get("body")
                             or fld.get("transcription") or fld.get("transliteration") or fld.get("body") or ""
                         )
-                        seg_res = build_line_segments(full_txt, match_re)
+                        seg_res = build_line_segments(example_line.clean(full_txt, wid), match_re)
                 except Exception:
                     seg_res = None
+            checked = rid in claim_by_rid or rid in cur_valid_rids
+            if seg_res is None and checked:      # somebody read this line: it stays, with whatever is printed around it
+                seg_res = build_line_segments(raw_ctx, match_re)
             if seg_res is None:
                 continue
 
@@ -1433,7 +1448,7 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
                 continue
             win_text = "".join(s["t"] for s in segs)
             # Exclude modern editorial footnotes, back-of-book index lines, and modern Qur'an commentary notes
-            if rid not in claim_by_rid and rid not in cur_valid_rids and _EDITORIAL_NOISE_RE.search(win_text):
+            if not checked and (_EDITORIAL_NOISE_RE.search(win_text) or example_line.unusable(win_text, wid, p_key, known)):
                 continue
 
             mf = kmf.manifest_for(wid, sid)
@@ -1682,6 +1697,7 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
                     "tr": _clean_plain(g.get("tr") or g.get("en")),
                     "en": _clean_plain(g.get("en") or g.get("tr")),
                     "kind": str(g.get("kind") or "unattested_sense"),
+                    "for_readers": open_questions.for_readers(g),
                 })
 
     # Senses from semantic_shift claims or curated line sense tags
@@ -1747,7 +1763,7 @@ def build_word_entry(con: sqlite3.Connection, lemma: str) -> dict[str, Any]:
     else:
         entry_status = "bare"
 
-    earliest_line = history_lines[0] if history_lines else None
+    earliest_line = _earliest_reviewed(history_lines, claim_rows)
 
     entry: dict[str, Any] = {
         "lemma": clean,

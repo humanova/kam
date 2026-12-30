@@ -173,8 +173,29 @@ def test_evren_14_point_entry_contract_and_snapshot_cache(word_client):
     r2 = client.get("/api/v1/words/evren?entry_only=true")
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
     assert r2.status_code == 200
-    assert r2.json()["entry"]["earliest_year"] == 1069
+    assert r2.json()["entry"]["lines"][0]["display_year"] == 1069
+    # nobody has read that line here, so it does not date the word
+    assert first["status"] == "unreviewed"
+    assert r2.json()["entry"]["earliest_year"] is None and r2.json()["entry"]["earliest_work"] is None
     assert elapsed_ms < 100.0, f"Cached entry_only took {elapsed_ms:.1f}ms"
+
+
+def test_only_a_read_line_dates_the_word():
+    line = lambda rid, year, status: {"line_id": rid, "display_year": year, "status": status, "composed_from": year, "composed_to": year,
+                                      "copy_from": None, "copy_to": None, "work": {"work_id": rid}}
+    claim = {"claim_type": "attestation", "status": "corroborated", "record_id": "src:w:9", "work_id": "src:w", "source_id": "src",
+             "date_from": 930, "date_to": 931, "date_layer": "copied", "provenance_json": "{}"}
+    lines = [line("a", 1069, "unreviewed"), line("b", 1300, "reviewed"), line("c", 1400, "reviewed")]
+    pick = word_entry._earliest_reviewed
+
+    assert pick(lines, [])["line_id"] == "b"                                    # what search found is passed over
+    assert pick(lines[:1], []) is None                                          # and alone gives no date at all
+    assert pick([line("d", None, "reviewed")], []) is None
+    first = pick(lines, [claim])                                                # an upheld finding counts though its line is not listed
+    assert (first["display_year"], first["copy_from"], first["copy_to"], first["composed_from"]) == (930, 930, 931, None)
+    assert pick(lines, [{**claim, "date_layer": "composed"}])["composed_from"] == 930
+    for other in ({"status": "weakened"}, {"status": "refuted"}, {"claim_type": "etymology"}, {"date_from": None}):
+        assert pick(lines, [{**claim, **other}])["line_id"] == "b", other
 
 
 def test_boga_no_false_prefix_matches_and_suggest_endpoint(word_client):

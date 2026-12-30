@@ -237,7 +237,7 @@ TOOLS: list[dict[str, Any]] = [
                 "settled_fact": {"type": "object", "additionalProperties": True, "description": "{scope_type: work|source|lemma|record, scope_key, category: date_bound|base_manuscript|persian_section|orthography|modernised_recension|homograph_trap|proper_name_trap|negative_search, title, summary, evidence_record_ids}"},
                 "curation": {
                     "type": "object",
-                    "description": "For word_curate: {lemma, line_verdicts: [{line_id, verdict, sense_tr?, sense_en?}], origin_brief?: {tr, en, root_or_etymon?, confidence?, source_record_id?, gaps?}}",
+                    "description": "For word_curate: {lemma, line_verdicts: [{line_id, verdict, sense_tr?, sense_en?}], origin_brief?: as in kam_curate_word}",
                     "additionalProperties": True,
                 },
                 "lease_next": {"type": "boolean", "default": False, "description": "Bring the next task of the same kind"},
@@ -253,7 +253,7 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "lemma": {"type": "string"},
                 "line_verdicts": {"type": "array", "items": {"type": "object", "additionalProperties": True}, "description": "[{line_id, verdict, sense_tr?, sense_en?, note?}]"},
-                "origin_brief": {"type": "object", "additionalProperties": True, "description": "{tr, en, origin_language?, root_or_etymon?, confidence?, source_record_id?, gaps?} or {action: 'approve'}"},
+                "origin_brief": {"type": "object", "additionalProperties": True, "description": "{tr, en, origin_language?, root_or_etymon?, confidence?, source_record_id?, gaps?: [{tr, en, kind?}]} or {action: 'approve'}. A gap is printed on the word's page: one sentence telling a reader what is not known about the word. Notes for other agents (homographs left out, bad scans, what to search next) take kind 'working_note' and stay off the page."},
                 "task_id": {"type": "string"},
                 "lease_token": {"type": "string"},
             },

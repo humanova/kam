@@ -127,14 +127,40 @@ def _original_url(work_id: str) -> str | None:
     return rights.original_link(work_id, (work or {}).get("url"))
 
 
+# Inscriptions, registers, decrees and fragments carry a date, but nobody "composed" them as a work.
+_INSCRIPTIONS = ("bitig:", "runiform:", "turkicacademy:katalog:")
+_DOCUMENTS = ("kadi_sicilleri:", "ia_cleared:akgunduz_", "vatec:")
+_PRINT_ERA = 1800
+
+
+def _date_kind(ln: dict[str, Any]) -> str:
+    """What the main date of a line dates: "dated" (an inscription or document), "published" (a printed work) or "composed"."""
+    wid, basis = str((ln.get("work") or {}).get("work_id") or ""), str(ln.get("date_basis") or "")
+    start, copy = ln.get("composed_from"), ln.get("copy_from")
+    if not wid or wid.startswith(_INSCRIPTIONS + _DOCUMENTS):
+        return "dated"
+    if basis.startswith("publication") or (start and start == copy and start >= _PRINT_ERA):
+        return "published"
+    if basis == "colophon" and copy in (None, start):    # the scribe's date: when the work was composed is not known
+        return "dated"
+    return "composed"
+
+
 def _dates(ln: dict[str, Any]) -> tuple[str, str]:
-    """When the work was written and when the surviving copies were made, kept apart."""
+    """When the work was composed and when the surviving copies were made, kept apart; one date for prints, inscriptions and documents."""
+    kind = _date_kind(ln)
+    start, end, cf, ct = (ln.get(k) for k in ("composed_from", "composed_to", "copy_from", "copy_to"))
+    if kind != "composed":
+        years = [y for y in (start, end, cf, ct) if y]
+        if not years:
+            return "", ""
+        y = _years(min(years), max(years))
+        return (f"yayımı: {y}", f"published {y}") if kind == "published" else (f"tarihi: {y}", f"dated {y}")
     tr, en = [], []
-    if ln.get("composed_from"):
-        y = _years(ln["composed_from"], ln.get("composed_to"))
-        tr.append(f"yazılışı: {y}"); en.append(f"written {y}")
-    cf, ct = ln.get("copy_from"), ln.get("copy_to")
-    if cf and (cf, ct) != (ln.get("composed_from"), ln.get("composed_to")):
+    if start:
+        y = _years(start, end)
+        tr.append(f"telif: {y}"); en.append(f"written {y}")
+    if cf and (cf, ct) != (start, end):
         y, one = _years(cf, ct), ct in (None, cf)
         tr.append(f"eldeki {'nüsha' if one else 'nüshalar'}: {y}"); en.append(f"surviving {'copy' if one else 'copies'}: {y}")
     return " · ".join(tr), " · ".join(en)
@@ -224,7 +250,6 @@ _ICON = {
     "lines": '<path d="M4 6h16M4 12h16M4 18h10"/>',
     "book": '<path d="M12 6.500C9.500 5 6.500 4.800 3.500 5.500v13c3-.700 6-.500 8.500 1 2.500-1.500 5.500-1.700 8.500-1v-13c-3-.700-6-.500-8.500 1zM12 6.500v13"/>',
     "pdf": '<path d="M6 3.500h8l4 4v13H6zM14 3.500v4h4M9 12h6M9 16h6"/>',
-    "down": '<path d="M12 4v11M8 11.500l4 4 4-4M5 19.500h14"/>',
     "flag": '<path d="M6 21V4M6 4.500h12l-2.500 4 2.500 4H6"/>',
 }
 _CHIP = {      # status of a finding: mark, colour class, words
@@ -609,7 +634,7 @@ def _held(ln: dict[str, Any], f: dict[str, Any]) -> bool:
     return ln.get("status") == "reviewed"
 
 
-def _found_line(c: dict[str, Any], lemma: str, downloads: dict[str, Any]) -> dict[str, Any] | None:
+def _found_line(c: dict[str, Any], lemma: str) -> dict[str, Any] | None:
     """An upheld old text that the stored entry does not list, in the shape of its lines."""
     from kamcorpus import manifest as kmf
     from kamplatform import word_entry
@@ -634,7 +659,6 @@ def _found_line(c: dict[str, Any], lemma: str, downloads: dict[str, Any]) -> dic
         ln.update(composed_from=c["date_from"], composed_to=c["date_to"], copy_from=copied.get("from"), copy_to=copied.get("to"))
     else:
         ln.update(copy_from=c["date_from"], copy_to=c["date_to"])
-    ln["can_download"], ln["download_url"] = word_entry._can_download_work(wid, downloads) if wid else (False, None)
     return ln
 
 
@@ -649,9 +673,8 @@ def _reviewed_lines(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any])
         seen.add(ln.get("claim_id"))
         if held and held[-1] is ln:
             seen.add(ln.get("line_id"))
-    downloads: dict[str, Any] = {}
     for rid, c in texts.items():
-        if c["claim_id"] not in seen and rid not in seen and (ln := _found_line(c, h["lemma"], downloads)):
+        if c["claim_id"] not in seen and rid not in seen and (ln := _found_line(c, h["lemma"])):
             held.append(ln)
     year = lambda ln: ln.get("display_year") or 9999
     return sorted(held, key=year), sorted(rest, key=year)
@@ -686,6 +709,8 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
         rows.append(" · ".join(where))
     d_tr, d_en = _dates(ln)
     basis = _BASIS.get(ln.get("date_basis") or "")
+    if ln.get("date_basis") == "colophon" and str(w.get("work_id") or "").startswith(_INSCRIPTIONS):
+        basis = ("yazıtta verilen tarih", "date given in the inscription")
     if d_tr:
         rows.append(_both(f"{d_tr}{' · ' + basis[0] if basis else ''}", f"{d_en}{' · ' + basis[1] if basis else ''}"))
     scan = ln.get("scan") or {}
@@ -701,8 +726,6 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
         k_tr, k_en = _num(k)
         href = _search_href(lemma, date_from=span[0], date_to=span[1]) if span else _search_href(lemma)
         links += f'<a href="{_e(href)}">{_icon("find")}{_both(f"Bu dönemden {k_tr} satır daha", f"{k_en} more from this period")}</a>'
-    if ln.get("can_download") and ln.get("download_url"):
-        links += f'<a href="{_e(ln["download_url"])}">{_icon("down")}{_both("Metni indir", "Download text")}</a>'
     links += _originals(w.get("work_id"), ln.get("line_id"))
     links += _flag_menu(ln.get("line_id") or "")
     y = ln.get("display_year")
@@ -757,6 +780,8 @@ def _history(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
                  f'<div class="pan" id="hits"><p class="fine">{_both("Arama sonuçlarını henüz kimse incelemedi; aralarında başka bir sözcük ya da özel ad bulunabilir.", "Nobody has read what search found; it could be another word or a name.")}</p>'
                  f'<ol class="hist">{rows}</ol>{called}</div>')
     for g in entry.get("gaps") or []:
+        if not g.get("for_readers", True):
+            continue
         tail += f'<p class="gap">{_both(g.get("tr"), g.get("en"))}</p>'
     return f'<section id="history">{_h2("Tarihî tanıklar", "Attestations")}{body}{tail}</section>'
 
@@ -801,9 +826,10 @@ def _dictionaries(entry: dict[str, Any]) -> str:
             scan = (f'<details class="sc"><summary>{_both("Basılı sayfa", "Printed page")}</summary>'
                     f'<img class="scan" src="{_e(url)}" loading="lazy" alt="" onerror="this.closest(\'details\').remove()"></details>')
         more = " …" if (cut or d.get("truncated")) else ""
+        said = f"<bdi>{_e(gloss)}{more}</bdi>" if not d.get("spelling_only") else _both("yazımıyla yer alır", "listed with this spelling")
         rows.append(
             f'<li><span class="yr">{_e(d.get("year") or "")}</span><div><b>{_e(share.dictionary_name(d))}</b>'
-            f'{f" <small>{_both(*lang)}</small>" if lang else ""}<p><b>{_bdi(d.get("headword"))}</b> <bdi>{_e(gloss)}{more}</bdi></p>{scan}</div></li>')
+            f'{f" <small>{_both(*lang)}</small>" if lang else ""}<p><b>{_bdi(d.get("headword"))}</b> {said}</p>{scan}</div></li>')
     forms = [x.get("form") for x in entry.get("older_spellings") or [] if x.get("form")]
     old = f'<p>{_both("Eski yazılışları", "Older spellings")}: <i>{" · ".join(_bdi(x) for x in forms[:12])}</i></p>' if forms else ""
     note = _both("Maddeler, basılı sözlüklerin taranmış sayfalarından otomatik olarak okunmuştur; yıl, basım yılıdır. Okuma yanlışları bulunabilir.",
@@ -815,9 +841,9 @@ def _sources(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any]) -> str
     rows = ""
     for s in entry.get("sources") or []:
         ed = ", ".join(str(x) for x in (s.get("editor"), s.get("edition_year")) if x)
-        right = (f'<a class="txt" href="{_e(s["download_url"])}">{_icon("down")}{_both("Metin", "Text")}</a>' if s.get("can_download") and s.get("download_url")
-                 else f'<small class="txt">{_both("indirilemez", "not offered")}</small>')
-        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span><span class="get">{right}{_originals(s.get("work_id"))}</span></li>'
+        links = _originals(s.get("work_id"))
+        links = f'<span class="get">{links}</span>' if links else ""
+        rows += f'<li><span>{_work(s)}{f" <small>{_e(ed)}</small>" if ed else ""}</span>{links}</li>'
     ids = "".join(f'<li><span>{_both(*_KIND.get(c["claim_type"], ("", "")))} <small class="id">{_e(c["claim_id"])}</small></span>'
                   f'<a href="/api/v1/claims/{urlquote(c["claim_id"], safe="")}/citation">JSON-LD</a></li>' for c in f["claims"].values() if c["status"] == "corroborated")
     return (

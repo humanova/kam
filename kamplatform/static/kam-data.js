@@ -96,7 +96,7 @@
 
   const LAYER = {
     copied: { en: "manuscript copy date", tr: "istinsah tarihi", short_en: "copied", short_tr: "istinsah" },
-    composed: { en: "composition date, later copy", tr: "yazılış tarihi; nüshası daha geç", short_en: "composed", short_tr: "yazılış" },
+    composed: { en: "composition date, later copy", tr: "telif tarihi; nüshası daha geç", short_en: "composed", short_tr: "telif" },
     document: { en: "dated document", tr: "tarihli belge", short_en: "document", short_tr: "belge" },
     published: { en: "print publication date", tr: "basım tarihi", short_en: "published", short_tr: "basım" },
   };

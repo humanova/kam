@@ -308,7 +308,7 @@ def dossier(d: dict[str, Any]) -> list[str]:
         out.append(f"## Origin ({o.get('status')}{', ' + o['claim_id'] if o.get('claim_id') else ''})")
         out.append(f"    {_flat(o.get('en') or o.get('tr'), 900)}")
     for g in e.get("gaps") or []:
-        out.append(f"open question: {_flat(g.get('en') or g.get('tr') or g, 400)}")
+        out.append(f"{'open question' if g.get('for_readers', True) else 'working note'}: {_flat(g.get('en') or g.get('tr') or g, 400)}")
     if e.get("lines"):
         out.append("## Dated lines found by machine, one or two a period (unreviewed ones may be another word, a name or an editor's words)")
         for x in e["lines"]:
@@ -322,7 +322,7 @@ def dossier(d: dict[str, Any]) -> list[str]:
     if e.get("dictionaries"):
         out.append("## Dictionary entries")
         for x in e["dictionaries"]:
-            out.append(f"* {x['line_id']} | {x.get('short_name')} {x.get('year') or ''} | {x.get('headword')}: {_flat(x.get('gloss') or '', 420)}")
+            out.append(f"* {x['line_id']} | {x.get('short_name')} {x.get('year') or ''} | {x.get('headword')}: {'(spelling list, no meaning given)' if x.get('spelling_only') else _flat(x.get('gloss') or '', 420)}")
     if e.get("senses"):
         out.append("## Senses: " + "; ".join(f"{_flat(s.get('en') or s.get('tr') or '', 120)} ({s.get('from') or '?'})" for s in e["senses"]))
     cog = [f"{x.get('language')} {x.get('form')}{'?' if x.get('doubtful') else ''}" for x in e.get("cognates") or []]

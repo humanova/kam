@@ -342,12 +342,15 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     }
     return p;
   }
-  function writeUrl(st, push) {
+  function query(st) {
     const sp = new URLSearchParams();
     if (st.q) sp.set("q", st.q);
     if (st.mode !== "fts") sp.set("mode", st.mode);
     for (const [k, v] of activeParams(st)) sp.set(k, v);
-    const qs = sp.toString(), url = "/search" + (qs ? "?" + qs : "");
+    return sp.toString();
+  }
+  function writeUrl(st, push) {
+    const qs = query(st), url = "/search" + (qs ? "?" + qs : "");
     const now = new URLSearchParams(location.search); now.delete("lang");
     if (push && now.toString() !== qs) history.pushState(null, "", url); else history.replaceState(null, "", url);
   }
@@ -854,7 +857,14 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     }
   });
   $("#results").addEventListener("toggle", (e) => { if (e.target.matches?.(".src-panel") && !wide.matches) e.target.dataset.touched = "1"; }, true);
-  addEventListener("popstate", () => { const st = readUrl(); filtersOpen = hasFilters(st); run(st, { push: false }); });
+  addEventListener("popstate", () => {
+    const sp = new URLSearchParams(location.search), line = sp.get("record");
+    if (line) return void openInspector(line, sp.get("find") || "", null, false);
+    if (dialog.open) dialog.close();
+    const st = readUrl();
+    if (cur && query(st) === query(cur)) return;   // only the line was closed: the results stay as they were
+    filtersOpen = hasFilters(st); run(st, { push: false });
+  });
 
   /* ---------- the line, opened ---------- */
   const dialog = $("#inspector");
@@ -862,8 +872,12 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   let ins = null; // { id, needle, opener }
   $("#ins-close").onclick = () => dialog.close();
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;   // the event comes late: Forward may have opened the line again
     const o = ins?.opener, id = ins?.id, url = ins?.back; ins = null; delete $("#ins-body").dataset.line;
-    if (new URLSearchParams(location.search).has("record")) history.replaceState(null, "", url && !new URL(url).searchParams.has("record") ? url : "/search");
+    if (new URLSearchParams(location.search).has("record")) {
+      if (history.state?.line) history.back();   // the step that opening the line added
+      else history.replaceState(null, "", url && !new URL(url).searchParams.has("record") ? url : "/search");
+    }
     const back = o && o.isConnected ? o : [...document.querySelectorAll("[data-inspect]")].find((b) => b.dataset.inspect === id);
     back?.focus();
   });
@@ -980,11 +994,12 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
       show(0);
     }
   }
-  async function openInspector(recordId, needle, opener) {
-    // the address names the open line, so it can be sent to someone or cited; closing the line gives the search its address back
+  async function openInspector(recordId, needle, opener, step = true) {
+    // the address names the open line, so it can be sent to someone or cited; opening it is a step of its own, so Back returns to the results
     const back = dialog.open ? ins?.back : location.href;
     ins = { id: recordId, needle, opener: opener || ins?.opener || document.activeElement, back };
-    history.replaceState(null, "", "/search?" + new URLSearchParams([["record", recordId], ...(needle ? [["find", needle]] : [])]));
+    const url = "/search?" + new URLSearchParams([["record", recordId], ...(needle ? [["find", needle]] : [])]);
+    if (step && !dialog.open) history.pushState({ line: true }, "", url); else history.replaceState(history.state, "", url);
     if (!dialog.open) {
       dialog.classList.add("narrow");
       $("#ins-title").textContent = T("Opening the line…", "Satır açılıyor…"); $("#ins-sub").textContent = "";
@@ -1010,11 +1025,11 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   filtersOpen = hasFilters(cur);
   renderChrome();
   // /search?record=<id>&find=<word> opens one line, so another page can point at its exact source
-  const asked = new URLSearchParams(location.search), askedId = (asked.get("record") || "").trim();
+  const asked = new URLSearchParams(location.search), askedId = (asked.get("record") || "").trim(), came = history.state;
   run(cur, { push: false });
   if (askedId) {
-    history.replaceState(null, "", "/search?" + new URLSearchParams([["record", askedId], ...(asked.get("find") ? [["find", asked.get("find")]] : [])]));
-    openInspector(askedId, asked.get("find") || "");
+    history.replaceState(came, "", "/search?" + new URLSearchParams([["record", askedId], ...(asked.get("find") ? [["find", asked.get("find")]] : [])]));
+    openInspector(askedId, asked.get("find") || "", null, false);
   }
 })();
 setTimeout(window.kamShow);   // after what the ready data has set off

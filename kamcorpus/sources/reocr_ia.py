@@ -1343,9 +1343,32 @@ def split_page_images(img, layout: str, xmax_frac: float = 1.0, vert_tiles: int 
     elif layout == "2col_rtl":
         cols, rmeta = split_2col_rtl(img)
         meta.update(rmeta)
+    elif layout == "3col":
+        g1 = find_gutter_x(img, 0.27, 0.42)
+        g2 = find_gutter_x(img, 0.58, 0.73)
+        pad = max(8, w // 150)
+        meta["gutters_x"] = [g1, g2]
+        cols = [
+            img.crop((0, 0, min(w, g1 + pad), h)),
+            img.crop((max(0, g1 - pad), 0, min(w, g2 + pad), h)),
+            img.crop((max(0, g2 - pad), 0, w, h)),
+        ]
     elif layout == "3col_rtl":
         cols, rmeta = split_3col_rtl(img)
         meta.update(rmeta)
+    elif layout == "4col":                # a double spread of two-column pages, left page first (e.g. Budagov)
+        halves = [img]
+        if w > h * 1.05:
+            gx = find_gutter_x(img, 0.44, 0.56)
+            meta["gutter_x"] = gx
+            halves = [img.crop((0, 0, gx, h)), img.crop((gx, 0, w, h))]
+        cols = []
+        for half in halves:
+            hw, hh = half.size
+            sub_g = find_gutter_x(half, 0.40, 0.60)
+            pad = max(6, hw // 150)
+            cols += [half.crop((0, 0, min(hw, sub_g + pad), hh)), half.crop((max(0, sub_g - pad), 0, hw, hh))]
+            meta.setdefault("sub_gutters_x", []).append(sub_g)
     elif layout == "4col_rtl":            # a double spread of two-column pages, right page first
         halves = [img]
         if w > h * 1.05:

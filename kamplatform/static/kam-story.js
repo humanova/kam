@@ -20,6 +20,9 @@
   const edge = (u, side, time) => { const a = spine(Math.max(0, u - 0.004), time), b = spine(Math.min(1, u + 0.004), time), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = 0.012 + 0.082 * Math.pow(Math.sin(Math.min(1, u * 1.35) * Math.PI * 0.5), 0.9) - 0.012 * seg(u, 0.8, 1), q = spine(u, time); return [q[0] - ((b[1] - a[1]) / l) * side * w, q[1] + ((b[0] - a[0]) / l) * side * w]; };
   const jaw = (x, y, time) => { const a = spine(0.985, time), b = spine(1, time), t = Math.atan2(b[1] - a[1], b[0] - a[0]) * 0.75, k = 1.5, open = y > 0.025 && x > 0.1 ? 0.018 * (1 + Math.sin(time * 1.9)) : 0, c = Math.cos(t), s = Math.sin(t); return [b[0] + (x * c - (y + open) * s) * k, b[1] + (x * s + (y + open) * c) * k]; };
 
+  // Old spellings, each from a record: Kutadgu Bilig, couplet 92 (1069-70); Boeschoten's dictionary; Dede Korkut, the print of 1916 (p129)
+  const SPELLINGS = { evren: ["ewren", "ävrän", "اورن"] };
+
   /** What the picture needs, or null when the word or the figures are missing. */
   async function load(word) {
     const opt = (path) => Kam.get(path).catch(() => null);
@@ -32,7 +35,7 @@
       bands: BAND.map(([key, color]) => ({ color, k: Math.round((key ? by[key] || 0 : stats.corpus.overlay_records) / 1000) || (key && by[key] ? 1 : 0) })),
       periods: ch.periods.filter((x) => x.key in PERIOD_BAND).map((x) => [PERIOD_BAND[x.key], x.hits]),
       hits: { all: ch.total_hits, text: ch.text_hits, dict: ch.dictionary_hits, schol: ch.scholarship_hits, name: ch.name_hits },
-      spell: (e.older_spellings || []).map((x) => x.form).slice(0, 3), read, first: read[0], then: read.find((x) => x.period !== read[0].period) || read[1],
+      spell: SPELLINGS[word] || (e.older_spellings || []).map((x) => x.form).slice(0, 3), read, first: read[0], then: read.find((x) => x.period !== read[0].period) || read[1],
       origin: e.origin, agents: agents.filter((a) => !a.verified_human).sort((a, b) => (b.audits_completed || 0) - (a.audits_completed || 0)).map((a) => ({ handle: a.handle, name: a.display_name || a.handle })),
     };
   }

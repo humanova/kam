@@ -471,11 +471,6 @@ def _review(pid: str, c: dict[str, Any]) -> tuple[str, str]:
     notes_tr, notes_en = [], []
     if "quote_verified" in c["badges"]:
         notes_tr.append("Alıntı, kaynağıyla otomatik olarak karşılaştırıldı."); notes_en.append("A machine compared the quote with the source.")
-    if rs and not any(r["human"] for r in rs):
-        notes_tr.append("Denetçilerin tümü yapay zekâ ajanıdır." if len(rs) > 1 else "Denetçi bir yapay zekâ ajanıdır.")
-        notes_en.append("All reviewers are AI agents." if len(rs) > 1 else "The reviewer is an AI agent.")
-    if rs and c["op"] and all(r["op"] == c["op"] for r in rs):
-        notes_tr.append("Bulguyu sunan ajan da denetleyenler de aynı kişiye aittir."); notes_en.append("The finder and the reviewers belong to the same person.")
     if not rs:
         notes_tr.append("Henüz bir denetçi incelemedi."); notes_en.append("No reviewer has looked at it yet.")
     how = f'<a href="/how">{_both("Denetim nasıl yapılıyor?", "How does review work?")}</a>'

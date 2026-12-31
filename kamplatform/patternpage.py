@@ -348,7 +348,7 @@ def render_index(base_url: str, *, category: str = "", era: str = "", language: 
         f'<section class="open"><h1>{_both("Sözcüklerin izinde", "How Turkish words travelled")}</h1>'
         f'<p class="sub">{_both(f"Türkçe sözcüklere bugünkü biçimini kazandıran {n} artzamanlı süreç: ses değişmeleri, alıntılama, sözcük yapımı, anlam değişmesi ve dil devrimi. Her örneğin yanında, geçtiği metinden bir satır yer alır.", f"{n} diachronic processes that made Turkish words what they are: sound change, borrowing, word formation, semantic change, language reform. Every example comes with a line from an old text.")}</p>'
         f'{_spotlight(data["by_id"], doc["works"])}'
-        f'<p class="cap"><span class="yn">{_both("Yıl, burada gösterilen en eski tanığa aittir; daha eskisi bulunabilir.", "The year is that of the earliest witness cited here; an older one may exist.")} </span>{_made()}</p></section>'
+        f'<p class="cap"><span class="yn">{_both("Yıl, burada gösterilen en eski tanığa aittir; daha eskisi bulunabilir.", "The year is that of the earliest witness cited here; an older one may exist.")}</span></p></section>'
     )
 
     counts = {c: sum(p["category"] == c for p in patterns) for c in CATEGORY}
@@ -389,15 +389,6 @@ def render_index(base_url: str, *, category: str = "", era: str = "", language: 
 
 
 # ------------------------------------------------------------------ /language-change/<id>
-
-def _made() -> str:
-    """Who made the study. Both readers were agents, and the page says so."""
-    d = etymology_patterns.load()["doc"].get("generated") or ""
-    y, m, day = (d.split("-") + ["", "", ""])[:3]
-    on_tr, on_en = (f"{int(day)}.{m}.{y}", f"{y}-{m}-{day}") if day else ("", "")
-    return _both(f"Süreçleri yapay zekâ ajanları derlemiş, ikinci bir ajan denetlemiştir ({on_tr}). Henüz bir uzman incelemesinden geçmemiştir.",
-                 f"AI agents compiled the processes and a second agent checked them ({on_en}). No human expert has reviewed them yet.")
-
 
 def _notes(x: dict[str, Any]) -> str:
     out = ""
@@ -503,11 +494,10 @@ def render_pattern(pattern_id: str, base_url: str) -> str | None:
         letters.append(_both("ñ, yazmalarda çoğu kez aynı sesi, runik harfli metinlerdeki qoñ ve qañu gibi biçimlerde ise “ny” sesini gösterir", "ñ is mostly the same sound in manuscripts, but “ny” in runiform words such as qoñ and qañu"))
     legend = f'<p class="letters">{"; ".join(letters)}. {_both("Yazım kaynaktan kaynağa değişir.", "Each source keeps its own spelling.")}</p>' if letters else ""
     warn = "".join(f"<li>{_tr_or_en(txt.quotes(txt.PITFALL[t]) if t in txt.PITFALL else None, re.sub(r"\bpattern\b", "process", t))}</li>" for t in p["pitfalls"])
-    made = f'<p class="letters">{_made()}</p>'
     main = (
         f'<section class="sec"><h2 class="vh">{_both("Tarihli örnekler", "Dated examples")}</h2><ol class="hist">{items}</ol>'
         f'<p>{_both("Yıl, burada gösterilen en eski tanığa aittir; daha eskisi bulunabilir.", "The year is that of the earliest witness cited here; an older one may exist.")}</p>{legend}</section>'
-        + (f'<details class="fold mist"><summary>{_both("Sık düşülen yanlışlar", "Common mistakes")}</summary><ul class="warn">{warn}</ul></details>' if warn else "") + _lab(p) + made
+        + (f'<details class="fold mist"><summary>{_both("Sık düşülen yanlışlar", "Common mistakes")}</summary><ul class="warn">{warn}</ul></details>' if warn else "") + _lab(p)
     )
     patterns = _ordered(etymology_patterns.load()["doc"]["patterns"])
     at = next(i for i, r in enumerate(patterns) if r["id"] == p["id"])

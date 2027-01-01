@@ -300,6 +300,30 @@ def _load() -> tuple[tuple[OldForm, ...], frozenset[str]]:
 
 ROWS, WHOLE_WORD_ONLY = _load()
 
+# The forms that the docstring says were left out on purpose, and a pair where the form is nearly always another word
+# (bardı "went"). The old-form finder does not search them either.
+LEFT_OUT = frozenset("ulug kudug ölüg tügün üçün kadaş köz tag alma eşit buz kap".split())
+LEFT_OUT_PAIRS = frozenset({("vermek", "bar-")})
+
+# Irregular pairs for the search alone: modern word | old form | gloss | evidence record. ROWS also feeds the timelines and the
+# word pages, where a new form can change the earliest date of a word, so a pair moves there only when someone decides that it
+# dates the word.
+_SEARCH_ONLY = """
+çapak | çalpak | dirt, mud | wilkens:p235c1:10761
+evet | yemet | yes | dlt_tdk_dizin:dizin:yemet:1
+güve | küye | moth | dlt_tdk_dizin:dizin:küye:1
+ile | birle | with | dlt_tdk_dizin:dizin:birle:1
+komşu | konşı | neighbour | dlt_tdk_dizin:dizin:konşı:1
+kuşak | kurşag | belt | dlt_tdk_dizin:dizin:kurşag:1
+pekmez | bekmes | grape syrup | dlt_tdk_dizin:dizin:bekmes:1
+sakız | sagız | gum | dlt_tdk_dizin:dizin:sagız:1
+şimdi | emdi | now | dlt_tdk_dizin:dizin:emdi:1
+turna | turya | crane | wilkens:p777c1:38817
+yonca | yorınça | clover | dlt_tdk_dizin:dizin:yorınça:1
+"""
+SEARCH_ONLY = tuple(OldForm(modern, old, (old,), gloss, None, record) for modern, old, gloss, record in
+                    (line.split(" | ") for line in _SEARCH_ONLY.strip().splitlines()))
+
 _BY_MODERN: dict[str, tuple[OldForm, ...]] = {}
 for _r in ROWS:
     _BY_MODERN[_r.modern] = _BY_MODERN.get(_r.modern, ()) + (_r,)

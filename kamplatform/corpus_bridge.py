@@ -740,9 +740,11 @@ def search_corpus(
     public_restricted: bool = True,
     exclude: str | list[str] | None = None,
     set_translations_aside: bool = False,
+    guessed_spellings: bool = False,
 ) -> dict[str, Any]:
     """`set_translations_aside`: count hits in a modern translator's or editor's words instead of listing them among the
-    old lines (searches over all texts only)."""
+    old lines (searches over all texts only). `guessed_spellings`: name Ottoman spellings worked out by rule, and search them inside
+    an Arabic-script work. They may be another word, so only a caller that says so to its reader asks for them."""
     import difflib
 
     language = language_name(language)
@@ -821,8 +823,8 @@ def search_corpus(
     ottoman_arabic_variants: list[str] = []
     if (historical or arabic_target_work) and ottoman_arabic_hint:
         ottoman_arabic_variants = kottoman.ottoman_arabic_search_variants(clean_terms, max_per_term=2, include_twins=True)[:6]
-    # Spellings worked out by rule are named as a hint; only a search inside an Arabic-script work also runs them
-    generated_hint = ottoman_spelling.search_hint(clean_terms) if arabic_target_work or not (src_clean or wid_clean or language) else {}
+    generated_hint = (ottoman_spelling.search_hint(clean_terms)
+                      if guessed_spellings and (arabic_target_work or not (src_clean or wid_clean or language)) else {})
     generated_variants = [f for forms in generated_hint.values() for f in forms][:4] if arabic_target_work else []
 
     search_terms = list(dict.fromkeys(

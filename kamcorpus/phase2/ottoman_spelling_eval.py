@@ -1,6 +1,7 @@
 """Learn the rules of `ottoman_spelling` from the attested lexicon, and measure them in both directions.
 
   python -m kamcorpus.phase2.ottoman_spelling_eval words              # corpus/derived/ottoman_words.sqlite, from the overlay (read only)
+  python -m kamcorpus.phase2.ottoman_spelling_eval status             # when that list was built, and whether texts were added since
   python -m kamcorpus.phase2.ottoman_spelling_eval tune               # five-fold check on the tuning words
   python -m kamcorpus.phase2.ottoman_spelling_eval learn              # write ottoman_spelling_rules.json from the tuning words
   python -m kamcorpus.phase2.ottoman_spelling_eval test --final       # the locked words; meant to be run once
@@ -25,6 +26,7 @@ import sqlite3
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
+from datetime import date
 from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
@@ -61,14 +63,27 @@ def _of(source: str) -> str:
 
 # ---------------------------------------------------------------- the Ottoman words of the corpus
 
+def _arabic_works(con: sqlite3.Connection) -> list[str]:
+    return [w for w, script in con.execute("SELECT work_id, script FROM works") if "arab" in (script or "").lower() and not w.startswith("ud_")]
+
+
+def words_status(path: Path) -> str:
+    """When the word list was built and whether the overlay has grown since"""
+    if not path.exists():
+        return f"{path} is missing: run the step `words`"
+    day, works = _read_only(path).execute("SELECT day, works FROM built").fetchone()
+    now = len(_arabic_works(_read_only(overlay_path())))
+    return f"{path.name}: built {day} from {works:,} Arabic-script works; the overlay has {now:,} now" + ("" if now == works else ", so build it again")
+
+
 def build_words(out: Path) -> int:
     """Count the Arabic-script words of the Ottoman works; kept are those printed three times or listed by a dictionary."""
     uses, works, arabic, printed = Counter(), Counter(), Counter(), defaultdict(Counter)
     heads: dict[str, set[str]] = defaultdict(set)
     con = _read_only(overlay_path())
-    for work, script in con.execute("SELECT work_id, script FROM works").fetchall():
-        if "arab" not in (script or "").lower() or work.startswith("ud_"):
-            continue
+    wanted = _arabic_works(con)
+    counted = len(wanted)
+    for work in wanted:
         seen: Counter[str] = Counter()
         for (body,) in con.execute("SELECT coalesce(body, original_script) FROM records WHERE work_id = ?", (work,)):
             seen.update(_ARABIC_WORD.findall(body or ""))
@@ -102,9 +117,12 @@ def build_words(out: Path) -> int:
          " ".join(w for w, _ in printed[f].most_common(4)))
         for f, n in uses.items() if len(f) > 1 and (n >= 3 or f in listed)))
     db.execute("CREATE INDEX words_key ON words(key)")
-    db.execute("CREATE TABLE modern(word TEXT PRIMARY KEY, key TEXT, uses INT, listed INT) WITHOUT ROWID")
-    db.executemany("INSERT INTO modern VALUES(?,?,?,?)", ((w, ota.consonant_key(w), *n) for w, n in modern_words().items()))
+    db.execute("CREATE TABLE modern(word TEXT PRIMARY KEY, key TEXT, uses INT, listed INT, coined INT) WITHOUT ROWID")
+    db.executemany("INSERT INTO modern VALUES(?,?,?,?,?)", ((w, ota.consonant_key(w), *n) for w, n in modern_words().items()))
     db.execute("CREATE INDEX modern_key ON modern(key)")
+    db.execute("CREATE TABLE built(day TEXT, works INT)")
+    db.execute("INSERT INTO built VALUES(?,?)", (date.today().isoformat(), counted))
+    db.execute(f"PRAGMA user_version = {spell.LIST_VERSION}")
     db.commit()
     (size,) = db.execute("SELECT count(*) FROM words").fetchone()
     db.close()
@@ -112,8 +130,20 @@ def build_words(out: Path) -> int:
     return size
 
 
-def modern_words() -> dict[str, tuple[int, int]]:
-    """{word in Latin letters: (uses in the transcribed Ottoman texts, 1 if it heads a dictionary entry)}"""
+# "Coined" alone also stands in entries of Ottoman coinages from Arabic (matbaa, mefkure): those do not count
+_REPUBLIC = re.compile(r"[Ll]anguage [Rr]eform|Turkish Language (?:Association|Institution)|[Nn]eologism|\b[Cc]oin(?:ed|age)\b[^.]*\b(?:192[89]|19[3-9]\d|20\d\d)\b")
+_COINED = re.compile(r"\b[Cc]oin(?:ed|age)\b")
+
+
+def republican_coinages(words: Iterable[str]) -> set[str]:
+    """Words that Wiktionary calls coinages of the Republic, and those of `words` that are derived from them (uzman, uzmanlık)"""
+    texts = etymologies()
+    coined = {w for w, t in texts.items() if _REPUBLIC.search(t) or (_COINED.search(t) and not re.search("Ottoman|Arabic|Persian", t))}
+    return coined | {w for w in words if any(w[:i] in coined and (spell._AFTER_NOUN.fullmatch(w[i:]) or spell._AFTER_VERB.fullmatch(w[i:])) for i in range(4, len(w)))}
+
+
+def modern_words() -> dict[str, tuple[int, int, int]]:
+    """{word in Latin letters: (uses in the transcribed Ottoman texts, 1 if it heads a dictionary entry, 1 if coined in the Republic)}"""
     base = sqlite3.connect(f"file:{config.corpus_db()}?mode=ro", uri=True)
     heads = {spell.plain_latin(w.strip("-")) for (w,) in base.execute(
         f"SELECT headword FROM records WHERE {_of('kaikki')} AND language = 'Turkish' AND headword IS NOT NULL UNION "
@@ -125,7 +155,8 @@ def modern_words() -> dict[str, tuple[int, int]]:
     uses: Counter[str] = Counter()
     for w, n in printed.items():
         uses[spell.plain_latin(w)] += n
-    return {w: (uses[w], int(w in heads)) for w in heads | {w for w, n in uses.items() if n >= ENOUGH} if spell._WORD_RE.fullmatch(w)}
+    coined = republican_coinages(heads)
+    return {w: (uses[w], int(w in heads), int(w in coined)) for w in heads | {w for w, n in uses.items() if n >= ENOUGH} if spell._WORD_RE.fullmatch(w)}
 
 
 # ---------------------------------------------------------------- families, origins and the split
@@ -472,7 +503,7 @@ def _gate(job: tuple[Any, ...]) -> list[tuple[bool, bool]]:
     s = spell.Speller(rules, lexicon, spell.Words(words))
     out = []
     for word, forms, _, _ in held:
-        kept = [x for x in s.suggest(word, 3) if spell.worth_searching(x)]
+        kept = s.hint(word)
         out.append((bool(kept), any(x.form in forms for x in kept)))
     return out
 
@@ -486,12 +517,15 @@ def gate_report(items: Sequence[Item], rules: Mapping[str, Any], lexicon: Mappin
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("words", "tune", "learn", "test", "treebank", "learn-reading", "reading"))
+    ap.add_argument("step", choices=("words", "status", "tune", "learn", "test", "treebank", "learn-reading", "reading"))
     ap.add_argument("--final", action="store_true", help="open the locked words")
     ap.add_argument("--words", type=Path, default=spell.WORDS_PATH, help="the list of Ottoman words")
     args = ap.parse_args()
     if args.step == "words":
         print(f"{build_words(args.words):,} words in {args.words}")
+        return 0
+    if args.step == "status":
+        print(words_status(args.words))
         return 0
     lexicon = json.loads(lexicon_path().read_text(encoding="utf-8"))
     if args.step == "treebank":

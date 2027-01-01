@@ -7,15 +7,19 @@ from pathlib import Path
 
 import pytest
 
+from kamcorpus import config
 from kamcorpus.phase2 import dict_index
 from kamcorpus.phase2 import ottoman_arabic as ota
 from kamcorpus.phase2 import ottoman_spelling as spell
 from kamcorpus.phase2 import ottoman_spelling_eval as study
-from kamplatform import agent_view
+from kamplatform import agent_view, corpus_bridge, mcp
 
 LEXICON = {"saat": ["ساعت"], "sevmek": ["سومک"], "kitap": ["کتاب"], "kulak": ["قولاق"], "tane": ["دانه"]}
-LATIN = {"göz": (90, 1), "güz": (20, 1), "bunların": (300, 0), "bunalarak": (1, 0), "kalem": (40, 1), "kulak": (30, 1)}
-PRINTED = {"ایکندی": ("ikindi", 39, 12, "ایکندی ايكندى"), "دانه": ("dane", 674, 20, "دانه")}
+# word: uses, listed, coined
+LATIN = {"göz": (90, 1, 0), "güz": (20, 1, 0), "bunların": (300, 0, 0), "bunalarak": (1, 0, 0), "kalem": (40, 1, 0), "kulak": (30, 1, 0),
+         "ikindi": (30, 1, 0), "ke": (1, 1, 0), "uzman": (3, 1, 0), "gemisi": (400, 0, 0), "kimisi": (1, 1, 0)}
+PRINTED = {"ایکندی": ("ikindi", 39, 12, "ایکندی ايكندى"), "اوزمان": ("uzman", 57, 10, "اوزمان"), "زمان": ("zaman", 9000, 50, "زمان"),
+           "کمیسی": ("kimisi", 25, 11, "كميسى"), "دانه": ("dane", 674, 20, "دانه")}
 
 
 @pytest.fixture(scope="module")
@@ -29,8 +33,9 @@ def words(tmp_path: Path) -> spell.Words:
     con = sqlite3.connect(path)
     con.execute("CREATE TABLE words(form TEXT PRIMARY KEY, key TEXT, uses INT, works INT, arabic INT, kamus INT, toven INT, redhouse INT, turkish INT, printed TEXT)")
     con.executemany("INSERT INTO words VALUES(?,?,?,?,0,1,1,1,1,?)", [(f, ota.consonant_key(f), n, w, p) for f, (_, n, w, p) in PRINTED.items()])
-    con.execute("CREATE TABLE modern(word TEXT PRIMARY KEY, key TEXT, uses INT, listed INT)")
-    con.executemany("INSERT INTO modern VALUES(?,?,?,?)", [(w, ota.consonant_key(w), *n) for w, n in LATIN.items()])
+    con.execute("CREATE TABLE modern(word TEXT PRIMARY KEY, key TEXT, uses INT, listed INT, coined INT)")
+    con.executemany("INSERT INTO modern VALUES(?,?,?,?,?)", [(w, ota.consonant_key(w), *n) for w, n in LATIN.items()])
+    con.execute(f"PRAGMA user_version = {spell.LIST_VERSION}")
     con.commit()
     con.close()
     return spell.Words(path)
@@ -151,10 +156,78 @@ def test_no_reading_where_no_word_fits(speller: spell.Speller, rules: dict, tmp_
     assert spell.Speller(rules, {}, spell.Words(tmp_path / "none.sqlite")).read("كوز") == []
 
 
-def test_search_hint_is_for_single_words_without_an_attested_spelling(speller: spell.Speller, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture
+def hints(speller: spell.Speller, monkeypatch: pytest.MonkeyPatch) -> spell.Speller:
     monkeypatch.setattr(ota, "attested_ottoman_forms", lambda term, **_: LEXICON.get(term, []))
-    monkeypatch.setattr(spell, "generated_ottoman_forms", lambda word, n=3: tuple(speller.suggest(word, n)))
+    monkeypatch.setattr(spell, "speller", lambda: speller)
+    spell._hint.cache_clear()
+    yield speller
+    spell._hint.cache_clear()
+
+
+def test_search_hint_is_for_single_words_without_an_attested_spelling(hints: spell.Speller) -> None:
     assert spell.search_hint(["ikindi", "saat", "ikindi vakti", "ikindi*", "ایکندی"]) == {"ikindi": ["ایکندی", "ايكندى"]}
+
+
+def _change(speller: spell.Speller, sql: str) -> None:
+    con = sqlite3.connect(speller.words.path)
+    con.execute(sql)
+    con.commit()
+    con.close()
+
+
+@pytest.mark.parametrize("sql", ["UPDATE modern SET coined = 1 WHERE word = 'ikindi'",
+                                 "UPDATE modern SET uses = 0 WHERE word = 'ikindi'"])
+def test_no_hint_for_a_coinage_or_a_word_that_no_ottoman_source_has(hints: spell.Speller, sql: str) -> None:
+    _change(hints, "UPDATE words SET kamus = 0, toven = 0, redhouse = 0")
+    assert hints.hint("ikindi")
+    _change(hints, sql)
+    assert not hints.hint("ikindi")
+
+
+def test_no_hint_for_two_words_run_together_or_a_likelier_reading(hints: spell.Speller, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(spell, "worth_searching", lambda s: bool(s.printed) and s.confidence > 0.2)
+    assert "اوزمان" in forms(hints.suggest("uzman")) and not hints.hint("uzman")                        # o zaman
+    _change(hints, "UPDATE words SET uses = 5 WHERE form = 'زمان'")
+    assert hints.hint("uzman")
+    assert "کمیسی" in forms(hints.suggest("kimisi")) and not hints.hint("kimisi")                       # gemisi
+
+
+def test_shapes_that_differ_in_a_hamza_are_one(hints: spell.Speller) -> None:
+    _change(hints, "UPDATE words SET printed = 'إیکندی ایکندی' WHERE form = 'ایکندی'")
+    assert spell.search_hint(["ikindi"]) == {"ikindi": ["ایکندی"]}
+
+
+def test_ki_is_read_although_its_he_writes_an_i(speller: spell.Speller) -> None:
+    assert [speller.read(f)[0].word for f in ("كه", "بلکه", "چونكه")] == ["ki", "belki", "çünkü"]
+
+
+def test_a_word_list_of_another_version_is_not_used(words: spell.Words) -> None:
+    con = sqlite3.connect(words.path)
+    con.execute("PRAGMA user_version = 1")
+    con.close()
+    with pytest.warns(UserWarning, match="ottoman_spelling_eval words"):
+        assert not spell.Words(words.path).known
+
+
+def test_only_a_caller_that_asks_gets_guessed_spellings(monkeypatch: pytest.MonkeyPatch) -> None:
+    if not config.corpus_db().exists():
+        pytest.skip("needs the corpus")
+    monkeypatch.setattr(spell, "search_hint", lambda terms: {t: ["یوارلاق"] for t in terms})
+    for scope in ({}, {"source": "open_press"}):
+        plain = corpus_bridge.search_corpus(["yuvarlak"], limit=3, include_counts=False, **scope)
+        assert "ottoman_generated_hint" not in plain and "ottoman_generated_variants" not in plain
+        asked = corpus_bridge.search_corpus(["yuvarlak"], limit=3, include_counts=False, guessed_spellings=True, **scope)
+        assert asked["ottoman_generated_variants" if scope else "ottoman_generated_hint"]
+
+
+def test_the_agents_search_asks_for_guessed_spellings(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[dict] = []
+    monkeypatch.setattr(corpus_bridge, "check_scope", lambda *a: None)
+    monkeypatch.setattr(corpus_bridge, "search_corpus", lambda terms, **k: asked.append(k) or {"hits": [{"record_id": "a"}]})
+    monkeypatch.setattr(mcp.rights, "may_see_restricted", lambda agent: False)
+    mcp._search(None, {"query": "yuvarlak"}, None)
+    assert asked[0]["guessed_spellings"] is True
 
 
 def test_agents_are_told_that_a_spelling_is_not_attested() -> None:

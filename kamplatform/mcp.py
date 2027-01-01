@@ -539,6 +539,7 @@ def _search(pcon: sqlite3.Connection, args: dict[str, Any], auth_token: str | No
             work_id=one_work,
             exclude=args.get("exclude"),
             set_translations_aside=not translations,
+            guessed_spellings=True,
             tier=args.get("tier"),
             include_counts=bool(args.get("include_counts", False)),
             historical=bool(old),

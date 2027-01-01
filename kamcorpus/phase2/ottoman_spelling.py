@@ -28,6 +28,7 @@ import re
 import sqlite3
 import threading
 import unicodedata
+import warnings
 from collections.abc import Iterable, Mapping, Sequence
 from itertools import product
 from pathlib import Path
@@ -40,11 +41,13 @@ WORDS_PATH = ota.LEXICON_DEFAULT_PATH.with_name("ottoman_words.sqlite")
 
 VOWELS = frozenset("aeıioöuü")
 ORIGINS = ("arabic_persian", "native", "western")
+LIST_VERSION = 2                                                    # of the tables in ottoman_words.sqlite
 RUN = 3                                                             # letters in a run, the written one included
 _WORD_RE = re.compile("[abcçdefgğhıijklmnoöprsştuüvyz]{2,30}")
 _LATIN_PLAIN = str.maketrans("âîûêôqwx", "aiueokvk")
 # Spellings are compared with one kef (texts print ك for g, ğ and ñ too) and one he. Which of them a text prints is in `printed`.
 _FOLD = str.maketrans({**dict.fromkeys("كگڭݣ", "ک"), **dict.fromkeys("يىے", "ی"), **dict.fromkeys("أإٱ", "ا"), **dict.fromkeys("ہەھۀةۃ", "ه"), "ں": "ن"})
+_NO_HAMZA = str.maketrans("أإ", "اا")
 _MARKS = re.compile("[\u064b-\u0652\u0656-\u065f\u0670\u0640\u200c]")
 
 
@@ -74,6 +77,15 @@ SEARCH_LETTERS, SEARCH_CONFIDENCE, SEARCH_GAP = 5, 0.6, -0.6
 def worth_searching(s: Spelling) -> bool:
     return (bool(s.printed) and not s.other_words and len(s.form) >= SEARCH_LETTERS
             and s.confidence >= SEARCH_CONFIDENCE and s.rule_gap >= SEARCH_GAP)
+
+
+# Of those that pass, a quarter to a third were still another word, so `Speller.hint` checks the word itself and how the form reads.
+# In 80 fresh words that raised the right ones from 75% to 85% and cost 11 of 55 right ones.
+HINT_READING, HINT_SPLIT = 0.6, 200
+# Little words that texts run together with the next one: اوزمان is o zaman, not uzman
+_LITTLE = tuple("او بو شو بر هر نه که و چوق پک دها هیچ ایکی اوچ".split())
+# The he of ki writes an i, which no rule allows
+_KI = {"که": "ki", "بلکه": "belki", "چونکه": "çünkü", "حالبوکه": "halbuki", "مادامکه": "mademki", "سانکه": "sanki"}
 
 
 def fold(form: str) -> str:
@@ -208,8 +220,11 @@ class Words:
 
     def __init__(self, path: Path | None = None) -> None:
         self.path = path or WORDS_PATH
-        self.known = self.path.exists()
         self._own = threading.local()                               # one connection for each thread
+        self.known = self.path.exists()
+        if self.known and self._rows("1", (), "*", "pragma_user_version") != {LIST_VERSION: ()}:
+            warnings.warn(f"{self.path.name} is from another version and is not used: run `python -m kamcorpus.phase2.ottoman_spelling_eval words`", stacklevel=2)
+            self.known = False
 
     def _rows(self, where: str, args: Sequence[str], columns: str = COLUMNS, table: str = "words") -> dict[str, tuple[Any, ...]]:
         if not self.known:
@@ -226,6 +241,10 @@ class Words:
     def rows(self, forms: Iterable[str]) -> dict[str, tuple[Any, ...]]:
         asked = list(dict.fromkeys(forms))
         return self._rows(f"form IN ({','.join('?' * len(asked))})", asked) if asked else {}
+
+    def latin(self, word: str) -> tuple[int, int, int] | None:
+        """(uses in transcribed Ottoman texts, 1 if a dictionary lists it, 1 if it was coined in the Republic) of a word in Latin letters"""
+        return self._rows("word = ?", (word,), "word, uses, listed, coined", "modern").get(word)      # type: ignore[return-value]
 
     def modern(self, form: str) -> dict[str, tuple[int, int]]:
         """{word in Latin letters with the consonants of an Arabic-script form: (uses in transcribed Ottoman texts, 1 if a dictionary lists it)}"""
@@ -379,11 +398,14 @@ class Speller:
     def read(self, form: str, n: int = 5) -> list[Reading]:
         """The `n` likeliest modern words behind an Arabic-script word, best first. Short vowels are not written, so there are
         usually several; an empty list means that no dictionary word fits."""
-        found = self.reading_features(fold(form))
+        found, fixed = self.reading_features(fold(form)), _KI.get(fold(form))
         if not found:
-            return []
+            return [Reading(fixed, 1.0, False)] if fixed else []
         scores = {w: sum(a * b for a, b in zip(self.reading_weights, x)) for w, x in found.items()}
         top = max(scores.values())
+        if fixed:
+            found.setdefault(fixed, [0.0] * len(READING_FEATURES))
+            top = scores[fixed] = top + 3
         total = sum(math.exp(s - top) for s in scores.values())
         return [Reading(w, round(math.exp(scores[w] - top) / total, 3), bool(found[w][READING_FEATURES.index("attested")])) for w in sorted(scores, key=lambda w: (-scores[w], w))[:n]]
 
@@ -403,15 +425,38 @@ class Speller:
                                 round((by_rule[form] - liked) / len(word), 2)))
         return out
 
+    def hint(self, word: str) -> list[Spelling]:
+        """The spellings of `word` that are worth a search. None for a word of the Republic, or for one that neither the transcribed Ottoman
+        texts nor, in this spelling, a dictionary has; and no spelling that is likelier read as another word or as two."""
+        word = plain_latin(word)
+        uses, _, coined = self.words.latin(word) or (0, 0, 0)
+        out = []
+        for s in self.suggest(word) if not coined else ():
+            if not worth_searching(s):
+                continue
+            kamus, toven, redhouse = self.words.rows([s.form])[s.form][3:6]
+            if not (uses or kamus or toven or redhouse):
+                continue
+            rest = [s.form[len(w):] for w in _LITTLE if s.form.startswith(w) and len(s.form) - len(w) > 2]
+            if any(row[0] >= HINT_SPLIT for row in self.words.rows(rest).values()):
+                continue
+            if sum(r.confidence for r in self.read(s.form, 50) if r.word == word or same_word(r.word, word)) >= HINT_READING:
+                out.append(s)
+        return out
+
 
 @functools.lru_cache(maxsize=1)
 def _speller(stamps: tuple[Any, ...]) -> Speller:
     return Speller(json.loads(RULES_PATH.read_text(encoding="utf-8")), ota.load_lexicon(), Words())
 
 
+def _stamps() -> tuple[float | None, ...]:
+    return tuple(p.stat().st_mtime if p.exists() else None for p in (RULES_PATH, ota.LEXICON_DEFAULT_PATH, WORDS_PATH))
+
+
 def speller() -> Speller:
     """The speller over this machine's lexicon and word list, read again when one of them changes."""
-    return _speller(tuple(p.stat().st_mtime if p.exists() else None for p in (RULES_PATH, ota.LEXICON_DEFAULT_PATH, WORDS_PATH)))
+    return _speller(_stamps())
 
 
 @functools.lru_cache(maxsize=4096)
@@ -420,13 +465,20 @@ def _suggestions(word: str, n: int, stamps: tuple[Any, ...]) -> tuple[Spelling, 
 
 
 def generated_ottoman_forms(word: str, n: int = 3) -> tuple[Spelling, ...]:
-    return _suggestions(plain_latin(word), n, tuple(p.stat().st_mtime if p.exists() else None for p in (RULES_PATH, ota.LEXICON_DEFAULT_PATH, WORDS_PATH)))
+    return _suggestions(plain_latin(word), n, _stamps())
+
+
+@functools.lru_cache(maxsize=4096)
+def _hint(word: str, stamps: tuple[Any, ...]) -> tuple[str, ...]:
+    """As the texts print them, two shapes at most. Search reads أ and إ as ا, so a shape that differs in that only is left out."""
+    shapes = [dict.fromkeys(p.translate(_NO_HAMZA) for p in s.printed) for s in speller().hint(word)]
+    return tuple(p for each in shapes for p in list(each)[:2])
 
 
 def search_hint(terms: Iterable[str], *, words: int = 4) -> dict[str, list[str]]:
     """{search term: spellings worth a search, as the texts print them} for single modern words that have no attested spelling"""
     asked = [t for t in dict.fromkeys(terms) if _WORD_RE.fullmatch(plain_latin(t)) and not ota.attested_ottoman_forms(t)][:words]
-    return {t: found for t in asked if (found := [p for s in generated_ottoman_forms(t) if worth_searching(s) for p in s.printed[:2]])}
+    return {t: list(found) for t in asked if (found := _hint(plain_latin(t), _stamps()))}
 
 
 def readings(form: str, n: int = 5) -> list[Reading]:

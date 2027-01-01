@@ -188,7 +188,7 @@ def _search_notes(d: dict[str, Any]) -> list[str]:
         forms = [f for v in hint.values() for f in (v if isinstance(v, list) else [v])] if isinstance(hint, dict) else [hint]
         out.append("Ottoman spellings you could search: " + ", ".join(map(str, forms[:6])))
     if d.get("ottoman_generated_hint"):
-        out.append("Ottoman spellings worked out by rule, not attested; a hint to search, never evidence, and about a third turn out to be another word: "
+        out.append("Ottoman spellings worked out by rule, not attested; a hint to search, never evidence, and about one in six is another word: "
                    + ", ".join(f"{t} {' '.join(forms)}" for t, forms in d["ottoman_generated_hint"].items()))
     if d.get("ottoman_generated_variants"):
         out.append(f"also searched, spellings worked out by rule and not attested, so check that a hit is this word: {', '.join(d['ottoman_generated_variants'])}")

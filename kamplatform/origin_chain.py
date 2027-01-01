@@ -18,6 +18,7 @@ from kamplatform import share
 MOST = 6        # more steps than this do not fit on one line and are left to the text
 
 _DOUBT = re.compile(r"\?|\b(?:uncertain|unclear|unknown|disputed|perhaps|probabl[ey]|possibl[ey]|maybe|unattested|open|or else|either|hypothe\w+)\b", re.I)
+_UNSURE = re.compile(r"^(?:[\w -]+, )?(?:uncertain|unclear|unknown|disputed)\s*$", re.I)       # not "Turkic; earlier origin disputed"
 _GLOSS = re.compile(r"\([^()]*(?:\([^()]*\)[^()]*)*\)|\[[^\]]*\]|“[^”]*”|‘(?:[^’]|’(?=\w))*’|\"[^\"]*\"|(?<![\w’'])'(?:[^']|'(?=\w))*'(?!\w)")
 _QUOTED = re.compile(r"“[^”]*”|‘(?:[^’]|’(?=\w))*’|\"[^\"]*\"|(?<![\w’'])'(?:[^']|'(?=\w))*'(?!\w)")
 # languages a step may name together: "Old Anatolian and Ottoman Turkish"
@@ -34,7 +35,12 @@ _TOGETHER = {
     "turkic and ottoman": ("Türkçe", "Turkic"),
     "kipchak and old anatolian turkish": ("Kıpçakça ve Eski Anadolu Türkçesi", "Kipchak and Old Anatolian Turkish"),
     "byzantine & medieval greek": ("Bizans ve Orta Çağ Yunancası", "Byzantine and Medieval Greek"), "later greek": ("Yunanca", "Greek"),
-    "oghuz": ("Oğuzca", "Oghuz"), "arabic root": ("Arapça kök", "Arabic root"),
+    "oghuz": ("Oğuzca", "Oghuz"), "old oghuz": ("Eski Oğuzca", "Old Oghuz"), "early middle turkic": ("Erken Orta Türkçe", "Early Middle Turkic"),
+    "eastern turkic": ("Doğu Türkçesi", "Eastern Turkic"), "turkish dialect": ("Türkçe (ağız)", "Turkish dialect"),
+    "anatolian dialect": ("Anadolu ağzı", "Anatolian dialect"), "swedish": ("İsveççe", "Swedish"), "danish": ("Danca", "Danish"),
+    "norwegian": ("Norveççe", "Norwegian"), "judeo-spanish": ("Yahudi İspanyolcası", "Judeo-Spanish"), "serbo-croatian": ("Sırp-Hırvatça", "Serbo-Croatian"),
+    "serbian": ("Sırpça", "Serbian"), "croatian": ("Hırvatça", "Croatian"), "albanian": ("Arnavutça", "Albanian"), "polish": ("Lehçe", "Polish"),
+    "ukrainian": ("Ukraynaca", "Ukrainian"), "romanian": ("Rumence", "Romanian"), "arabic root": ("Arapça kök", "Arabic root"),
     "early ottoman": ("Osmanlı Türkçesi", "Ottoman Turkish"), "ottoman": ("Osmanlı Türkçesi", "Ottoman Turkish"),
     "ottoman turkish": ("Osmanlı Türkçesi", "Ottoman Turkish"), "anatolian turkish": ("Anadolu Türkçesi", "Anatolian Turkish"),
     "turkic": ("Türkçe", "Turkic"), "turkish": ("Türkçe", "Turkish"), "modern turkish": ("Türkçe", "Turkish"), "native turkic": ("Türkçe", "Turkic"),
@@ -91,17 +97,24 @@ def _plain(step: str) -> tuple[str, str, str]:
 
 def steps(assertion: dict[str, Any], lemma: str, claim_id: str = "") -> list[tuple[str, str, str]]:
     """[(language in Turkish, language in English, form)], the headword last; empty when the road cannot be drawn faithfully."""
+    return read(assertion, lemma, claim_id)[0]
+
+
+def read(assertion: dict[str, Any], lemma: str, claim_id: str = "") -> tuple[list[tuple[str, str, str]], str]:
+    """(the steps, why there are none). The reason is empty too where none are expected: no chain given, or several views."""
     raw = assertion.get("borrowing_chain")
     if assertion.get("hypothesis_status") not in (None, "", "preferred"):
-        return []
+        return [], ""
     if claim_id in _written_out():
-        return _close([_plain(s) for s in _written_out()[claim_id]], lemma)
+        return _close([_plain(s) for s in _written_out()[claim_id]], lemma), ""
     if not raw:
-        return []
+        return [], ""
+    if _UNSURE.search(str(assertion.get("origin_language") or "")):
+        return [], "origin_language calls the origin uncertain, so hypothesis_status should be 'competing' or 'open'"
     text = " > ".join(map(str, raw)) if isinstance(raw, list) else str(raw)
     text = re.sub(r"(?:^|(?<=[>→]))\s*\([^()>→]*(?:\([^()]*\)[^()>→]*)*\)\s*(?:>|→)", " ", text)       # a side road in brackets: "> (also Persian uṣūl) >"
     if _DOUBT.search(_QUOTED.sub(" ", text)) or "<" in text:       # 'to open' is a meaning, "(open)" a doubt
-        return []
+        return [], "a step is marked as doubtful"
     text = re.sub(r"[\u0590-\u08ff][\u0590-\u08ff\s/]*\s*\(([^\s()‘',;]+)", r"\1 (", text)                      # قوّت (quwwat 'power') -> quwwat ('power')
     text = re.sub(r"\+ (?:the |a )?(?:\w+ )?(?:suffix|noun ending|ending) (?=-)", "+ ", text)
     out: list[tuple[str, str, str]] = []
@@ -113,34 +126,37 @@ def steps(assertion: dict[str, Any], lemma: str, claim_id: str = "") -> list[tup
         if not part and glossed and out:        # a new meaning of the same form, not a new step
             continue
         if not part:
-            return []
+            return [], "a step is empty"
         lang, rest = _language(re.sub(r"^(?:late|later|early|modern) (?=[A-Z])", "", part))
         if lang and glossed and out and not rest.strip(" .;,:"):
             continue
         form = re.split(r"[,;:/~=]| or ", rest.strip(" .;,:"))[0].strip(" .;,:'’‘\"“”")
         if re.search(r"[A-Za-zÀ-ʯḀ-ỿ]", form):         # Arabic letters beside their transcription
             form = re.sub(r"[\u0590-\u08ff]+\s*", "", form).strip()
-        if not form or len(form) > 28 or len(form.split()) > (5 if "+" in form else 3) or _WORDS.search(re.sub(r"(?<!\w)-\w+", "", form)) or re.search(r"(?:^|\s)-(?:\s|$)", form) or re.search(r"\d", form):
-            return []
-        if re.match(r"(?:.*\s)?[A-Z][a-z]+\b", form) and not lemma[:1].isupper():       # a language this table does not know
-            return []
+        bare = re.sub(r"(?<!\w)-\w+|\w+-(?!\w)", "", form)        # a suffix, or a stem: "as-" is no English word
+        if (not form or len(form) > 28 or len(form.split()) > (5 if "+" in form else 3) or re.search(r"(?:^|\s)-(?:\s|$)", form) or re.search(r"\d", form)
+                or _key(form) != _key(lemma) and _WORDS.search(bare)):
+            return [], f"step '{part}' must be one language and one form"
+        if re.match(r"(?:.*\s)?[A-Z][a-z]+\b", form) and not lemma[:1].isupper() and (not lang or len(form.split()) > 1):       # a language this table does not know
+            return [], f"step '{part}': its language is not known here"
         tr, en = lang or (("Türkçe", "Turkish") if reform else out[-1][:2] if out else ("", ""))        # a coinage of the 1930s is no Old Turkic
         if not tr:
             if "+" not in form or not str(assertion.get("origin_language") or "").startswith("Turk"):
-                return []
+                return [], f"step '{part}' does not begin with a language"
             tr, en = "Türkçe", "Turkish"
-        if out and re.match(r"Arap|Klasik Arap|Farsça|Orta Farsça", tr) and any(re.search(r"Türkçe|Osmanlı|Karahanlı|Kıpçak|Uygur", x[0]) for x in out):
-            return []       # not one road but two that met
+        if out and re.match(r"Arap|Klasik Arap|Farsça|Orta Farsça", tr) and any(re.search(r"^Türkçe|Osmanlı|Anadolu|Türkiye", x[0]) for x in out):
+            return [], "Arabic or Persian stands after Turkish: two roads that met, not one"        # Old Turkic > Persian > Turkish is one
         if out and out[-1] == (tr, en, form):
             continue
         out.append((tr, en, form))
-    return _close(out, lemma)
+    done = _close(out, lemma)
+    return done, "" if done else f"between 2 and {MOST} steps can be drawn, the word itself included"
 
 
 def _close(out: list[tuple[str, str, str]], lemma: str) -> list[tuple[str, str, str]]:
     """The steps with the headword as the last one."""
     same = {_key(lemma), re.sub(r"m[ae]k$", "", _key(lemma)) if re.search(r"m[ae]k$", lemma) and out and out[-1][2].endswith("-") else _key(lemma)}
-    while out and "+" not in out[-1][2] and _key(out[-1][2]) in same and (out[-1][0] in _HOME or len(out) > 1 and out[-1][2] == lemma and _TURKISH.search(out[-1][0])):
+    while out and "+" not in out[-1][2] and (len(out) > 1 or out[-1][2][:1].isupper() == lemma[:1].isupper()) and _key(out[-1][2]) in same and (out[-1][0] in _HOME or len(out) > 1 and out[-1][2] == lemma and _TURKISH.search(out[-1][0])):
         out.pop()           # the same form in a younger stage says nothing new; the oldest stage stays: Old Turkic yıl > yıl
     out.append(("Türkçe", "Turkish", lemma))
     return out if 2 <= len(out) <= MOST else []

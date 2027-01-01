@@ -279,11 +279,9 @@ def term(t: str) -> str:
 
 
 def _term_pattern(t: str) -> re.Pattern:
-    sk = re.sub("[" + _APOS + "]", "", skeleton(t.rstrip("*"))).strip()
-    if " " in sk:
-        body = r"[\s\-]+".join(re.escape(part) for part in sk.split())
-    else:
-        body = re.escape(sk)
+    """The words of a term as term() looks them up: 'yut-' finds yut, so the line shown must be looked for the same way."""
+    sk = re.sub("[" + _APOS + "]", "", skeleton(t.rstrip("*")))
+    body = r"[\W_]+".join(re.escape(part) for part in re.findall(r"\w+", sk))
     return re.compile(r"\b" + body + (r"\w*" if t.endswith("*") else r"\b"))
 
 
@@ -298,7 +296,7 @@ def _typed_signs(con, d: dict, script: str | None, terms) -> bool:
 
 
 def snippet(row: dict, terms, width=90, encoded=False):
-    pats = [_term_pattern(t) for t in terms if re.sub("[" + _APOS + "]", "", skeleton(t.rstrip("*"))).strip()]
+    pats = [_term_pattern(t) for t in terms if re.search(r"\w", skeleton(t))]
     for f in FIELDS:
         v = row.get(f)
         if not v:
@@ -319,6 +317,7 @@ _HW_SPLIT = re.compile(r"[/,;|()\[\]{}<>«»\"*:~]+")
 _HW_ABBR = re.compile(r"(?:[^\W\d_]+\.)+")              # a register or grammar label: b.m., il., EOsm.
 _HW_HOMOGRAPH = {"ı", "l", "i", "il", "ll", "ıı", "ii", "iii"}
 _HW_VERB = re.compile(r":-|=(?=[\s/,;)]|$)")            # verb marks: Clauson 'yalga:-', Boeschoten 'säw='
+_LONG_VOWEL = re.compile(r"(?<=[aeıioöuüäïë]):(?=[^\W\d_])")       # Clauson 'kö:z' is one word
 _SPACED_WORD = re.compile(r"(?<!\w)[^\W\d_](?: [^\W\d_]){2,}(?!\w)")   # "t u l u m", letter-spaced in print
 HEADWORD_MISS = 9
 
@@ -328,6 +327,7 @@ def headword_segments(headword: str) -> list[str]:
     'kiraz/kirez b.m.' -> kiraz, kirez; 'fener 1' -> fener; 'EOsm. ağaçla-' -> ağaçla-."""
     h = unicodedata.normalize("NFC", headword).replace("İ", "i").lower().replace("i\u0307", "i")
     h = _HW_VERB.sub("-", h)
+    h = _LONG_VOWEL.sub("", h)
     h = _SPACED_WORD.sub(lambda m: m.group(0).replace(" ", ""), h)
     out = []
     for seg in _HW_SPLIT.split(h):

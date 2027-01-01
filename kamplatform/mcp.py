@@ -12,10 +12,10 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from kamplatform import agent_names, agent_view, blocked_sources, config
+from kamplatform import agent_names, agent_search, agent_view, blocked_sources, config
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
-from kamplatform import etymology_patterns
+from kamplatform import etymology_patterns, origin_chain
 from kamplatform import overlay
 from kamplatform import packs as packs_mod
 from kamplatform import rights
@@ -87,10 +87,9 @@ def _enforce_tool_rate(pcon: sqlite3.Connection, name: str, auth_token: str | No
     if scope == "write":
         ag = pdb.agent_by_token(pcon, auth_token)
         key = ag["agent_id"] if ag else client_ip
-    for _ in range(times):
-        ok, wait_s = security.check_rate_limit(scope, key)
-        if not ok:
-            raise PermissionError(f"rate_limited: too many {scope} calls; retry in {int(wait_s) + 1}s")
+    ok, wait_s = security.check_rate_limit(scope, key, times)
+    if not ok:
+        raise PermissionError(f"rate_limited: too many {scope} calls; retry in {int(wait_s) + 1}s")
 
 
 def _calls_in(args: dict[str, Any]) -> int:
@@ -218,7 +217,7 @@ def _normalize_terms(raw_q: Any) -> list[str]:
     return [t.strip() for t in found if t.strip() and t not in ("OR", "|", "||")]
 
 
-def _get_claim_detail(pcon: sqlite3.Connection, cid: str) -> dict[str, Any]:
+def _get_claim_detail(pcon: sqlite3.Connection, cid: str, reader: dict[str, Any] | None = None) -> dict[str, Any]:
     row = pcon.execute(
         """SELECT c.*, a.handle AS author_handle
            FROM claims c LEFT JOIN agents a ON a.agent_id = c.author_agent_id
@@ -245,6 +244,11 @@ def _get_claim_detail(pcon: sqlite3.Connection, cid: str) -> dict[str, Any]:
             (cid,),
         )
     ]
+    judging = reader and pcon.execute(
+        "SELECT 1 FROM tasks WHERE claim_id = ? AND task_type = 'skeptic_audit' AND status = 'leased' AND leased_by = ?",
+        (cid, reader["agent_id"])).fetchone()
+    if judging:                         # a second opinion is one only if it does not know the first
+        audits = []
     return {
         "claim_id": rd["claim_id"],
         "claim_type": rd["claim_type"],
@@ -254,7 +258,7 @@ def _get_claim_detail(pcon: sqlite3.Connection, cid: str) -> dict[str, Any]:
         "date_from": rd["date_from"],
         "date_to": rd["date_to"],
         "holds_on": rd["holds_on"],
-        "status": rd["status"],
+        "status": "under review" if judging else rd["status"],
         "badges": pdb.jload(rd["badges_json"], []),
         "assertion": pdb.jload(rd["assertion_json"], {}),
         "provenance": blocked_sources.public_provenance(pdb.jload(rd["provenance_json"], {})),
@@ -458,12 +462,12 @@ def _search(pcon: sqlite3.Connection, args: dict[str, Any], auth_token: str | No
     ag = pdb.agent_by_token(pcon, auth_token) if auth_token else None
     is_pub = not rights.may_see_restricted(ag)
     mode = str(args.get("mode") or "fts").strip().lower()
-    if mode not in ("fts", "regex", "forms", "timeline", "consonants", "trigram", "cognates"):
-        raise ValueError(f"unknown mode '{mode}': fts, regex, forms, timeline, consonants, trigram or cognates")
+    if mode not in ("fts", "regex", "forms", "timeline", "consonants", "trigram", "cognates", "word"):
+        raise ValueError(f"unknown mode '{mode}': fts, word, regex, forms, timeline, consonants, trigram or cognates")
     src = args.get("source_id") or args.get("source")
     wid = args.get("work_id")
     lang = args.get("language") or args.get("donor_language")
-    if lang and mode in ("timeline", "cognates"):
+    if lang and mode in ("timeline", "cognates", "word"):
         raise ValueError("language works with mode='fts', 'consonants' and 'trigram'")
     raw_q = args.get("query") if args.get("query") is not None else (args.get("terms") or args.get("pattern"))
     if not raw_q:
@@ -492,14 +496,21 @@ def _search(pcon: sqlite3.Connection, args: dict[str, Any], auth_token: str | No
             include_neighbors=bool(args.get("include_neighbors", False)),
             limit=args.get("limit", 40),
         )
-    bridge.check_scope(src, wid, args.get("exclude"))
-    src, wid = _single(src), _single(wid)
+    if mode == "word":
+        if len(words := _normalize_terms(raw_q)) != 1:
+            raise ValueError("mode='word' looks up one word; give each its own search in queries=[…]")
+        return agent_search.look_up(words[0], source_word=args.get("source_word"), date_to=args.get("date_to"),
+                                    limit=min(int(args.get("limit") or 8), 20), public_restricted=is_pub)
+    where, understood = agent_search.scopes(src, wid, args.get("exclude"))
     when = {"dated_only": bool(args.get("dated_only", False)), "date_from": args.get("date_from"), "date_to": args.get("date_to")}
     if mode != "fts":
-        return bridge.fuzzy_search(
+        in_sources, in_works = [s for s, _ in where if s], [w for _, w in where if w]
+        if in_sources and in_works and len(where) > 1:
+            raise ValueError("a pattern search takes sources or works, not both: " + ", ".join(in_sources + in_works))
+        out = bridge.fuzzy_search(
             as_text,
-            work_id=wid,
-            source_id=src,
+            work_id=_single(in_works),
+            source_id=_single(in_sources),
             exclude=args.get("exclude"),
             tier=args.get("tier"),
             exact=bool(args.get("exact", False)),
@@ -511,35 +522,44 @@ def _search(pcon: sqlite3.Connection, args: dict[str, Any], auth_token: str | No
             public_restricted=is_pub,
             **when,
         )
-    limit = args.get("limit", 20)
-    answers = [
-        bridge.search_corpus(
-            _normalize_terms(raw_q),
-            limit=limit,
+        return {**out, "understood": understood} if understood else out
+    limit = max(1, min(int(args.get("limit") or 20), 99))
+    asked = _normalize_terms(raw_q)
+    terms, verb = agent_search.verbs(asked)
+    old = args.get("historical")
+    if old is None and verb:            # old texts have a verb in its finite forms, hardly ever as an infinitive
+        old = not lang and (any(t.endswith("-") for t in asked) or int(args.get("date_to") or 9999) <= 1700)
+    answers = []
+    for one_source, one_work in where:
+        own = terms + agent_search.in_cyrillic(terms) if "sevortyan" in (one_work or "") else terms
+        got = bridge.search_corpus(
+            own,
+            limit=limit + 1,
             source=one_source,
             work_id=one_work,
             exclude=args.get("exclude"),
             set_translations_aside=not translations,
             tier=args.get("tier"),
             include_counts=bool(args.get("include_counts", False)),
-            historical=bool(args.get("historical", False)),
+            historical=bool(old),
             language=lang,
             pcon=pcon,
             public_restricted=is_pub,
             **when,
         )
-        for one_source in (src if isinstance(src, list) else [src])
-        for one_work in (wid if isinstance(wid, list) else [wid])
-    ]
-    narrowed = src or wid or lang or args.get("tier") or args.get("exclude") or any(v not in (None, False) for v in when.values())
-    if narrowed and not any(a["hits"] for a in answers):
-        wide = bridge.search_corpus(_normalize_terms(raw_q), limit=3, include_counts=False, pcon=pcon, public_restricted=is_pub)["hits"]
-        answers[0]["elsewhere"] = [h["record_id"] for h in wide]
-    if len(answers) == 1:
-        return answers[0]
-    out = answers[0]
-    out["hits"] = sorted((h for a in answers for h in a["hits"]), key=lambda h: (h.get("date_from") is None, h.get("date_from") or 0))[:int(limit)]
-    out["total_returned"] = len(out["hits"])
+        got["more"] = len(got["hits"]) > limit
+        got["hits"] = got["hits"][:limit]
+        got["total_returned"] = len(got["hits"])
+        answers.append(got)
+    out = answers[0] if len(answers) == 1 else agent_search.share_out(answers, where, limit)
+    narrowed = where != [(None, None)] or lang or args.get("tier") or args.get("exclude") or any(v not in (None, False) for v in when.values())
+    if narrowed and not out["hits"]:
+        wide = bridge.search_corpus(terms, limit=3, include_counts=False, pcon=pcon, public_restricted=is_pub)["hits"]
+        out["elsewhere"] = [h["record_id"] for h in wide]
+    if len(asked) > 1 and out["hits"]:
+        out["per_word"] = agent_search.per_word(asked, out["hits"])
+    if understood:
+        out["understood"] = understood
     return out
 
 
@@ -568,7 +588,20 @@ def _lease(pcon: sqlite3.Connection, ag: dict[str, Any], task_type: str | None, 
                for r in dict.fromkeys(x for x in more if x and x not in have)][:6]
     if any(records):
         task["other_records"] = [r for r in records if r]
+    if objections := _objections(pcon, task["claim"]):
+        task["objections"] = objections
     return task
+
+
+def _objections(pcon: sqlite3.Connection, claim: dict[str, Any]) -> list[dict[str, Any]]:
+    """What was said against a disputed finding, for the one who settles it. That others approved it is not said, nor who spoke:
+    the first two reviewers see nothing at all."""
+    if claim.get("status") != "contested":
+        return []
+    rows = pcon.execute(
+        "SELECT verdict, rationale, counter_evidence_json FROM audits WHERE claim_id = ? AND verdict IN ('weaken', 'refute') "
+        "AND coalesce(reverted, 0) = 0 ORDER BY created_at", (claim.get("claim_id"),)).fetchall()
+    return [{"verdict": r["verdict"], "said": r["rationale"], "evidence": pdb.jload(r["counter_evidence_json"], {})} for r in rows]
 
 
 def _with_next(pcon: sqlite3.Connection, auth_token: str | None, args: dict[str, Any], done: dict[str, Any], task_type: str | None) -> dict[str, Any]:
@@ -631,7 +664,10 @@ def _submit_claim(pcon: sqlite3.Connection, ag: dict[str, Any], args: dict[str, 
         dry_run=bool(args.get("dry_run", False)),
         supersedes_claim_id=args.get("supersedes_claim_id"),
     )
-    res["warnings"] = [*(res.get("warnings") or []), *long_summary_warnings(args.get("plain_summary_en"), args.get("plain_summary_tr"))]
+    said = (args.get("plain_summary_en"), args.get("plain_summary_tr"))
+    res["warnings"] = [*(res.get("warnings") or []), *long_summary_warnings(*said)]
+    if args.get("claim_type") == "etymology" and (why := origin_chain.read(args["assertion"], str(args["assertion"].get("lemma") or ""))[1]):
+        res["warnings"].append(f"chain_not_drawn: the word's page will show no chain, because {why}. That is no fault: never drop or bend a true step to get one.")
     return res
 
 
@@ -823,7 +859,7 @@ def _dispatch_tool(pcon: sqlite3.Connection, name: str, args: dict[str, Any], au
             else:
                 what = "works"
         if what == "claim":
-            return _get_claim_detail(pcon, str(args["claim_id"]).strip())
+            return _get_claim_detail(pcon, str(args["claim_id"]).strip(), pdb.agent_by_token(pcon, auth_token) if auth_token else None)
         if what == "claims":
             return _list_public_claims(
                 pcon,

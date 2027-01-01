@@ -30,10 +30,10 @@ def test_answers_are_lines_and_json_on_request(client: TestClient):  # noqa: F81
 
 
 def test_several_searches_in_one_call(client: TestClient):  # noqa: F811
-    text, bad = ask(client, "kam_search", queries=["abdest", {"query": "kitab", "limit": 2}, {"query": "su", "work_id": "ktb_ekitap:garib_nam"}], limit=3)
+    text, bad = ask(client, "kam_search", queries=["abdest", {"query": "kitab", "limit": 2}, {"query": "su", "work_id": "ktb_ekitap:no_such_book"}], limit=3)
     first, second, third = (part for part in text.split("### ")[1:])
     assert not bad and first.count("\n* ") == 3 and second.count("\n* ") == 2
-    assert "ERROR" in third and "ktb_ekitap:garib_name" in third, "one mistake does not cost the other answers"
+    assert "ERROR" in third and "Did you mean: ktb_ekitap:" in third, "one mistake does not cost the other answers"
 
 
 def test_records_with_their_quotes(client: TestClient):  # noqa: F811

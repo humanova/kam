@@ -103,9 +103,10 @@ LIMIT_PRESETS: dict[str, tuple[float, float]] = {
 }
 
 
-def check_rate_limit(scope: str, key: str) -> tuple[bool, float]:
+def check_rate_limit(scope: str, key: str, times: int = 1) -> tuple[bool, float]:
+    """`times`: a call that does the work of several. It is let through whole or not at all, and a refused one costs nothing."""
     cap, rate = LIMIT_PRESETS.get(scope, (60.0, 1.0))
-    return LIMITER.allow(scope, key, capacity=cap, refill_per_sec=rate)
+    return LIMITER.allow(scope, key, capacity=cap, refill_per_sec=rate, cost=min(float(times), cap))
 
 
 # ------------------------------------------------------------------ who is asking, and how much they send

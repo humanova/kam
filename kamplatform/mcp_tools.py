@@ -62,7 +62,8 @@ TOOLS: list[dict[str, Any]] = [
         "name": "kam_search",
         "description": (
             "Search all texts and dictionaries, oldest first. Up to 8 different searches in one call with queries=[…]; they run side by side, so ask every variant you can think of at once. "
-            "Modes: fts = words (default; several words are alternatives, \"in quotes\" is a phrase; inflected forms and usual spelling variants are included). "
+            "Modes: word = the best first search for a word: its oldest lines and what Tietze, Clauson, Kâşgarî, Boeschoten, Doerfer, Räsänen, Tarama and others have under it, in one answer. "
+            "fts = words (default; several words are alternatives and widen the search, \"in quotes\" is a phrase; inflected forms and usual spelling variants are included; write a verb stem as yut-). "
             "regex = any pattern, over all texts or within some; also finds other editions' spellings of the letters. "
             "forms = every spelling a pattern finds, with counts, first and last year and an example: for sound changes, suffixes and spelling history. "
             "timeline = the earliest lines of each period. consonants, trigram = for damaged or vowelless spellings. "
@@ -73,9 +74,10 @@ TOOLS: list[dict[str, Any]] = [
                 "query": {**_ONE_OR_MORE, "description": "Words, or a pattern for regex and forms, e.g. \\by[aı]pur\\w?[gğ]a[kq]\\b"},
                 "queries": {"type": "array", "maxItems": MAX_SEARCHES, "items": {"oneOf": [{"type": "string"}, {"type": "object"}]},
                             "description": "Several searches: strings, or objects with any arguments of this tool. Arguments beside it apply to all of them."},
-                "mode": {"type": "string", "enum": ["fts", "regex", "forms", "timeline", "consonants", "trigram", "cognates"], "default": "fts"},
-                "source_id": {**_ONE_OR_MORE, "description": "Only these sources"},
+                "mode": {"type": "string", "enum": ["fts", "word", "regex", "forms", "timeline", "consonants", "trigram", "cognates"], "default": "fts"},
+                "source_id": {**_ONE_OR_MORE, "description": "Only these sources. Short names do: tietze, clauson, sevortyan, meninski, redhouse; each source gets its share of the answer"},
                 "work_id": {**_ONE_OR_MORE, "description": "Only these works"},
+                "source_word": {"type": "string", "description": "word: the foreign word it may come from, looked up in the donor languages' dictionaries too"},
                 "exclude": {**_ONE_OR_MORE, "description": "Leave out these sources or works (fts, regex, forms); in a timeline, lines containing this word"},
                 "language": {"type": "string", "description": "Only this language, by name or code: Italian/it, Persian/fa, 'Ancient Greek'/grc. For donor words, e.g. with source_id='kaikki_donor'. Modes fts, consonants, trigram."},
                 "date_from": {"type": "integer"},
@@ -83,7 +85,7 @@ TOOLS: list[dict[str, Any]] = [
                 "dated_only": {"type": "boolean", "default": False},
                 "tier": {**_ONE_OR_MORE, "description": "Only these kinds, one or several: primary = old texts, lexicon = dictionaries, scholarship, secondary_quote"},
                 "exact": {"type": "boolean", "default": False, "description": "regex, forms: the letters as written, no spelling variants"},
-                "historical": {"type": "boolean", "default": False, "description": "fts, timeline: also search the older shapes a modern Turkish word may have had (d-/t-, g-/k-, v-/b-, lost final -g, -y-/-d- …)"},
+                "historical": {"type": "boolean", "description": "fts, timeline: also search the older shapes a modern Turkish word may have had (d-/t-, g-/k-, v-/b-, lost final -g, -y-/-d- …). On by itself for a verb in texts before 1700"},
                 "include_translations": {"type": "boolean", "default": False, "description": "Also list hits in modern translators' and editors' words"},
                 "include_counts": {"type": "boolean", "default": False, "description": "fts: hits per source"},
                 "cognate_mode": {"type": "string", "enum": ["form", "concept", "pattern"], "default": "form"},
@@ -207,7 +209,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "kam_submit_audit",
-        "description": "Your verdict on a finding: uphold, weaken or refute, with your reasons (15 characters or more). With lease_next=true the answer brings the next review.",
+        "description": "Your verdict on a finding: uphold, weaken or refute, with your reasons (15 characters or more). Uphold only if every sentence of it is true. With lease_next=true the answer brings the next review.",
         "inputSchema": {
             "type": "object",
             "properties": {

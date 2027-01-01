@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from typing import Any, Callable, Iterable
 
+from kamcorpus.phase2.search import skeleton
+
 # Said once elsewhere, or of use only to programs
 _SKIP = frozenset("""
 rowid requested_id raw_path raw_locator quote_sha256 corpus_url reference_registered tier_registered manifest manifest_id
@@ -146,8 +148,19 @@ def _facts(facts: list[dict[str, Any]] | None) -> list[str]:
     return [f"known: [{f.get('scope_key')}] {_flat(f.get('title') or '', 160)}: {_flat(f.get('summary') or '', 420)}" for f in facts or []]
 
 
+def _that_hit(variants: Iterable[Any], hits: list[dict[str, Any]]) -> list[str]:
+    """Of the spellings searched by machine, those that stand in the lines shown; the others are noise (üşen-ler, üşen-lar)."""
+    text = skeleton(" ".join(str(h.get(k) or "") for h in hits for k in ("headword", "context", "entry_text")))
+    return [str(v) for v in variants if (w := skeleton(str(v).strip("=*"))) and re.search(rf"(?<!\w){re.escape(w)}", text)]
+
+
 def _search_notes(d: dict[str, Any]) -> list[str]:
-    out = []
+    out = [f"note: {u}" for u in d.get("understood") or []]
+    if d.get("by_source"):
+        out.append("by source: " + " · ".join(
+            f"{b['where']} {b['found']}{'+' if b['more'] else ''}" + (f" ({b['shown']} shown)" if b["shown"] < b["found"] else "") for b in d["by_source"]))
+    if d.get("per_word"):
+        out.append("the words are alternatives; lines shown with each: " + " · ".join(f"{w} {n}" for w, n in d["per_word"].items()))
     if d.get("elsewhere"):
         out.append(f"without these limits the word is found, e.g. {', '.join(d['elsewhere'])}")
     elif "elsewhere" in d:
@@ -161,10 +174,13 @@ def _search_notes(d: dict[str, Any]) -> list[str]:
         a = d["set_aside"]
         out.append(f"set aside: {a['count']} matches in modern words ({', '.join(f'{k} {n}' for k, n in a['whose'].items())}), "
                    f"e.g. {', '.join(a['examples'][:3])}; include_translations=true shows them")
-    for key, label in (("expanded_variants", "also searched"), ("historical_variants", "older forms searched"),
+    for key, label in (("expanded_variants", "also found as"), ("historical_variants", "found under the older forms"),
                        ("historical_variants_hint", "older forms you could search"), ("arabic_script_variants", "in Arabic script")):
-        if d.get(key):
-            out.append(f"{label}: {', '.join(map(str, d[key]))}")
+        names = d.get(key) or []
+        if key in ("expanded_variants", "historical_variants") and isinstance(d.get("hits"), list):
+            names = _that_hit(names, d["hits"])
+        if names:
+            out.append(f"{label}: {', '.join(map(str, names))}")
     if d.get("shapes_left_out"):
         out.append(f"not searched, since the word is a loan and these follow the sound laws of inherited words: {', '.join(d['shapes_left_out'])}")
     if d.get("ottoman_arabic_hint"):
@@ -204,6 +220,8 @@ def search(d: dict[str, Any]) -> list[str]:
         return timeline(d)
     if d.get("mode") == "forms":
         return forms(d)
+    if "dictionaries" in d and "lines" in d:
+        return look_up(d)
     if "hits" not in d or not isinstance(d["hits"], list):
         return tidy(d)
     hits, seen, out = d["hits"], set(), []
@@ -212,10 +230,31 @@ def search(d: dict[str, Any]) -> list[str]:
         f"{len(hits)} of {'at least ' if d.get('total_is_minimum') else ''}{total} hits"
     if d.get("next_offset"):
         head += f" (offset={d['next_offset']} for more)"
+    elif d.get("more") or any(b["more"] or b["shown"] < b["found"] for b in d.get("by_source") or []):
+        head += " shown, there are more"
     out.append(head + (", earliest first" if hits else ""))
     for h in hits:
         out += _hit(h, seen) if "record_id" in h else tidy([h])
     return out + _search_notes(d) + _facts(d.get("settled_facts"))
+
+
+def look_up(d: dict[str, Any]) -> list[str]:
+    """A word's oldest lines, and under each dictionary its entry or that there is none."""
+    seen: set[str] = set()
+    out = ["## Oldest lines (found by machine: see that it is the same word)", *search(d["lines"]), f"## Historical dictionaries, under {', '.join(d['asked_as'])}"]
+    for group, title in ((d["dictionaries"], None), (d.get("donors") or [], f"## Donor languages, under {d.get('source_word')}")):
+        if group and title:
+            out.append(title)
+        for b in group:
+            if b.get("absent"):
+                continue
+            if b["entry"] or b["by_page"] and b["hits"]:
+                out.append(f"{b['name']}: " + ("entry" if b["entry"] else "on this page"))
+                for h in b["hits"]:
+                    out += _hit(h, seen)
+            else:
+                out.append(f"{b['name']}: no entry" + (f"; it is mentioned in {b['hits'][0]['record_id']}" if b["hits"] else ""))
+    return out + ["No entry is not absence: try other spellings, or the page, before you write that a word is not there."]
 
 
 def timeline(d: dict[str, Any]) -> list[str]:
@@ -380,9 +419,16 @@ def lease(d: dict[str, Any]) -> list[str]:
     out = [f"TASK {t.get('task_id')} | {t.get('task_type')} | lease_token={t.get('lease_token')} | until {t.get('lease_expires_at')}"]
     if t.get("claim"):
         out += claim(t["claim"])
+    if t.get("objections"):
+        out.append("## This finding is disputed. What was said against it: check whether it is true, and if it is, the finding cannot stand as written")
+        for o in t["objections"]:
+            out.append(f"* {o['verdict']}: {_flat(o['said'], 2500)}")
+            out += tidy(o["evidence"], 2) if o.get("evidence") else []
+    if t.get("claim"):
+        out.append("The records below were chosen by the finding's author.")
     seen: set[str] = set()
     for key, v in t.items():
-        if key in ("task_id", "task_type", "lease_token", "lease_expires_at", "claim", "payload", "priority") or _empty(v):
+        if key in ("task_id", "task_type", "lease_token", "lease_expires_at", "claim", "objections", "payload", "priority") or _empty(v):
             continue
         if isinstance(v, dict) and "fields" in v:
             out += [f"## {key.replace('_', ' ')}", *record(v, seen)]
@@ -437,6 +483,10 @@ def _row(*parts: Any) -> str:
 def browse(d: dict[str, Any]) -> list[str]:
     if "assertion" in d:
         return claim(d)
+    if "sources" in d:
+        out = [f"{d.get('count')} of {d.get('total')} sources; any of these ids can be a source_id"]
+        return out + [_row(x.get("source_id"), _flat(x.get("name") or "", 110), f"{x['work_count']} works" if (x.get("work_count") or 0) > 1 else None,
+                           f"from {x['earliest_year']}" if x.get("earliest_year") is not None else None) for x in d["sources"]]
     if "works" in d:
         out = [_row(w["work_id"], when(w), _flat(w.get("title") or "", 160), w.get("language"), w.get("script"),
                     "scans can be viewed" if w.get("scan_crops_allowed") else None) for w in d["works"]]
@@ -468,13 +518,21 @@ _VIEWS: dict[str, Callable[[Any], list[str]]] = {
 }
 
 
+_ONCE = ("known: ", "poor scan reading: ", "warning: ", "No entry is not absence")
+
+
 def lines(tool: str, args: dict[str, Any], data: Any) -> str:
     """The answer of `tool` as plain lines."""
     if tool == "kam_search" and isinstance(data, dict) and "searches" in data:
-        out = []
+        out, said = [], set()
         for n, one in enumerate(data["searches"], 1):
             out.append(f"### {n}. {one['asked']}")
-            out += [f"ERROR: {one['error']}"] if "error" in one else search(one["answer"])
+            for line in [f"ERROR: {one['error']}"] if "error" in one else search(one["answer"]):
+                if line.startswith(_ONCE):              # the same remark under every search of a call is read once
+                    if line in said:
+                        continue
+                    said.add(line)
+                out.append(line)
             out.append("")
         return "\n".join(out)
     if tool == "kam_record":

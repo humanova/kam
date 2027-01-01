@@ -7,9 +7,11 @@ from pathlib import Path
 
 import pytest
 
+from kamcorpus.phase2 import dict_index
 from kamcorpus.phase2 import ottoman_arabic as ota
 from kamcorpus.phase2 import ottoman_spelling as spell
 from kamcorpus.phase2 import ottoman_spelling_eval as study
+from kamplatform import agent_view
 
 LEXICON = {"saat": ["ساعت"], "sevmek": ["سومک"], "kitap": ["کتاب"], "kulak": ["قولاق"], "tane": ["دانه"]}
 LATIN = {"göz": (90, 1), "güz": (20, 1), "bunların": (300, 0), "bunalarak": (1, 0), "kalem": (40, 1), "kulak": (30, 1)}
@@ -147,3 +149,24 @@ def test_reading_knows_the_lexicon_and_says_so(speller: spell.Speller) -> None:
 def test_no_reading_where_no_word_fits(speller: spell.Speller, rules: dict, tmp_path: Path) -> None:
     assert speller.read("شپشپ") == [] and speller.read("") == []
     assert spell.Speller(rules, {}, spell.Words(tmp_path / "none.sqlite")).read("كوز") == []
+
+
+def test_search_hint_is_for_single_words_without_an_attested_spelling(speller: spell.Speller, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ota, "attested_ottoman_forms", lambda term, **_: LEXICON.get(term, []))
+    monkeypatch.setattr(spell, "generated_ottoman_forms", lambda word, n=3: tuple(speller.suggest(word, n)))
+    assert spell.search_hint(["ikindi", "saat", "ikindi vakti", "ikindi*", "ایکندی"]) == {"ikindi": ["ایکندی", "ايكندى"]}
+
+
+def test_agents_are_told_that_a_spelling_is_not_attested() -> None:
+    (hint,) = agent_view._search_notes({"ottoman_generated_hint": {"ikindi": ["ایکندی"]}})
+    (ran,) = agent_view._search_notes({"ottoman_generated_variants": ["ایکندی"]})
+    assert "not attested" in hint and "ikindi ایکندی" in hint and "not attested" in ran
+
+
+def test_dictionary_page_look_up_says_that_the_spelling_is_a_guess(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ota, "attested_ottoman_forms", lambda term, **_: [])
+    index = {"works": {"w": {"script": "arabic", "body_start_seq": 1, "body_end_seq": 900, "range_start_pos": 0.0, "range_end_pos": 1.0}}}
+    seen: list[str] = []
+    monkeypatch.setattr(dict_index, "latin_to_arabic_candidates", lambda *a, **k: seen.append("letter table") or [])
+    found = dict_index.lookup_dictionary_pages("w", "kuşluk", index_data=index)
+    assert found and not seen and all("not attested" in w["mapping_note"] for w in found["windows"])

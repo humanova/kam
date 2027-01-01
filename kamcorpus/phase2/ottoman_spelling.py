@@ -423,6 +423,12 @@ def generated_ottoman_forms(word: str, n: int = 3) -> tuple[Spelling, ...]:
     return _suggestions(plain_latin(word), n, tuple(p.stat().st_mtime if p.exists() else None for p in (RULES_PATH, ota.LEXICON_DEFAULT_PATH, WORDS_PATH)))
 
 
+def search_hint(terms: Iterable[str], *, words: int = 4) -> dict[str, list[str]]:
+    """{search term: spellings worth a search, as the texts print them} for single modern words that have no attested spelling"""
+    asked = [t for t in dict.fromkeys(terms) if _WORD_RE.fullmatch(plain_latin(t)) and not ota.attested_ottoman_forms(t)][:words]
+    return {t: found for t in asked if (found := [p for s in generated_ottoman_forms(t) if worth_searching(s) for p in s.printed[:2]])}
+
+
 def readings(form: str, n: int = 5) -> list[Reading]:
     """What an Ottoman word in Arabic script may be in modern letters, best first: بونلرك bunların. A reading aid, never evidence:
     the sentence decides. Empty if no listed word fits, which is common for misprints and rare inflected forms."""

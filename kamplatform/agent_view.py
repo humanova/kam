@@ -187,6 +187,11 @@ def _search_notes(d: dict[str, Any]) -> list[str]:
         hint = d["ottoman_arabic_hint"]
         forms = [f for v in hint.values() for f in (v if isinstance(v, list) else [v])] if isinstance(hint, dict) else [hint]
         out.append("Ottoman spellings you could search: " + ", ".join(map(str, forms[:6])))
+    if d.get("ottoman_generated_hint"):
+        out.append("Ottoman spellings worked out by rule, not attested; a hint to search, never evidence, and about a third turn out to be another word: "
+                   + ", ".join(f"{t} {' '.join(forms)}" for t, forms in d["ottoman_generated_hint"].items()))
+    if d.get("ottoman_generated_variants"):
+        out.append(f"also searched, spellings worked out by rule and not attested, so check that a hit is this word: {', '.join(d['ottoman_generated_variants'])}")
     if d.get("spelling_folded"):
         out.append(f"spelling: {d['spelling_folded']['count']} hits match only with spelling folded; exact=true leaves them out")
     if d.get("incomplete_reason"):

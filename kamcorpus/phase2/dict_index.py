@@ -491,6 +491,20 @@ def lookup_dictionary_pages(
                     "mapping_note": f"attested Ottoman spelling ({af})",
                     "pos": pos,
                 })
+        if not targets:                                             # a dictionary page needs the first letters only, which the rules mostly get right
+            from kamcorpus.phase2.ottoman_spelling import generated_ottoman_forms
+
+            for spelling in generated_ottoman_forms(q_clean):
+                norm_af = normalize_for_script(spelling.form, "arabic")
+                pos = key_to_float(norm_af, "arabic")
+                if pos is not None and norm_af not in seen_ar:
+                    seen_ar.add(norm_af)
+                    targets.append({
+                        "lookup_key": norm_af,
+                        "initial": norm_af[:1],
+                        "mapping_note": f"spelling worked out by rule, not attested ({spelling.form})",
+                        "pos": pos,
+                    })
         if not targets:
             for cand in latin_to_arabic_candidates(q_clean, max_candidates=3):
                 pos = key_to_float(cand["arabic"], "arabic")

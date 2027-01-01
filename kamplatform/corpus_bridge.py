@@ -25,6 +25,7 @@ from kamcorpus.phase2 import date_order
 from kamcorpus.phase2 import dict_index as kdict_index
 from kamcorpus.phase2 import old_forms
 from kamcorpus.phase2 import ottoman_arabic as kottoman
+from kamcorpus.phase2 import ottoman_spelling
 from kamcorpus.phase2 import search as ksearch
 from kamcorpus.phase2 import timeline as ktimeline
 from kamcorpus.research import ledger as kledger
@@ -820,9 +821,12 @@ def search_corpus(
     ottoman_arabic_variants: list[str] = []
     if (historical or arabic_target_work) and ottoman_arabic_hint:
         ottoman_arabic_variants = kottoman.ottoman_arabic_search_variants(clean_terms, max_per_term=2, include_twins=True)[:6]
+    # Spellings worked out by rule are named as a hint; only a search inside an Arabic-script work also runs them
+    generated_hint = ottoman_spelling.search_hint(clean_terms) if arabic_target_work or not (src_clean or wid_clean or language) else {}
+    generated_variants = [f for forms in generated_hint.values() for f in forms][:4] if arabic_target_work else []
 
     search_terms = list(dict.fromkeys(
-        clean_terms + expanded_variants + arabic_twin_variants + historical_search_terms + ottoman_arabic_variants
+        clean_terms + expanded_variants + arabic_twin_variants + historical_search_terms + ottoman_arabic_variants + generated_variants
     ))
 
     fetch_limit = min(100, max(limit * 3, 30))
@@ -1130,6 +1134,8 @@ def search_corpus(
         out["ottoman_arabic_variants"] = ottoman_arabic_variants
     elif ottoman_arabic_hint:
         out["ottoman_arabic_hint"] = ottoman_arabic_hint
+    if generated_hint:
+        out["ottoman_generated_variants" if generated_variants else "ottoman_generated_hint"] = generated_variants or generated_hint
     if historical_variants:
         out["historical_variants"] = historical_variants
     elif not historical:

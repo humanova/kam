@@ -161,7 +161,7 @@ def share_out(answers: list[dict[str, Any]], where: list[Scope], limit: int) -> 
            "total_returned": len(picked),
            "by_source": [{"where": name_of(w), "found": len(a["hits"]), "more": bool(a.get("more")), "shown": s}
                          for w, a, s in zip(where, answers, shown)]}
-    for key in ("warnings", "ocr_coverage_warnings", "settled_facts"):
+    for key in ("warnings", "ocr_coverage_warnings", "settled_facts", "ottoman_generated_variants", "old_form_suggestions"):
         both: list[Any] = []
         for a in answers:
             both += [x for x in a.get(key) or [] if x not in both]

@@ -35,6 +35,14 @@ def test_every_source_gets_its_share():
     assert "a 9+ (3 shown) · b 1 · c 0" in text and "there are more" in text
 
 
+def test_guessed_spellings_are_named_whichever_source_used_them():
+    latin = {"hits": [{"record_id": "a:1", "date_from": 1300}]}
+    arabic = {"hits": [{"record_id": "b:1", "date_from": 1900}], "ottoman_generated_variants": ["قاوورمه"]}
+    for answers in ([latin, arabic], [arabic, latin]):
+        text = "\n".join(agent_view.search(agent_search.share_out(answers, [("a", None), ("b", None)], 4)))
+        assert "قاوورمه" in text and "not attested" in text
+
+
 def test_words_beside_each_other_are_counted_apart():
     assert agent_search.per_word(["koku", "smell"], [{"context": "a smell"}, {"context": "smells of"}]) == {"koku": 0, "smell": 2}
 

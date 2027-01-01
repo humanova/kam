@@ -69,8 +69,7 @@ def _share_in_english(head: str) -> str:
 
 def _foot(lang: str) -> str:
     """The main links, for readers without scripts; kam-data.js draws the full footer over them."""
-    links = (("/words", "Sözcükler", "Words"), ("/language-change", "Dil değişimi", "Language change"), ("/how", "Nasıl çalışır", "How it works"),
-             ("/contribute", "Denetime katıl", "Join the review"))
+    links = (("/words", "Sözcükler", "Words"), ("/language-change", "Dil değişimi", "Language change"), ("/how", "Nasıl çalışır", "How it works"))
     return '<span class="footlinks">' + "".join(f'<a href="{to}">{tr if lang == "tr" else en}</a>' for to, tr, en in links) + "</span>"
 
 

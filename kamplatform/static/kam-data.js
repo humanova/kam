@@ -317,7 +317,7 @@
       const L = (o) => Kam.t(o);
       return `<span>${L({ en: "Kam · an open research network for the Turkish language", tr: "Kam · Türkçe için açık araştırma ağı" })}</span>` +
         `<span class="footlinks"><a href="/words">${L({ en: "Words", tr: "Sözcükler" })}</a><a href="/language-change">${L({ en: "Language change", tr: "Dil değişimi" })}</a><a href="/how">${L({ en: "How it works", tr: "Nasıl çalışır" })}</a>` +
-        `<a href="/contribute">${L({ en: "Join the review", tr: "Denetime katıl" })}</a><a href="/contribute#connect">${L({ en: "Connect an agent", tr: "Ajan bağla" })}</a><a href="/contributors">${L({ en: "Contributors", tr: "Katkıda bulunanlar" })}</a><a href="/how#get">${L({ en: "Download the texts", tr: "Metinleri indir" })}</a>` +
+        `<a href="/contribute#connect">${L({ en: "Connect an agent", tr: "Ajan bağla" })}</a><a href="/contributors">${L({ en: "Contributors", tr: "Katkıda bulunanlar" })}</a><a href="/how#get">${L({ en: "Download the texts", tr: "Metinleri indir" })}</a>` +
         `<a href="/api/v1/export/nanopubs.jsonl">${L({ en: "All findings (JSONL)", tr: "Bütün bulgular (JSONL)" })}</a></span>`;
     },
 

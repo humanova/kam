@@ -42,6 +42,8 @@ def localize(doc: str, lang: str, base_url: str, english_address: bool = False) 
     head = head.replace("<!--card-->", share.SITE_CARD).replace("{{base}}", html.escape(base_url, quote=True))
     head = re.sub(r'<html lang="\w+"', f'<html lang="{lang}" data-lang="{lang}"', head, count=1)
     pick = 1 if lang == "tr" else 2
+    if english_address:             # a link with ?lang=en is shared in English
+        head = _share_in_english(head)
     head = re.sub(r'<title data-t="([^"]*)" data-e="([^"]*)">[^<]*', lambda m: f'<title data-t="{m[1]}" data-e="{m[2]}">{m[pick]}', head, count=1)
     head = re.sub(r'<meta name="description" data-t="([^"]*)" data-e="([^"]*)">', lambda m: f'<meta name="description" content="{m[pick]}">', head, count=1)
     if 'name="robots" content="noindex"' not in head:
@@ -51,6 +53,18 @@ def localize(doc: str, lang: str, base_url: str, english_address: bool = False) 
                     f'<link rel="alternate" hreflang="en" href="{en}">\n<link rel="alternate" hreflang="x-default" href="{tr}">')
         head = re.sub(r'<link rel="canonical" href="([^"]*)">', addresses, head, count=1)
     return head + end + body.replace(_FOOT, _FOOT.replace("></div>", f">{_foot(lang)}</div>"), 1)
+
+
+def _share_in_english(head: str) -> str:
+    """Gives the link preview the English title and description of the page, and its English address."""
+    title = re.search(r'<title data-t="[^"]*" data-e="([^"]*?)(?: · Kam)?">', head)
+    desc = re.search(r'<meta name="description" data-t="[^"]*" data-e="([^"]*)">', head)
+    for name, found in (("title", title), ("description", desc)):
+        if found:
+            head = re.sub(rf'(<meta (?:property="og|name="twitter):{name}" content=")[^"]*', lambda m: m[1] + found[1], head)
+    head = re.sub(r'(<meta property="og:url" content="[^"?]*)"', r'\1?lang=en"', head)
+    return head.replace('property="og:locale" content="tr_TR"', 'property="og:locale" content="en_US"').replace(
+        'property="og:locale:alternate" content="en_US"', 'property="og:locale:alternate" content="tr_TR"')
 
 
 def _foot(lang: str) -> str:

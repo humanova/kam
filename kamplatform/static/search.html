@@ -214,9 +214,9 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   const langTr = (name) => (Kam.lang !== "tr" || !name ? name || "" : String(name).split(/(\s*[(),\/·]\s*)/).map((p) => NAME_TR[p.trim().toLowerCase()] ? p.replace(p.trim(), NAME_TR[p.trim().toLowerCase()]) : Kam.langName(p)).join(""));
   /* sources whose name in the catalogue is an internal label; shown under a plain one */
   const SRC_NAME = {
-    open_chronicles: { en: "Chronicles and early literary texts", tr: "Vekâyinâmeler ve erken edebî metinler" },
-    nis_cited: { en: "Ottoman dictionaries and chronicles", tr: "Osmanlı dönemi sözlükleri ve vekâyinâmeleri" },
-    reocr_ia: { en: "Re-scanned dictionaries and chronicles", tr: "Yeniden taranmış sözlükler ve vekâyinâmeler" },
+    open_chronicles: { en: "Chronicles and early literary texts", tr: "Vakayinameler ve erken edebî metinler" },
+    nis_cited: { en: "Ottoman dictionaries and chronicles", tr: "Osmanlı dönemi sözlükleri ve vakayinameleri" },
+    reocr_ia: { en: "Re-scanned dictionaries and chronicles", tr: "Yeniden taranmış sözlükler ve vakayinameler" },
     ia_cleared: { en: "Text editions from the Internet Archive", tr: "Internet Archive’daki metin neşirleri" },
     kaikki: { en: "English Wiktionary", tr: "İngilizce Vikisözlük" },
     kaikki_donor: { en: "Wiktionary: words of neighbouring languages", tr: "Vikisözlük: komşu dillerin sözcükleri" },
@@ -509,7 +509,14 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     return text.replace(/\\"/g, "”").replace(/, "\w*"?:?( ?…)?$/, "$1").replace(/"(?:lang|source|notes|prefix|gloss_id|concepticon)":\s*(?:null|\d+|"[^"]*"?)/g, "").replace(/"\w+":\s*(?:null|\d+)/g, "").replace(/"\w+":\s*/g, "")
       .replace(/"[\s,\[\]{}]*"/g, "; ").replace(/^(… ?)?[\s,;"\[\]{}]+/, "$1").replace(/[\s,;"{}]*(?:"[\s,\[\]{}]*)( ?…)?$/, "$1");
   }
+  /** words that stand beside an old text in its modern edition: the date of the old text is not theirs */
+  const MODERN = {
+    translation: { en: "modern translation", tr: "günümüz çevirisi" }, "front matter": { en: "title page", tr: "künye sayfası" },
+    "editor's prose": { en: "editor’s words", tr: "yayıma hazırlayanın sözü" }, "editor's apparatus": { en: "editor’s notes", tr: "yayıma hazırlayanın notu" }, index: { en: "index", tr: "dizin" },
+  };
+  MODERN.front_matter = MODERN["front matter"]; MODERN.editor_prose = MODERN["editor's prose"]; MODERN.apparatus = MODERN["editor's apparatus"];
   function hitCard(h, o, i = 0) {
+    const modern = MODERN[h.modern_words] || MODERN[h.zone_role];
     const rid = h.record_id || "", year = h.date_from > 0 && h.date_to - h.date_from > 200 ? Kam.lineYears(h.date_from, h.date_to) : yrs(h.date_from, h.date_to), title = workTitle(h.title || h.work_title, h.source_id);
     let quote;
     if (h.headword != null) {
@@ -525,7 +532,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     const cautions = (o.facts || []).filter((f) => factFits(f, h)).map((f) => `<p class="hit-caution"><b>${esc(L(SCOPE[f.scope_type]))}:</b> ${esc(plain(f.title))}${ENTAG()}</p>`).join("");
     const H = o.level || "h3";
     return `<article class="hit"${later(i)}>
-      <div class="hit-when"><span class="yr${year ? "" : " none"}">${esc(year || T("undated", "tarihsiz"))}</span></div>
+      <div class="hit-when"><span class="yr${year && !modern ? "" : " none"}">${esc(modern ? L(modern) : year || T("undated", "tarihsiz"))}</span></div>
       <div class="hit-main">
         ${quote ? `<blockquote class="hit-quote">${quote}</blockquote>` : `<p class="hit-quote none">${T("No excerpt is stored for this line; open it to read it.", "Bu satır için kayıtlı bir alıntı yok; okumak için açın.")}</p>`}
         <div class="hit-src"><${H}${h.title && h.title !== title ? ` title="${esc(h.title)}"` : ""}>${esc(title)}</${H}>${h.locator ? " · " + esc(loc(h.locator)) : ""}</div>
@@ -576,7 +583,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     const k = items.length;
     const text = about === "line" ? T(`${k} ${k === 1 ? "caution" : "cautions"} about this source`, `Bu kaynakla ilgili ${k} uyarı`)
       : about === "word" ? T(`${k} ${k === 1 ? "caution" : "cautions"} about this word and these sources`, `Bu sözcük ve kaynaklarla ilgili ${k} uyarı`)
-      : about === "none" ? T(`Why a word can be missed: ${k} ${k === 1 ? "source that reads" : "sources that read"} badly`, `Aramada kaçırılabilir: hatalı okunmuş ${k} kaynak`)
+      : about === "none" ? T(`Why a word can be missed: ${k} ${k === 1 ? "source that reads" : "sources that read"} badly`, `Aramanın sözcüğü kaçırabileceği ${k} kaynak (hatalı okunmuş)`)
       : T(`${k} ${k === 1 ? "caution" : "cautions"} about these sources`, `Bu kaynaklarla ilgili ${k} uyarı`);
     return `<details class="cautions"><summary>${text}</summary><ul>${items.join("")}</ul></details>`;
   }
@@ -595,7 +602,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
     if (st.mode !== "fuzzy") go(T("Try loose spelling", "Esnek yazımla dene"), { mode: "fuzzy", fmode: "trigram" }, !b.length);
     if (st.mode === "fuzzy" && st.fmode === "trigram") go(T("Match the consonants only", "Yalnızca ünsüzleri eşleştir"), { fmode: "consonants" });
     if (st.mode !== "timeline") go(T("See it by period", "Döneme göre bak"), { mode: "timeline" });
-    if (st.mode !== "cognates") go(T("Look across languages", "Diller arasında bak"), { mode: "cognates" });
+    if (st.mode !== "cognates") go(T("Look across languages", "Başka dillere bak"), { mode: "cognates" });
     return `<div class="acts">${b.join("")}</div>`;
   }
   function noHits(st, data) {
@@ -714,7 +721,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
       <div class="hits">${r.list.map((h) => hitCard(h, { q: st.q, needles, facts, level: "h5", kind: () => (r.e.key === "dictionaries" ? L(Kam.TIER.lexicon) : "") })).join("")}</div>`).join("");
     const count = T(`${lines(total)} in all`, `toplam ${lines(total)}`);
     status(count);
-    return `<div class="res-head"><h2>${T(`${esc(st.q)} by period`, `Dönemlere göre ${esc(st.q)}`)}</h2><p class="count">${count}</p>${wordLink(st)}</div>
+    return `<div class="res-head"><h2>${T(`${esc(st.q)} by period`, `Dönemlere göre “${esc(st.q)}”`)}</h2><p class="count">${count}</p>${wordLink(st)}</div>
       <div class="res-main">
         <section class="tl-panel">${chart}
           <details class="fold"><summary>${T("What is counted", "Ne sayıldı")}</summary><div>${others.length ? `<p class="tl-note">${T("Not on the chart: ", "Çizelgede yok: ")}${others.join("; ")}.</p>` : ""}
@@ -741,7 +748,7 @@ dl.dates { display: grid; grid-template-columns: 11rem minmax(0, 1fr); font-size
   function renderCognates(st, data) {
     const groups = (data.groups || []).filter((g) => (g.forms || []).length || (g.contact_neighbors || []).length), flat = data.forms || [];
     if (!groups.length && !flat.length) return noHits(st, null);
-    const head = (count) => `<div class="res-head"><h2>${T(`${esc(st.q)} across languages`, `Dillere göre ${esc(st.q)}`)}</h2><p class="count">${count}</p>${st.cmode === "form" ? wordLink(st) : ""}</div>`;
+    const head = (count) => `<div class="res-head"><h2>${T(`${esc(st.q)} across languages`, `Başka dillerde “${esc(st.q)}”`)}</h2><p class="count">${count}</p>${st.cmode === "form" ? wordLink(st) : ""}</div>`;
     if (!groups.length) {
       const count = T(`${n(flat.length)} ${flat.length === 1 ? "word" : "words"}${flat.length >= 80 ? " (the first 80 found)" : ""}`, `${n(flat.length)} sözcük${flat.length >= 80 ? " (bulunan ilk 80)" : ""}`);
       status(count);

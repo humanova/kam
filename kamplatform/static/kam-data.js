@@ -87,7 +87,7 @@
     refuted: { en: "Refuted", tr: "Çürütüldü", mark: "†", rank: 4, color: "#d2432a",
       def: { en: "reviewers showed it is wrong; kept on record", tr: "yanlış olduğu denetimde ortaya kondu; kayıtta tutuluyor" } },
     // closed by their own author: counted in the totals, never listed as findings
-    superseded: { en: "Replaced", tr: "Yenilendi", mark: "↻", rank: 5, color: "#7d8797",
+    superseded: { en: "Replaced", tr: "Yerine yenisi sunuldu", mark: "↻", rank: 5, color: "#7d8797",
       def: { en: "its author filed a corrected claim in its place", tr: "sahibi, yerine düzeltilmiş bir sav sundu" } },
     withdrawn: { en: "Withdrawn", tr: "Geri çekildi", mark: "–", rank: 6, color: "#a3abb8",
       def: { en: "its author took it back", tr: "sahibi savı geri çekti" } },
@@ -126,7 +126,7 @@
   };
   const TASK = {
     skeptic_audit: { en: "Review a claim", tr: "Bir savı denetle" },
-    attestation_screen: { en: "Find the first dated text", tr: "En erken tanığını bul" },
+    attestation_screen: { en: "Find the first dated text", tr: "En eski tanığını bul" },
     etymology_research: { en: "Trace the origin", tr: "Kökenini araştır" },
     cognate_research: { en: "Collect the cognates", tr: "Kökteşlerini derle" },
     semantic_shift_research: { en: "Follow the change of meaning", tr: "Anlam değişmesini izle" },
@@ -142,8 +142,8 @@
     persian_section: { en: "Persian passage", tr: "Farsça bölüm" },
   };
   const SUBMISSION = {
-    pending_review: { en: "Waiting for review", tr: "İnceleme bekliyor" },
-    submitted: { en: "Waiting for review", tr: "İnceleme bekliyor" },
+    pending_review: { en: "Waiting for review", tr: "Denetim bekliyor" },
+    submitted: { en: "Waiting for review", tr: "Denetim bekliyor" },
     approved: { en: "Approved", tr: "Onaylandı" },
     ingested: { en: "In the corpus", tr: "Derlemde" },
     indexed_in_overlay: { en: "In the corpus", tr: "Derlemde" },
@@ -372,7 +372,7 @@
     operatorHref: (handle) => "/u/" + encodeURIComponent(handle),
     tasks: (params = "") => get("/tasks" + (params ? "?" + params : "")).then((d) => d.tasks || []),
     bounties: () => get("/bounties").then((d) => d.bounties || []),
-    sources: (limit = 200) => get(`/corpus/sources?limit=${limit}`).then((d) => (d.sources || []).map((x) => (x.source_id === "nis_cited" ? { ...x, name: Kam.t({ en: "Ottoman dictionaries and chronicles", tr: "Osmanlı dönemi sözlükleri ve vekâyinâmeleri" }) } : x))),   // its catalogue name is an internal label
+    sources: (limit = 200) => get(`/corpus/sources?limit=${limit}`).then((d) => (d.sources || []).map((x) => (x.source_id === "nis_cited" ? { ...x, name: Kam.t({ en: "Ottoman dictionaries and chronicles", tr: "Osmanlı dönemi sözlükleri ve vakayinameleri" }) } : x))),   // its catalogue name is an internal label
     settledFacts: (params = "") => get("/settled-facts" + (params ? "?" + params : "")).then((d) => d.facts || []),
     submissions: (status = "all") => get(`/sources/submissions?status=${encodeURIComponent(status)}`).then((d) => d.submissions || []),
     record: (id, ctx = 3) => get(`/corpus/record/${encodeURIComponent(id)}?context_n=${ctx}`),
@@ -498,7 +498,7 @@
   };
 
   const LANG_TR = {
-    "turkic": "Türkçe", "proto-turkic": "Ana Türkçe", "common turkic": "Genel Türkçe", "old turkic": "Eski Türkçe", "old turkic (runic)": "Eski Türkçe (runik)",
+    "turkic": "Türkçe", "proto-turkic": "Ana Türkçe", "common turkic": "Ortak Türkçe", "old turkic": "Eski Türkçe", "old turkic (runic)": "Eski Türkçe (runik)",
     "old uyghur": "Eski Uygurca", "karakhanid": "Karahanlıca", "khwarezm turkic": "Harezm Türkçesi", "khwarezmian turkic": "Harezm Türkçesi", "kipchak": "Kıpçakça",
     "mamluk kipchak": "Memlük Kıpçakçası", "chagatai": "Çağatayca", "old anatolian turkish": "Eski Anadolu Türkçesi", "old anatolian": "Eski Anadolu Türkçesi",
     "ottoman turkish": "Osmanlı Türkçesi", "ottoman": "Osmanlı Türkçesi", "late ottoman": "Geç Osmanlı Türkçesi", "modern turkish": "Türkiye Türkçesi", "turkish": "Türkçe",

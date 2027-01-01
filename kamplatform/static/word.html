@@ -111,6 +111,7 @@ mark { background: none; color: var(--red); font-weight: 600; }
 .dict li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); padding: 0.7rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .dict b { font-weight: 600; } .dict li p { font-size: 1.25rem; }
 .dict .yr { font-size: 1.25rem; } p + .dict { margin-top: 0.7rem; }
 .sc summary { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 1.0625rem; color: var(--ink-2); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.22em; } .sc summary:hover { color: var(--red); }
+.meant { font-size: 1.25rem; margin-top: 1rem; } .unsure { font-weight: 600; color: var(--wait); margin-bottom: 0.5rem; } .unsure i { font-style: normal; }
 .fine { color: var(--ink-2); font-size: 1.0625rem; margin-top: 0.6rem; }
 footer { margin-top: 4.5rem; border-top: 1px solid var(--line); padding: 1.2rem 0 2rem; color: var(--ink-2); font-size: 1.0625rem; } footer .wrap { display: grid; gap: 0.4rem; } footer a { color: inherit; }
 .toast { position: fixed; z-index: 9; left: 50%; bottom: 1.5rem; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 0.5rem 1.1rem; font-size: 1.125rem; max-width: calc(100vw - 2rem); }
@@ -159,7 +160,7 @@ dialog img { display: block; width: 100%; height: auto; margin: 0.8rem 0; } dial
   const url = location.origin + "/w/" + [...W.lemma].map((c) => (/[\p{L}\p{M}]/u.test(c) ? c : encodeURIComponent(c))).join("");      // "vişne" stays readable
   const toast = (m) => { $(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 2600); };
   const copy = (s) => navigator.clipboard.writeText(s).then(() => toast(T("Kopyalandı", "Copied")), () => toast(T("Kopyalanamadı", "Could not copy")));
-  const citation = () => { const d = new Date().toLocaleDateString(T("tr-TR", "en-GB"), { day: "numeric", month: "long", year: "numeric" }); return T(`Kam, “${W.lemma}” maddesi, erişim ${d}, ${url}`, `Kam, “${W.lemma}”, accessed ${d}, ${url}`); };
+  const citation = () => { const d = new Date().toLocaleDateString(T("tr-TR", "en-GB"), { day: "numeric", month: "long", year: "numeric" }); return T(`Kam, “${W.lemma}” maddesi, erişim tarihi: ${d}, ${url}`, `Kam, “${W.lemma}”, accessed ${d}, ${url}`); };
 
   function chrome() {
     const old = $("#ara")?.value || "";

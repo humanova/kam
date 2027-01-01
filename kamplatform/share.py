@@ -55,7 +55,7 @@ _LAYER = {
     "published": ("basım tarihi", "print publication date", "basım", "published"),
 }
 _KICKER = {
-    "att": ("En erken tanık", "First sighting"), "dead": ("Reddedilen tanık", "First sighting, rejected"),
+    "att": ("En eski tanık", "First sighting"), "dead": ("Reddedilen tanık", "First sighting, rejected"),
     "shift": ("Anlam değişmesi", "Semantic shift"), "ety": ("Köken", "Origin"), "cog": ("Kökteş sözcükler", "Cognate set"),
     "none": ("Henüz denetlenmedi", "Not reviewed yet"),
 }
@@ -236,6 +236,14 @@ def _lang_name_tr(name: str) -> str:
     return "".join(p.replace(p.strip(), table[p.strip().lower()]) if p.strip().lower() in table else p for p in parts)
 
 
+# remarks agents write in English beside the name of a language
+_REMARKS = [(re.compile(a, re.I), b) for a, b in (
+    (r"\bManichaean text\b", "Mani metni"), (r"\b(\d{3,4}) manuscript\b", r"\1 yazması"), (r"\bcop(?:ied|y of|y) (\d{3,4})\b", r"\1 nüshası"),
+    (r"\bcomposed (\d{3,4}(?:–\d{2,4})?)", r"telif: \1"), (r"\b(\w[\wüÇçÜö ]*?) inscription\b", r"\1 Yazıtı"), (r"\bBerlin(?:er)? Turfan(?:texte| texts)\b", "Berlin Turfan metinleri"),
+    (r"\bin Kashgari\b", "Kâşgarlı’da"), (r"\bearly (\d+)th c\.", r"\1. yüzyıl başı"), (r"\b(\d+)th(?: |-)c\.", r"\1. yüzyıl"), (r"(\d{3}) CE\b", r"\1"),
+    (r"\bBilge Kagan\b", "Bilge Kağan"), (r"\bOrkhon\b", "Orhun"), (r"\brunif?orm\b|\brunic\b", "runik"))]
+
+
 def _lang_tr(name: Any) -> str:
     """A language name in Turkish, also for "Name (qualifier)", "Name, from X" and "Name (via X from Y)".
 
@@ -247,6 +255,11 @@ def _lang_tr(name: Any) -> str:
     if v := re.match(r"^([^(,;]+), (?:probably |ultimately )?(from|through) ([^(,;]+?)(?:\s*\(.*)?$", s):
         s = f"{v.group(1)} ({'via' if v.group(2) == 'through' else 'from'} {v.group(3)})"
     s = re.sub(r"\((?:probably )?through ", "(via ", s)
+    if "(" in s:
+        head, _, note = s.partition("(")
+        for pat, tr in _REMARKS:
+            note = pat.sub(tr, note)
+        s = f"{head}({note}"
     out = _lang_with_note_tr(s)
     if not _ENGLISH_NOTE.search(out):
         return out
@@ -255,6 +268,16 @@ def _lang_tr(name: Any) -> str:
     sure = " (tartışmalı)" if _DISPUTED.search(note) else " (olası)" if re.search(r"(?<!of )probabl|perhaps", note) else ""
     return re.sub(r" (or|and|\+) ", lambda m: " ya da " if m.group(1) == "or" else " ve ",
                   "".join(_lang_name_tr(x) for x in re.split(r"( (?:or|and|\+) )", head))) + sure
+
+
+def origin_doubt(a: dict[str, Any]) -> tuple[str, str] | None:
+    """What an etymology itself says about its certainty, for the reader; None where it names one origin."""
+    lang, stands = str(a.get("origin_language") or ""), str(a.get("hypothesis_status") or "").lower()
+    if re.match(r"\s*(?:unknown|bilinm)", lang, flags=re.I):
+        return "Kökeni bilinmiyor", "Origin unknown"
+    if stands == "competing" or re.search(r"^\s*(?:disputed|uncertain|unclear)|(?<!further )origin disputed|\b(?:disputed|debated)\s*\)", lang, flags=re.I):
+        return "Kökeni tartışmalı", "Origin disputed"
+    return ("Kökeni kesinleşmedi", "Origin not settled") if stands == "open" else None
 
 
 _DISPUTED = re.compile(r"disputed|uncertain|unclear|competing|debated|open\b|not settled|proposed|usual view|the opposite|not certain", re.I)
@@ -395,14 +418,14 @@ def word_headline(con, lemma: str, for_card: bool = False) -> dict[str, Any]:
             pr = _printed_base(c)
             by = bool(base and re.search(rf"<\s*{base}", c.get("baseline_source") or ""))  # the dictionary date is "by", not "in"
             paren = f" ({src})" if src else ""
-            sub_tr = f"“{h['lemma']}” sözcüğünün bugüne dek bulunan en erken tanığı: {h['source']} ({layer[0] + ': ' if layer else ''}{years})."
+            sub_tr = f"“{h['lemma']}” sözcüğünün bugüne dek bulunan en eski tanığı: {h['source']} ({layer[0] + ': ' if layer else ''}{years})."
             sub_en = f"The earliest dated text found with “{h['lemma']}” is {h['source']} ({layer[1] + ': ' if layer else ''}{years})."
             if base:
                 sub_tr += f" {'Kam’daki en eski basılı sözlük kaydı' if pr else 'Karşılaştırıldığı kayıt'}: {'en geç ' if by else ''}{base}{paren}."
                 sub_en += f" {'Oldest printed dictionary record in Kam' if pr else 'Compared with a record from'}: {base}{' at the latest' if by else ''}{paren}."
-            sub_tr += " En erken tanık yalnızca sözcüğün o tarihte var olduğunu gösterir; sözcük daha eski olabilir."
+            sub_tr += " En eski tanık yalnızca sözcüğün o tarihte var olduğunu gösterir; sözcük daha eski olabilir."
             sub_en += " A first dated text only shows that the word existed by then; the word may be older."
-            h.update(kind="att", cap_tr="en erken tanık", cap_en="first dated text", sub_tr=sub_tr, sub_en=sub_en,
+            h.update(kind="att", cap_tr="en eski tanık", cap_en="first dated text", sub_tr=sub_tr, sub_en=sub_en,
                      layer_tr=layer[2] if layer else "", layer_en=layer[3] if layer else "")
             when_tr, when_en = (f"{years} tarihli", f"dated {years}") if d_from else (f"En geç {d_to} tarihli", f"dated {d_to} at the latest")
             if delta > 0 and base:
@@ -416,7 +439,7 @@ def word_headline(con, lemma: str, for_card: bool = False) -> dict[str, Any]:
                     h.update(say_tr=f"{when_tr} bir metinde geçtiği öne sürüldü. {hedge_tr}".strip(),
                              say_en=f"It is said to appear in a text {when_en}. {hedge_en}".strip())
             else:
-                h.update(say_tr="Bugüne dek bulunan en erken tanık.", say_en="The earliest dated line found so far.")
+                h.update(say_tr="Bugüne dek bulunan en eski tanık.", say_en="The earliest dated line found so far.")
     elif kind == "semantic_shift":
         e = _years(a.get("earlier_date_from"), a.get("earlier_date_to"))
         lt = _years(a.get("later_date_from"), a.get("later_date_to"))
@@ -533,8 +556,10 @@ def _scan_line(reading: Any, line: str) -> str:
 # Works whose title in the corpus is in English or German: (pattern, the Turkish name)
 _SOURCE_TR = [
     (r"Compendium of the Turkic Dialects", "Kâşgarlı Mahmûd, Dîvânu Lugâti’t-Türk"), (r"Tonyukuk’s Memorial Complex", "Tonyukuk Yazıtı"),
-    (r"Kultegin Inscription", "Kültigin Yazıtı"), (r"El ?etmi[sš]h? Bilge kagan", "El Etmiş Bilge Kağan Yazıtı"),
-    (r"Eletmi[sš] Yabgu", "El Etmiş Yabgu Yazıtı"), (r"Kuli Chor", "Küli Çor Yazıtı"), (r"Bilge Kagan inscription", "Bilge Kağan Yazıtı"),
+    (r"Tonyukuk Inscriptions I–II", "Tonyukuk Yazıtları I–II"), (r"K[uü]l ?[Tt][ei]gin Inscription", "Kül Tigin Yazıtı"), (r"El ?etmi[sš]h? Bilge kagan", "El Etmiş Bilge Kağan Yazıtı"),
+    (r"Eletmi[sš] Yabgu", "El Etmiş Yabgu Yazıtı"), (r"Kuli Chor", "Küli Çor Yazıtı"), (r"Bilge Ka[gğ]an inscription", "Bilge Kağan Yazıtı"),
+    (r"^(?:The )?Talas ([IVX]+) inscription", r"Talas \1 Yazıtı"), (r"Ortenbulaq inscription", "Ortenbulak Yazıtı"), (r"Khanan Khad inscription", "Hanan Had Yazıtı"),
+    (r"Ordu-bal[yi]q I\b.*inscription", "Ordu-Balık I Yazıtı"), (r"^Text of Ordu-Bal[yi]q II", "Ordu-Balık II Yazıtı"), (r"^Rum province kanunnâme", "Rum eyaleti kanunnâmesi ve bütçesi"),
     (r"Choir inscription", "Çoyr Yazıtı"), (r"Sudzi inscription", "Suci Yazıtı"), (r"\bTes inscription", "Tes Yazıtı"),
     (r"^Altyn-kol", "Altınköl Yazıtı"), (r"KADI SİCİLLERİ.*Proje Yönetmeni", "İstanbul Kadı Sicilleri"), (r"Manyās, verse Gülistān", "Maḥmūd b. Ḳāḍī-i Manyās, Gülistān tercümesi"),
     (r"Fatih-period .*kanunnâmes", "Fatih devri kanunnâmeleri"), (r"Kanunî-period .*kanunnâmes", "Kanunî devri kanunnâmeleri"),
@@ -543,11 +568,18 @@ _SOURCE_TR = [
 ]
 
 
+def title_tr(name: str) -> str:
+    """The Turkish name of a work whose title in the corpus is in another language; any other title as it is."""
+    for pat, tr in _SOURCE_TR:
+        if m := re.search(pat, name or "", flags=re.I):
+            return m.expand(tr)
+    return name
+
+
 def _card_source(name: str) -> str:
     """The cited work in Turkish and in short: no editor, page or file note."""
-    for pat, tr in _SOURCE_TR:
-        if re.search(pat, name, flags=re.I):
-            return tr
+    if (known := title_tr(name)) != name:
+        return known
     s = re.sub(r"\s*\([^()]*\)?", "", re.split(r";|, (?:ed|haz|çev)\.|, tercüme eden |, (?:critical |)text\b|, ff\.|, [^,]* ms\.| with ", name)[0])
     s = re.sub(r"^Xuanzang-Biographie\b", "Xuanzang Biyografisi", s)
     if s == _upper_tr(s) and len(s) > 12:
@@ -740,7 +772,7 @@ def _render_card(key: str, now: int) -> bytes:
             _say(cv, y + 6, _e(lang), 20, "dim", x=x, x2=x + cw - 24)
             _say(cv, y + 32, _e(form), 38, x=x, x2=x + cw - 24)
         if h["big"]:
-            _say(cv, 540, f'<span style="color:{_HEX["dim"]}">Yeniden kurulan ata biçim, hiçbir metinde geçmez:</span> {_e(h["big"])}', 25)
+            _say(cv, 540, f'<span style="color:{_HEX["dim"]}">Yeniden kurulan ana biçim, hiçbir metinde geçmez:</span> {_e(h["big"])}', 25)
     elif kind == "ety":
         if h["big"]:
             _say(cv, end + 14, f'{_e(h["big"])} <span style="color:{_HEX["dim"]}">→ {_e(lemma)}</span>', 52)
@@ -1010,7 +1042,7 @@ def _render_operator_card(key: str) -> bytes:
     _say(cv, 236, _e(" · ".join(x for x in (kind, f"@{p['handle']}", p["affiliation"]) if x)), 30, "dim")
 
     tiles = [(_tr_num(p["claims_corroborated"]), "onaylanan bulgu"), (_tr_num(p["audits_completed"]), "denetim"),
-             (_tr_num(p["traps_caught"]), "yakalanan tuzak"), (_tr_num(p["agents_count"]), "ajan")]
+             (_tr_num(p["traps_caught"]), "yakalanan sınama savı"), (_tr_num(p["agents_count"]), "ajan")]
     col_w = (_W - 2 * _P) / 4
     for i, (val, lbl) in enumerate(tiles):
         x = _P + i * col_w
@@ -1200,7 +1232,7 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
     def part(tr: str, en: str, items: list[str]) -> str:
         return f'<details class="part"><summary><h2>{_both(tr, en)}</h2></summary><div class="in"><ul class="rows">{"".join(items)}</ul></div></details>'
 
-    parts = (part("Çürüttüğü savlar", "Claims it found a problem in", caught) if caught else "") + (
+    parts = (part("İtiraz ettiği savlar", "Claims it found a problem in", caught) if caught else "") + (
         part(f"Ajanları · {len(agents)}", f"Agents · {len(agents)}", rows) if rows else "")
     parts = f'<div class="parts">{parts}</div>' if parts else ""
 

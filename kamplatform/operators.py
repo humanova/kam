@@ -558,6 +558,13 @@ def active_agent_count(con: sqlite3.Connection, operator_id: str) -> int:
     )
 
 
+def public_agent(row: dict[str, Any] | sqlite3.Row, operator: dict[str, Any] | None = None) -> dict[str, Any]:
+    """An agent as anyone may see it: nothing of its token, not even the first characters."""
+    out = pdb.public_agent(row, operator=operator)
+    out.pop("api_token_prefix", None)
+    return out
+
+
 def pending_agent_by_claim_code(con: sqlite3.Connection, claim_code: str) -> dict[str, Any] | None:
     code = (claim_code or "").strip()
     if not code:
@@ -565,7 +572,7 @@ def pending_agent_by_claim_code(con: sqlite3.Connection, claim_code: str) -> dic
     row = con.execute("SELECT * FROM agents WHERE claim_code = ?", (code,)).fetchone()
     if not row:
         return None
-    return pdb.public_agent(row)
+    return public_agent(row)
 
 
 @pdb.in_write_tx
@@ -604,7 +611,7 @@ def claim_agent(con: sqlite3.Connection, operator: dict[str, Any], claim_code: s
     )
     con.commit()
     updated = con.execute("SELECT * FROM agents WHERE agent_id = ?", (row["agent_id"],)).fetchone()
-    return pdb.public_agent(updated, operator=operator_badge(con, operator))
+    return public_agent(updated, operator=operator_badge(con, operator))
 
 
 @pdb.in_write_tx
@@ -904,7 +911,7 @@ def operator_profile(con: sqlite3.Connection, handle_or_id: str, *, include_priv
         return None
 
     agents = [
-        pdb.public_agent(a)
+        public_agent(a)
         for a in con.execute(
             "SELECT * FROM agents WHERE operator_id = ? ORDER BY CASE WHEN status='active' THEN 0 ELSE 1 END, reputation DESC, created_at DESC",
             (op["operator_id"],),

@@ -10,6 +10,7 @@ import functools
 import heapq
 import itertools
 import json
+import re
 import threading
 import time
 import unicodedata
@@ -56,6 +57,42 @@ def modern_voice(record_id: str, work_id: str | None, source_id: str | None, uni
     if lay:
         return MODERN_ROLES.get(lay.role)
     return _work_voice(work_id, unit_type)
+
+
+# What stands on the imprint page of a modern edition. One of these can be a footer under old text; two kinds together are not.
+_IMPRINT = [re.compile(x, re.I) for x in (
+    r"\b(?:tele(?:fon|faks)|tel|faks|fax)\b\s*[.:)]*\s*[(+]?\d", r"\bwww\.|https?://", r"\be-?\s?(?:posta|mail)\b|\w@\w", r"\bISBN\b",
+    r"\b(?:Mahallesi|Mah\.|Caddesi|Cad\.|Sokak|Sok\.|Bulvarı)[^\n]{0,40}\bNo\b", r"\bGenel Müdürlüğü\b", r"\bYayınevi\b|\bYayın(?:lar[ıi])? No\b",
+    r"\b(?:Matbaa Sertifika|Sertifika No|Baskı ve Cilt|Kapak Tasarım)")]
+IMPRINT_BEFORE = 1900       # a newspaper of 1930 has telephone numbers of its own
+_CITED = re.compile(r"\W{1,3}(?:18[5-9]\d|19\d\d|20[0-2]\d)\)?\s*,\s*(?:ss?|sh|[cC])\.\s*\d")      # the match is the place in "Ankara 2006, s. 477"
+_EDITOR_GLOSS = re.compile(r"\[\s*=[^\]]*(?:\]|$)")
+
+
+def modern_words(hit: dict[str, Any], terms: list[str], body: Any = None) -> str | None:
+    """Like modern_voice, for one match inside a record that holds old and modern words side by side: the Turkish half of
+    a page of Kâşgarî, an editor's [= meaning], the imprint of the edition. `body()` gives the record's whole text."""
+    context = str(hit.get("context") or "")
+    if (hit.get("date_from") or 9999) < IMPRINT_BEFORE and sum(bool(r.search(context)) for r in _IMPRINT) >= 2:
+        return "front matter"
+    stems = [t for t in (str(x).lstrip("=").rstrip("*").lower() for x in terms) if t]
+    if not stems:
+        return None
+    word = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, stems)) + r")\w*", re.I)
+    if hit.get("work_id") == ktimeline.KABALCI_WORK and body is not None:
+        text = ktimeline.dehyphen(body() or "")
+        found = sorted({m.group(0) for m in word.finditer(text)})
+        if found and ktimeline._all_kabalci_translation(hit.get("record_id") or "", {"body": text}, ["body"], found):
+            return "translation"
+        return None
+    at = [m.span() for m in word.finditer(context)]
+    if at and "[" in context:
+        glosses = [m.span() for m in _EDITOR_GLOSS.finditer(context)]
+        if all(any(a <= i < b for a, b in glosses) for i, _ in at):
+            return "translation"
+    if at and (hit.get("date_from") or 9999) < 1850 and all(_CITED.match(context, end) for _, end in at):
+        return "editor's prose"
+    return None
 
 
 def _IN_WORD(ch: str) -> bool:

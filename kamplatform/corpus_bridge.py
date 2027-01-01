@@ -705,6 +705,23 @@ def _that_occur(forms: list[str]) -> list[str]:
         return forms
 
 
+def _mark_modern_words(hits: list[dict[str, Any]], terms: list[str]) -> None:
+    """Set `modern_words` ("translation", "front matter") on each hit that matches only an editor's or translator's words."""
+    con = None
+    try:
+        for h in hits:
+            def body(rid: str = h.get("record_id") or "") -> str:
+                nonlocal con
+                con = con or _ro_con()
+                row = con.execute("SELECT body FROM records WHERE record_id = ?", (rid,)).fetchone()
+                return (row["body"] if row else "") or ""
+            if voice := pattern_search.modern_words(h, terms, body):
+                h["modern_words"] = voice
+    finally:
+        if con is not None:
+            con.close()
+
+
 def search_corpus(
     terms: list[str],
     *,
@@ -983,13 +1000,15 @@ def search_corpus(
         replaced = overlay.read_again([h["record_id"] for h in combined])
         combined = [h for h in combined if h["record_id"] not in replaced]
 
+    _mark_modern_words(combined, search_terms)
+
     def _hit_sort_key(item: dict[str, Any]) -> tuple[Any, ...]:
         df = item.get("date_from")
         tr = _tier_rank.get(item.get("tier") or "scholarship", 3)
         # Demote manifest non-text zones (front_matter / translation / glossary) even if dated early
         ml = item.get("manifest_layers") or {}
         role = item.get("zone_role") or ml.get("role")
-        non_text = 1 if (role and role not in kmf.TEXT_ROLES) else 0
+        non_text = 1 if item.get("modern_words") or (role and role not in kmf.TEXT_ROLES) else 0
         # For broad corpus-wide queries, sort primary texts chronologically (earliest first) across base + overlay
         return (
             tr if len(tiers) != 1 else 0,
@@ -1009,7 +1028,7 @@ def search_corpus(
     if set_translations_aside:
         kept = []
         for h in combined:
-            voice = pattern_search.modern_voice(h["record_id"], h.get("work_id"), h.get("source_id"), h.get("unit_type")) or (
+            voice = h.get("modern_words") or pattern_search.modern_voice(h["record_id"], h.get("work_id"), h.get("source_id"), h.get("unit_type")) or (
                 "translation" if h.get("hit_field") == "translation" else None)
             if voice:
                 aside[voice] = aside.get(voice, 0) + 1
@@ -1242,6 +1261,8 @@ def corpus_timeline(
     for oh in ov_hits:
         ctx_str = oh.get("context") or ""
         if ex_re and ex_re.search(ctx_str):
+            continue
+        if not include_translations and pattern_search.modern_words(oh, tl_terms):
             continue
         lay = kmf.layers_for(oh.get("record_id"), oh.get("work_id"), oh.get("source_id"))
         if lay:

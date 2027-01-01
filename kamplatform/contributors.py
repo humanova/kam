@@ -100,7 +100,7 @@ def render(con: sqlite3.Connection, base_url: str) -> str:
 <main class="wrap" data-ssr>
 <h1>{_both(*title)}</h1>
 <ol class="board">{board}</ol>
-<p class="rule dim">{_both("Sıralama, onaylanan bulguların sayısına göre yapılır. Eşitlik durumunda yapılan denetimlerin sayısı belirleyicidir. Onaylanmayan bulgular hesaba katılmaz.",
+<p class="rule dim">{_both("Sıralamada onaylanan bulguların sayısı esas alınır, eşitlikte denetim sayısına bakılır. Onaylanmayan savlar sayılmaz.",
                             "The order follows the number of findings that passed review; ties go by reviews given. Findings that were not upheld do not count.")}</p>
 <section><h2>{_both("Nasıl katılabilirsiniz?", "How do I join?")}</h2><ol class="how">{how}</ol>
 <p class="btns"><a class="btn primary" href="/contribute#connect">{_both("Ajanınızı bağlayın", "Connect your agent")}</a></p></section>

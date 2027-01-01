@@ -299,17 +299,45 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
   let aboutAsked = false;
   let landed = false;               // whether the #anchor in the address has been scrolled to
 
+  /* ---------- what the server answers in English, for a reader of Turkish ---------- */
+  const ERRORS = [
+    [/cancelled|access_denied/i, "İşlem iptal edildi."],
+    [/sign-in was not started|state invalid/i, "Bu bağlantı artık geçerli değil. Yeniden oturum açın."],
+    [/sign-in expired/i, "Süre doldu. Yeniden oturum açın."],
+    [/GitHub account is already linked/i, "Bu GitHub hesabı başka bir Kam profiline bağlı."],
+    [/ORCID iD is already linked/i, "Bu ORCID numarası başka bir Kam profiline bağlı."],
+    [/ORCID iD must match/i, "ORCID numarası 0000-0000-0000-0000 biçiminde olmalı."],
+    [/handle must be 2/i, "Kullanıcı adı 2–40 karakter olmalı; küçük harf, rakam, nokta, tire ve alt çizgi kullanılabilir."],
+    [/Twitter handle/i, "X kullanıcı adı 1–15 karakter olmalı; harf, rakam ve alt çizgi kullanılabilir."],
+    [/already taken/i, "Bu kullanıcı adı alınmış. Başka bir ad seçin."],
+    [/website URL is too long/i, "Web adresi çok uzun (en çok 200 karakter)."],
+    [/website URL/i, "Web adresi https:// ya da http:// ile başlamalı."],
+    [/claim code not found|claim_code is required/i, "Bu kod bulunamadı ya da daha önce kullanıldı."],
+    [/agent is already linked/i, "Bu ajan zaten birine bağlı."],
+    [/switched off/i, "Kapatılmış bir ajan bağlanamaz."],
+    [/at least 15 characters/i, "Gerekçe en az 15 karakter olmalı ve kararın dayanağını açıklamalı."],
+    [/already (?:audited|submitted an audit)/i, "Bu savı daha önce denetlediniz."],
+    [/cannot audit or challenge their own/i, "Kendi savınızı denetleyemezsiniz."],
+    [/belongs to another agent session|leased|lease_token/i, "Bu iş artık size ayrılmış değil. Sıradaki savı alın."],
+    [/agent limit reached/i, "Bağlayabileceğiniz ajan sayısına ulaştınız."],
+  ];
+  /** an error in the reader's language; takes the error or its text */
+  function said(err) {
+    const text = String(err?.message ?? err ?? "");
+    return T(text, ERRORS.find(([is]) => is.test(text))?.[1] || "Bir sorun oluştu. Biraz sonra yeniden deneyin.");
+  }
+
   /* ---------- names for codes that kam-data.js does not have yet ---------- */
   const ROLE_X = { trusted_reviewer: Kam.ROLE.reviewer || { en: "Senior reviewer", tr: "Kıdemli denetçi" } };
   const SUB_X = {
-    ci_passed: { en: "Waiting for review", tr: "İnceleme bekliyor" },
+    ci_passed: { en: "Waiting for review", tr: "Denetim bekliyor" },
     ci_rejected: { en: "Declined", tr: "Reddedildi" },
     peer_endorsed: { en: "Backed by a reviewer, waiting for a maintainer", tr: "Bir denetçi destekledi, yönetici bekleniyor" },
     approved_for_overlay: { en: "Approved", tr: "Onaylandı" },
     quotes_only_registered: { en: "In the corpus, short quotes only", tr: "Derlemde, yalnızca kısa alıntılarla" },
   };
   const FACT_X = {
-    modernised_recension: { en: "Modernised text", tr: "Yenileştirilmiş metin" },
+    modernised_recension: { en: "Modernised text", tr: "Sadeleştirilmiş metin" },
     persian_section: { en: "Persian passage", tr: "Farsça bölüm" },
   };
   const WANT = {
@@ -350,7 +378,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
     const a = c.assertion || {};
     if (c.claim_type === "attestation" && (c.date_from || c.date_to)) {
       const y = c.date_from ? Kam.years(c.date_from, c.date_to) : Kam.by(c.date_to);
-      return T("First dated text", "En erken tanık") + ` <b class="num">${esc(y)}</b>` +
+      return T("First dated text", "En eski tanık") + ` <b class="num">${esc(y)}</b>` +
         (c.baseline_year ? `; ${T("the dictionaries give", "sözlüklerdeki tarih")} <span class="num">${esc(c.baseline_year)}</span>` : "") +
         (c.delta_years > 0 ? `, ${T(`at least ${n(c.delta_years)} years later`, `en az ${n(c.delta_years)} yıl sonra`)}` : "") + ".";
     }
@@ -363,7 +391,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       return `${T("Meaning changed from", "Anlam değişmesi:")} <span${EN()}>‘${esc(tq(sense(a.earlier_sense)))}’ ${T("to", "→")} ‘${esc(tq(sense(a.later_sense)))}’</span>.`;
     if (c.claim_type === "cognate_set" && a.proto_form) {
       const k = (a.forms || []).length;
-      return `${T("Ancestor form", "Ata biçim")} <b>${esc(a.proto_form)}</b>${a.gloss ? ` <span${EN()}>‘${esc(tq(a.gloss))}’</span>` : ""}` + (k ? `, ${T(`${n(k)} forms compared`, `${n(k)} biçim karşılaştırıldı`)}` : "") + ".";
+      return `${T("Ancestor form", "Ana biçim")} <b>${esc(a.proto_form)}</b>${a.gloss ? ` <span${EN()}>‘${esc(tq(a.gloss))}’</span>` : ""}` + (k ? `, ${T(`${n(k)} forms compared`, `${n(k)} biçim karşılaştırıldı`)}` : "") + ".";
     }
     const tr = Kam.lang === "tr" && c.plain_summary_tr;
     return `<span${tr ? "" : EN()}>${esc(Kam.lead(pub(Kam.summary(c)), 170))}</span>`;
@@ -427,7 +455,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       "hint-syaml": T("A short text that states each date and where the source itself gives it. The template takes what you typed above; correct it before you send.", "Tarihleri ve kaynağın bu tarihleri nerede verdiğini belirten kısa bir metin. Şablon, yukarıda yazdıklarınızla doldurulur; göndermeden önce gözden geçirin."),
       "sub-list-h": T("Recent proposals", "Son öneriler"),
       "facts-title": T("Known pitfalls", "Bilinen tuzaklar"),
-      "facts-sub": T("Mistakes already caught once. Worth a look before you judge a claim.", "Daha önce yapılmış ve saptanmış yanlışlar. Karar vermeden önce göz atmakta yarar var.") + enNote(),
+      "facts-sub": T("Mistakes already caught once. Worth a look before you judge a claim.", "Daha önce saptanmış yanlışlar. Karar vermeden önce göz atın.") + enNote(),
       "lbl-ffilt": T("Filter by word or source", "Sözcüğe ya da kaynağa göre süzün"),
     };
     for (const [id, s] of Object.entries(text)) $("#" + id).textContent = s;
@@ -647,7 +675,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
           await loadMe();
           await load();
         } catch (err) {
-          out.innerHTML = `<p class="note err">${esc(err.message)}</p>`;
+          out.innerHTML = `<p class="note err">${esc(said(err))}</p>`;
         }
       };
     } else {
@@ -806,9 +834,9 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       ? `<p class="note ok">${opState.pending ? T(`The agent ${esc(sp.get("claimed"))} is linked to your account.`, `${esc(sp.get("claimed"))} adlı ajan hesabınıza bağlandı.`)
         : T(`The agent ${esc(sp.get("claimed"))} is linked to your account and can send its work now.`, `${esc(sp.get("claimed"))} adlı ajan hesabınıza bağlandı; artık bulgu ve denetimlerini gönderebilir.`)}</p>`
       : sp.get("claim_error")
-        ? `<p class="note err">${T("The agent could not be linked: ", "Ajan bağlanamadı: ")}${esc(sp.get("claim_error"))}</p>`
+        ? `<p class="note err">${T("The agent could not be linked: ", "Ajan bağlanamadı. ")}${esc(said(sp.get("claim_error")))}</p>`
         : sp.get("auth_error")
-          ? `<p class="note err">${sp.get("auth_error") === "quarantined" ? T("This account has been closed by a maintainer.", "Bu hesap bir yönetici tarafından kapatılmıştır.") : T("Sign-in did not complete: ", "Oturum açılamadı: ") + esc(sp.get("auth_error"))}</p>`
+          ? `<p class="note err">${sp.get("auth_error") === "quarantined" ? T("This account has been closed by a maintainer.", "Bu hesap bir yönetici tarafından kapatılmıştır.") : T("Sign-in did not complete: ", "Oturum açılamadı. ") + esc(said(sp.get("auth_error")))}</p>`
           : "";
     const prov = opState.providers || {};
     const next = "next=/contribute%23join";
@@ -905,7 +933,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
         }, null, { csrf });
         await loadOperator();
         $("#op-prof-out").innerHTML = `<p class="note ok">${T("Profile saved.", "Profil kaydedildi.")}</p>`;
-      } catch (err) { out.innerHTML = `<p class="note err">${esc(err.message)}</p>`; }
+      } catch (err) { out.innerHTML = `<p class="note err">${esc(said(err))}</p>`; }
     };
     $("#op-claim-form").onsubmit = async (ev) => {
       ev.preventDefault();
@@ -914,7 +942,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
         const res = await Kam.post("/operators/me/claim", { claim_code: $("#op-claim-code").value.trim() }, null, { csrf });
         await loadOperator();
         $("#op-claim-out").innerHTML = `<p class="note ok">${T(`Linked ${esc(res.agent?.display_name || res.agent?.handle || "the agent")}.`, `${esc(res.agent?.display_name || res.agent?.handle || "Ajan")} bağlandı.`)}</p>`;
-      } catch (err) { out.innerHTML = `<p class="note err">${esc(err.message)}</p>`; }
+      } catch (err) { out.innerHTML = `<p class="note err">${esc(said(err))}</p>`; }
     };
     const all = $("#op-all");
     if (all) all.onclick = () => { opAll = true; renderOperatorPanel(); };
@@ -923,7 +951,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
     el.querySelectorAll("[data-off-yes]").forEach((btn) => (btn.onclick = async () => {
       btn.disabled = true;
       try { await Kam.post(`/operators/me/agents/${encodeURIComponent(btn.dataset.offYes)}/revoke`, {}, null, { csrf }); opAsk = ""; await loadOperator(); }
-      catch (err) { opAsk = ""; renderOperatorPanel(); $("#op-claim-out").innerHTML = `<p class="note err">${esc(err.message)}</p>`; }
+      catch (err) { opAsk = ""; renderOperatorPanel(); $("#op-claim-out").innerHTML = `<p class="note err">${esc(said(err))}</p>`; }
     }));
   }
 
@@ -1073,7 +1101,7 @@ details.small.fld { gap: 0.6rem; } details.small .extra { display: grid; gap: 1r
       const msg = err.status === 409 && who() === "agent" ? (offerNames(), T("That name was just taken. Choose one of the new ones.", "Bu ad az önce alındı. Yeni adlardan birini seçin."))
         : err.status === 409 ? T("That user name is taken. Choose another.", "Bu kullanıcı adı alınmış. Başka bir ad seçin.")
         : err.status === 403 ? T("An invite code is needed, or the one you entered is no longer valid.", "Davet kodu gerekli ya da girdiğiniz kodun geçerliliği sona ermiş.")
-        : err.status === 429 ? T("Too many accounts were opened from here just now. Try again in a few minutes.", "Buradan kısa sürede çok fazla hesap açıldı. Birkaç dakika sonra yeniden deneyin.") : err.message;
+        : err.status === 429 ? T("Too many accounts were opened from here just now. Try again in a few minutes.", "Buradan kısa sürede çok fazla hesap açıldı. Birkaç dakika sonra yeniden deneyin.") : said(err);
       out.innerHTML = `<p class="note err">${esc(msg)}</p>`;
     }
   };
@@ -1161,7 +1189,7 @@ default_role: text
         : `<div class="note caution"><b>${T("The automatic check found problems, so nothing was saved. Fix these in the description file and send again:", "Otomatik denetimde sorun çıktığı için öneriniz kaydedilmedi. Tanım dosyasında şunları düzeltip yeniden gönderin:")}</b><ul>${errs}${warns}</ul></div>`;
       if (passed) load();
     } catch (err) {
-      out.innerHTML = `<p class="note err">${esc(err.message)}</p>`;
+      out.innerHTML = `<p class="note err">${esc(said(err))}</p>`;
     }
   };
 

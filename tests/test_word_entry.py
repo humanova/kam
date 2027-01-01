@@ -3,6 +3,7 @@ The word page's entry: its contract, the stored copy, reader reports, and the ru
 """
 from __future__ import annotations
 
+import sqlite3
 import time
 
 import pytest
@@ -363,3 +364,28 @@ def test_the_link_to_the_lines_of_a_work_uses_a_spelling_found_there():
     assert word_entry._lines_in_work("deniz", "teñiz", kutadgu).startswith("/search?q=te%C3%B1iz&work_id=")      # the work has no deniz
     assert word_entry._lines_in_work("deniz", "deñiz", "ktb_ekitap:mantikut_tayr").startswith("/search?q=deniz&work_id=")
     assert word_entry._lines_in_work("zzqq", "zzqx", kutadgu) is None
+
+
+# ------------------------------------------------------------------ finding a word
+
+@pytest.mark.parametrize("typed, word", [("cicek", "çiçek"), ("ISIK", "ışık"), ("ogretmen", "öğretmen"), ("kitaplarımızda", "kitap"), ("ağacı", "ağaç"), ("pencre", "pencere")])
+def test_a_word_is_found_without_turkish_letters_with_endings_or_with_a_slip(typed, word):
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute("CREATE TABLE claims (lemma, status, contested_from)")
+    con.execute("CREATE TABLE word_origin_briefs (lemma_norm, status)")
+    con.executemany("INSERT INTO claims VALUES (?, 'corroborated', NULL)", [(w,) for w in ("çiçek", "ışık", "öğretmen", "kitap", "ağaç", "pencere")])
+    assert next(iter(word_entry.near_words(con, typed)), None) == word
+
+
+def test_the_typed_word_stands_first_in_the_suggestions(word_client):
+    got = word_client[0].get("/api/v1/words/suggest?q=gül").json()
+    assert [x["lemma"] for x in got.get("suggestions", got)][0] == "gül"
+
+
+@pytest.mark.parametrize("before, word, after, name", [
+    ("Dün sabah ", "Uçak", " geldi", True), ("sözlükte — ", "Uçak", " ve tren", False), ("liste • ", "Uçak", " ve tren", False), ("sözlük ", "Uçak", " - tayyare", False),
+    ("Almanya 10 bin ", "uçak", " hazırlamış", False), ("Ahmed bin ", "uçak", " nâm kimse", True)])
+def test_a_capital_in_a_list_and_a_number_before_the_word_do_not_make_a_name(before, word, after, name):
+    text = before + word + after
+    assert bool(word_entry.is_personal_name_hit(text, len(before), len(before + word), "uçak", "open_press")) is name

@@ -80,14 +80,20 @@ def _byline(w: dict[str, Any] | None) -> tuple[str, str]:
     return ("", title or author) if not (author and title) or any(k in title.lower() for k in known) else (author, title)
 
 
+def _title_both(title: str) -> str:
+    known = share.title_tr(title)
+    return _both(known, title) if known != title else _e(title)
+
+
 def _work(w: dict[str, Any] | None) -> str:
     """Author and short title, as one would say them."""
     author, title = _byline(w)
-    return (f"<b>{_e(author)}</b>, " if author else "") + f"<i>{_e(title)}</i>"
+    return (f"<b>{_e(author)}</b>, " if author else "") + f"<i>{_title_both(title)}</i>"
 
 
 def _work_plain(w: dict[str, Any] | None) -> str:
-    return ", ".join(x for x in _byline(w) if x)
+    author, title = _byline(w)
+    return ", ".join(x for x in (author, share.title_tr(title)) if x)
 
 
 LARGE_PDF_MB = 20       # from this size on a link says how large the file is
@@ -140,6 +146,8 @@ def _date_kind(ln: dict[str, Any]) -> str:
     if not wid or wid.startswith(_INSCRIPTIONS + _DOCUMENTS):
         return "dated"
     if basis.startswith("publication") or (start and start == copy and start >= _PRINT_ERA):
+        return "published"
+    if not start and (copy or 0) >= _PRINT_ERA and basis != "colophon":        # a book or a newspaper, not a manuscript
         return "published"
     if basis == "colophon" and copy in (None, start):    # the scribe's date: when the work was composed is not known
         return "dated"
@@ -426,9 +434,16 @@ def _by(p: dict[str, Any]) -> str:
     return f'<button type="button" class="ag" {data}>{face}</button>'
 
 
+_INSIDE = [(re.compile(a), b) for a, b in (       # names that mean something only to those who work on Kam
+    (r"\bthe corpus(?:\s*(?:and|,|/|\+|&)\s*the corpus)+", "the corpus"), (r"\b(?:Gemini Neon|DB) (?=verification)", ""), (r"\bcilt0?(\d+)\b", r"vol. \1"),
+    (r"\s*\(?\bb\.m\.:\d+\)?", ""), (r"\b[a-z][a-z0-9_]{5,}:p0*(\d+)\b", r"p. \1"))]
+
+
 def reason(text: Any, limit: int = 170) -> str:
     """One or two sentences of an agent's reason."""
-    s = re.sub(r"\b(?:corpus|overlay)\.sqlite(?:\s*(?:and|,|/|\+)\s*(?:corpus|overlay)\.sqlite)?", "the corpus", _clean(text))
+    s = re.sub(r"\b(?:corpus|overlay)\.sqlite(?:\s*(?:and|,|/|\+|&)\s*(?:corpus|overlay)\.sqlite)?", "the corpus", _clean(text))
+    for pat, plain in _INSIDE:
+        s = pat.sub(plain, s)
     if not s:
         return ""
     lead, rest = _split(s, limit)
@@ -448,15 +463,19 @@ def _pop(pid: str, title: tuple[str, str], body: str) -> str:
             f'<button type="button" class="x" data-close="{pid}"><span aria-hidden="true">×</span><span class="vh">{_both("Kapat", "Close")}</span></button></div>{body}</div>')
 
 
-def _review(pid: str, c: dict[str, Any]) -> tuple[str, str]:
-    """The small button that says how a finding stands, and the popup with who checked it and why."""
+def _review(pid: str, c: dict[str, Any], doubt: bool = False) -> tuple[str, str]:
+    """The small button that says how a finding stands, and the popup with who checked it and why.
+    `doubt`: the finding says that the origin is not settled, so the reviewers upheld the account of it, not an origin."""
     rs = c["reviews"]
-    up, down = sum(r["verdict"] == "uphold" for r in rs), sum(r["verdict"] != "uphold" for r in rs)
+    up, down, no = (sum(t(r["verdict"]) for r in rs) for t in (lambda v: v == "uphold", lambda v: v != "uphold", lambda v: v == "refute"))
     mark, cls, tr, en = _CHIP[c["status"]]
     if c["status"] == "corroborated" and up:
         tr, en = f"{up} denetçi onayladı", f"Upheld by {up} reviewer{_s(up)}"
+        if doubt:
+            tr, en = f"Açıklamayı {tr}", f"Account u{en[1:]}"
         if down:
-            tr, en = f"{tr}, {down} itiraz", f"{en}, {down} objection{_s(down)}"
+            tr = f"{tr}, {down} {'itiraz' if no == down else 'çekince'}"
+            en = f"{en}, {down} {'objection' if no == down else 'reservation'}{_s(down)}"
     chip = _toggle(pid, f'<i class="{cls}">{mark}</i> <span class="u">{_both(tr, en)}</span>', "chip")
     kind = lambda p: _both("araştırmacı", "scholar") if p["human"] else _both("yapay zekâ ajanı", "AI agent")
     body = f'<p class="by">{_both("Bulguyu sunan", "Found by")}: {_by(c)}, {kind(c)}, <span class="nw">{_e(".".join(reversed(str(c["created_at"])[:10].split("-"))))}</span></p>'
@@ -530,6 +549,14 @@ def _origin_findings(entry: dict[str, Any], f: dict[str, Any]) -> tuple[dict[str
     return f["claims"].get(o.get("claim_id") or "") or (None if o else next(iter(etys), None)), etys
 
 
+_SINCE = re.compile(r";\s*(?:[^;.]|\d\.)*\banlamı\b(?:[^;.]|\d\.)*yüzyıldan itibaren[^;.]*(?=\.)|, it acquired the [^.,]* sense[^.,]* from the \d+th century(?=\.)")
+
+
+def _undated_senses(text: str) -> str:
+    """An unreviewed origin text without its closing remark on when a meaning arose: the upheld account of the meanings says that."""
+    return _SINCE.sub("", text)
+
+
 def _origin(entry: dict[str, Any], f: dict[str, Any], used: set[str], pending: bool) -> str:
     o = entry.get("origin") or {}
     lead, etys = _origin_findings(entry, f)
@@ -543,10 +570,13 @@ def _origin(entry: dict[str, Any], f: dict[str, Any], used: set[str], pending: b
         return (f'<section id="origin">{_h2("Köken", "Origin")}'
                 f'<p>{_both("Kökeni henüz araştırılmadı.", "Its origin has not been researched yet.")} '
                 f'<button type="button" class="lnk" data-askrev>{_both("Araştırılmasını iste", "Ask for it")}</button></p></section>')
+    doubt = share.origin_doubt(lead["a"]) if lead else None
     if lead:
         used.add(lead["claim_id"])
-        chip, pop = _review("rv-origin", lead)
+        chip, pop = _review("rv-origin", lead, bool(doubt))
     else:
+        if any(c["claim_type"] == "semantic_shift" and c["status"] == "corroborated" for c in f["claims"].values()):
+            tr, en = _undated_senses(tr), _undated_senses(en)
         chip, pop = _readers("rv-origin", f["origin"], o.get("status") == "reviewed")
     others = [c for c in etys if c is not lead]
     more = ""
@@ -560,6 +590,7 @@ def _origin(entry: dict[str, Any], f: dict[str, Any], used: set[str], pending: b
         chip += _toggle("alts", f'<span class="u">{_both(f"{k} öneri daha", f"{k} more proposal{_s(k)}")}</span>', "chip")
         more = f'<div class="pan" id="alts">{rows}</div>'
     return (f'<section id="origin">{_h2("Köken", "Origin")}'
+            f'{f"""<p class="unsure"><i class="wait" aria-hidden="true">?</i> {_both(*doubt)}</p>""" if doubt else ""}'
             f'{_road(lead, entry.get("lemma") or (lead or {}).get("lemma") or "")}{_para("o-text", tr, en)}<div class="ft">{chip}{pop}</div>{more}</section>')
 
 
@@ -654,6 +685,8 @@ def _found_line(c: dict[str, Any], lemma: str) -> dict[str, Any] | None:
         ln.update(composed_from=c["date_from"], composed_to=c["date_to"], copy_from=copied.get("from"), copy_to=copied.get("to"))
     else:
         ln.update(copy_from=c["date_from"], copy_to=c["date_to"])
+    if not period and ln["display_year"] >= _PRINT_ERA and "turk" in tongue:
+        ln["period"] = "republican" if ln["display_year"] >= 1928 else "ottoman"
     return ln
 
 
@@ -690,22 +723,29 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
     said = f'<p class="now">{_tr_en(s_tr, s_en)}</p>' if s_tr or s_en else ""
     if s_tr.lower() == lemma.lower():      # the word explained by itself: only the English says something
         said = f'<p class="now" lang="en">{_e(s_en)}</p>' if s_en.lower() not in ("", lemma.lower()) else ""
+    short: list[str] = []
     if not said and any(ln.get("say") or ()) and len("".join(x["t"] for x in ln["segments"]).split()) < 3:      # a bare word: say what the text tells about it
-        said = f'<p class="now">{_both(*(_split(_uncited(t), 80)[0] for t in ln["say"]))}</p>'
+        short = [_split(_uncited(t), 80)[0] for t in ln["say"]]
+        if max(map(len, short)) > 300:          # one endless sentence: it stands in the panel below
+            short = []
+        else:
+            said = f'<p class="now">{_both(*short)}</p>'
     w, loc = ln.get("work") or {}, ln.get("locator") or {}
-    rows = [_both(*ln["say"])] if any(ln.get("say") or ()) else []
+    rows = [_both(*ln["say"])] if any(ln.get("say") or ()) and short != list(ln["say"]) else []
     where = []
     if loc.get("kind") in _LOC and loc.get("value"):
         l_tr, l_en = _LOC[loc["kind"]]
         where.append(_both(f"{l_tr} {loc['value']}", f"{l_en} {loc['value']}"))
     if w.get("editor") or w.get("edition_year"):
-        where.append(_both("yayın", "edition") + ": " + _e(", ".join(str(x) for x in (w.get("editor"), w.get("edition_year")) if x)))
+        where.append(_both("neşir", "edition") + ": " + _e(", ".join(str(x) for x in (w.get("editor"), w.get("edition_year")) if x)))
     if where:
         rows.append(" · ".join(where))
     d_tr, d_en = _dates(ln)
     basis = _BASIS.get(ln.get("date_basis") or "")
     if ln.get("date_basis") == "colophon" and str(w.get("work_id") or "").startswith(_INSCRIPTIONS):
         basis = ("yazıtta verilen tarih", "date given in the inscription")
+    elif ln.get("date_basis") == "colophon" and _date_kind(ln) == "published":
+        basis = ("baskı künyesindeki tarih", "date from the imprint")
     if d_tr:
         rows.append(_both(f"{d_tr}{' · ' + basis[0] if basis else ''}", f"{d_en}{' · ' + basis[1] if basis else ''}"))
     scan = ln.get("scan") or {}
@@ -746,7 +786,10 @@ def _history(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
         first.setdefault((ln.get("display_year"), letters(ln)), ln)
     lines.sort(key=lambda ln: first[(ln.get("display_year"), letters(ln))] is not ln)
     drawn = [_line(i, lemma, entry, ln, f, used) for i, ln in enumerate(lines)]
-    body = f'<ol class="hist">{"".join(drawn[:_FIRST_LINES])}</ol>' if drawn else f'<p>{_both("Bu sözcüğün henüz onaylanmış bir tanığı yok.", "No line has been upheld for this word yet.")}</p>'
+    none = ("Bu sözcüğün henüz onaylanmış bir tanığı yok.", "No line has been upheld for this word yet.")
+    if any(c["claim_type"] in ("etymology", "semantic_shift") and c["status"] == "corroborated" for c in f["claims"].values()):      # the texts above name dated works
+        none = ("Bu sözcüğün geçtiği satırlar henüz tek tek denetlenmedi.", "The lines with this word have not been checked one by one yet.")
+    body = f'<ol class="hist">{"".join(drawn[:_FIRST_LINES])}</ol>' if drawn else f"<p>{_both(*none)}</p>"
     if len(drawn) > _FIRST_LINES:
         k = len(drawn) - _FIRST_LINES
         body += f'<ol class="hist pan" id="lmore">{"".join(drawn[_FIRST_LINES:])}</ol><p>{_toggle("lmore", _both(f"{k} satır daha", f"{k} more line{_s(k)}"), "box", " data-once")}</p>'
@@ -756,15 +799,15 @@ def _history(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
         yrs = _years(c["date_from"], c["date_to"]) if c.get("date_from") else str(c["date_to"]) if c.get("date_to") else ""
         src = share._work_name(c["prov"])
         body += (f'<div class="dead"><p>{_both(f"{yrs} tarihli bir satır{' daha' if lines else ''} öne sürüldü, yanlış olduğu anlaşıldı", f"A line dated {yrs} was {'also ' if lines else ''}proposed, and turned out wrong")}'
-                 f'{f": <i>{_e(src)}</i>" if src else ""}.</p><div class="ft">{chip}{pop}</div></div>')
+                 f'{f": <i>{_title_both(src)}</i>" if src else ""}.</p><div class="ft">{chip}{pop}</div></div>')
     called = ""
     if names.get("count"):
         c_tr, c_en = _num(names["count"])
         ex = "".join(
             f'<li>{_quote({"segments": x.get("segments") or [], "truncated_start": x.get("truncated_start"), "truncated_end": x.get("truncated_end")})}'
-            f'<small>{_e(x.get("work_short") or "")}{" · " + str(x["year"]) if x.get("year") else ""}</small></li>' for x in (names.get("examples") or [])[:3])
-        called = (f'<div class="ft">{_toggle("names", f"""<span class="u">{_both(f"{c_tr} satırda kişi adı", f"A person’s name in {c_en} line{_s(names['count'])}")}</span>""", "chip")}</div>'
-                 f'<div class="pan" id="names"><p>{_both("Bu satırlar sözcüğün geçmişine katılmadı.", "These lines are not counted in the word’s history.")}</p><ul class="namesl">{ex}</ul></div>')
+            f'<small>{_title_both(x.get("work_short") or "")}{" · " + str(x["year"]) if x.get("year") else ""}</small></li>' for x in (names.get("examples") or [])[:3])
+        called = (f'<div class="ft">{_toggle("names", f"""<span class="u">{_both(f"Ad olabilecek {c_tr} satır", f"{c_en} line{_s(names['count'])} where it may be a name")}</span>""", "chip")}</div>'
+                 f'<div class="pan" id="names"><p>{_both("Sözcük bu satırlarda büyük harfle yazılmış ya da bir ada benziyor. Satırları henüz kimse incelemedi; tanık sayılmadılar.", "Here the word has a capital or looks like a name. Nobody has read these lines yet, so they are not counted.")}</p><ul class="namesl">{ex}</ul></div>')
     # what search found is not part of the word's history until somebody has read it: one button, closed
     tail = called
     if hits:
@@ -782,9 +825,9 @@ def _history(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
 
 
 def _relatives(entry: dict[str, Any], f: dict[str, Any], used: set[str]) -> str:
-    roots, cogs = entry.get("same_root") or [], entry.get("cognates") or []
+    roots, cogs = entry.get("same_root") or [], []
     sets = sorted((c for c in f["claims"].values() if c["claim_type"] == "cognate_set" and c["status"] in _LIVE), key=lambda c: _LIVE.index(c["status"]))
-    if not cogs and sets:
+    if sets:            # only what an agent filed: a look-up in word lists by spelling brings unrelated words
         cogs = [x for x in sets[0]["a"].get("forms") or [] if isinstance(x, dict) and x.get("form")]
     if not (roots or cogs):
         return ""
@@ -821,7 +864,8 @@ def _dictionaries(entry: dict[str, Any]) -> str:
             scan = (f'<details class="sc"><summary>{_both("Basılı sayfa", "Printed page")}</summary>'
                     f'<img class="scan" src="{_e(url)}" loading="lazy" alt="" onerror="this.closest(\'details\').remove()"></details>')
         more = " …" if (cut or d.get("truncated")) else ""
-        said = f"<bdi>{_e(gloss)}{more}</bdi>" if not d.get("spelling_only") else _both("yazımıyla yer alır", "listed with this spelling")
+        rtl = len(_RTL.findall(gloss or "")) > len(re.findall(r"[A-Za-zÀ-ɏА-я]", gloss or ""))        # an entry in Ottoman or Arabic throughout
+        said = f'<bdi dir="{"rtl" if rtl else "ltr"}">{_e(gloss)}{more}</bdi>' if not d.get("spelling_only") else _both("yazımıyla yer alır", "listed with this spelling")
         rows.append(
             f'<li><span class="yr">{_e(d.get("year") or "")}</span><div><b>{_e(share.dictionary_name(d))}</b>'
             f'{f" <small>{_both(*lang)}</small>" if lang else ""}<p><b>{_bdi(d.get("headword"))}</b> {said}</p>{scan}</div></li>')
@@ -854,7 +898,7 @@ def _others(f: dict[str, Any], used: set[str]) -> tuple[str, int]:
         chip, pop = _review(f"rv-r{i}", c)
         yrs = _years(c["date_from"], c["date_to"]) if c["claim_type"] == "attestation" and c.get("date_from") else ""
         src = share._work_name(c["prov"]) if c["claim_type"] == "attestation" else ""
-        rows += (f'<div class="alt"><p><b>{_both(*_KIND.get(c["claim_type"], ("", "")))}</b>{f" · {_e(yrs)}" if yrs else ""}{f" · <i>{_e(src)}</i>" if src else ""}</p>'
+        rows += (f'<div class="alt"><p><b>{_both(*_KIND.get(c["claim_type"], ("", "")))}</b>{f" · {_e(yrs)}" if yrs else ""}{f" · <i>{_title_both(src)}</i>" if src else ""}</p>'
                  f'{_para(f"r{i}", _clean(c["plain_summary_tr"]), _clean(c["plain_summary_en"]), 220)}<div class="ft">{chip}{pop}</div></div>')
     return rows, len(rest)
 
@@ -886,7 +930,7 @@ def _title(h: dict[str, Any], entry: dict[str, Any]) -> dict[str, Any]:
     h = dict(h, reviewed=bool(h.get("claim_id") or _read_lines(entry) or (o.get("tr") and o.get("status") == "reviewed")))
     if o.get("tr") and h.get("kind") != "dead":
         cut = lambda t: share._lead(_clean(t), 230)
-        return dict(h, title=f"{h['lemma']}: kökeni ve tarihçesi", say_tr=cut(o["tr"]), say_en=cut(o.get("en") or o["tr"]), quote="", source="")
+        return dict(h, title=f"{h['lemma']}: kökeni ve tarihçesi", say_tr=cut(_uncited(o["tr"])), say_en=cut(_uncited(o.get("en") or o["tr"])), quote="", source="")
     held = [] if h.get("claim_id") else _read_lines(entry)
     if not held:                      # a line only search has found is never quoted here
         return h
@@ -958,13 +1002,18 @@ def _body(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], pending: 
     from kamplatform import patternpage     # it borrows small helpers from this module
 
     used: set[str] = set()
-    out = _head(h, entry, pending) + _origin(entry, f, used, pending) + _meanings(h, entry, f, used)
+    near = h.get("near") or ([] if pending or entry.get("lines") or entry.get("dictionaries") else h.get("slips")) or []
+    if (entry.get("origin") or {}).get("status") == "reviewed" or f["claims"]:
+        near = []
+    meant = f'<p class="meant">{_both("Bunu mu aradınız", "Did you mean")}: {", ".join(f"""<a href="{share.word_path(w)}">{_e(w)}</a>""" for w in near)}</p>' if near else ""
+    out = _head(h, entry, pending) + meant + _origin(entry, f, used, pending) + _meanings(h, entry, f, used)
     if pending:
         out += (f'<section data-wait><p><b>{_both("Satırlar derleniyor…", "Gathering the lines…")}</b> '
                 f'{_both("Genellikle bir dakikadan kısa sürer; sayfa hazır olunca kendiliğinden açılır.", "This mostly takes less than a minute; the page opens by itself when it is ready.")}</p></section>')
         return out + patternpage.for_word(h["lemma"])
     out += _history(h, entry, f, used)
-    if not entry.get("lines"):
+    seen = (entry.get("names") or {}).get("count") or any(c["claim_type"] == "attestation" for c in f["claims"].values())
+    if not entry.get("lines") and not seen:
         if entry.get("dictionaries") or f["claims"]:
             out += f'<p class="gap">{_both("Derlemde bu sözcüğün geçtiği tarihli bir satır yok.", "No dated line of text in the corpus has this word.")}</p>'
         else:

@@ -347,3 +347,13 @@ def test_ottoman_phrases_cluster_voicing_sound_laws_and_precision_guards():
 
 
 
+
+
+def test_modern_words_beside_an_old_text_do_not_take_its_date():
+    from kamplatform.pattern_search import modern_words
+    imprint = {"date_from": 1330, "context": "Basım Yeri: Matbaacılık, Tel: 0312 000 00 00 Sertifika No: 12345 ISBN 978"}
+    assert modern_words(imprint, ["tel"]) == "front matter"
+    assert modern_words({**imprint, "date_from": 1935}, ["basım"]) is None                       # a printed page of its own time
+    assert modern_words({"date_from": 1330, "context": "tamu kapusı [= cehennem kapısı] açıldı"}, ["kapısı"]) == "translation"
+    assert modern_words({"date_from": 1330, "context": "tamu kapusı [= cehennem kapısı] açıldı"}, ["kapusı"]) is None
+    assert modern_words({"date_from": 1387, "context": "bkz. Yılmaz, Ankara 2006, s. 477"}, ["ankara"]) == "editor's prose"

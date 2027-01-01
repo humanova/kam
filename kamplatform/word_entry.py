@@ -18,6 +18,7 @@ import re
 import secrets
 import sqlite3
 import struct
+import unicodedata
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote as url_quote
@@ -277,6 +278,8 @@ _NAME_PREFIX_RE = re.compile(
     r"b\.|bin|ibn|veled-i|\[b\.\]|oğl[ıu]|zâde)\s*$",
     re.I,
 )
+# "10 bin uçak": the number, not "son of"
+_THOUSAND_RE = re.compile(r"(?:\d|\b(?:iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|birkaç|kaç))\s*bin\s*$", re.I)
 _NAME_SUFFIX_RE = re.compile(
     r"^\s*(?:\[[^\]]{1,8}\]\s*)?"
     r"(?:Beg|Beğ|Bey|Paşa|Ağa|Aga|Efendi|Çelebi|Hân|Han|Sultân|Sultan|Dede|Baba|Gâz[îi]|Gazi|"
@@ -617,7 +620,7 @@ def is_personal_name_hit(
     after = win_text[me : min(len(win_text), me + 32)]
     matched = win_text[ms:me]
 
-    if _NAME_PREFIX_RE.search(before) or _NAME_SUFFIX_RE.search(after):
+    if (_NAME_PREFIX_RE.search(before) and not _THOUSAND_RE.search(before)) or _NAME_SUFFIX_RE.search(after):
         return True
     if source_id == "kadi_sicilleri" and _WITNESS_CTX_RE.search(win_text):
         return True
@@ -632,7 +635,8 @@ def is_personal_name_hit(
     if lemma[:1].islower() and matched[:1].isupper() and not matched.isupper():
         # Preserve newlines so line-initial / hemistich-initial capitals are NEVER mistaken for mid-sentence names!
         prev_same_line = before.rstrip(" \t")
-        if prev_same_line and prev_same_line[-1] not in ".!?:;\n/\"'«“([":
+        listed = bool(re.match(r"\s[-–—=]\s", after))           # "Uçak - tayyare": an entry in a list of words
+        if prev_same_line and not listed and prev_same_line[-1] not in ".!?:;\n/\"'«“([–—•*‘„|":
             alpha = [c for c in win_text if c.isalpha()]
             if alpha and (sum(1 for c in alpha if c.isupper()) / len(alpha)) < 0.45:
                 return True
@@ -1990,6 +1994,74 @@ def _base_headword_vocab() -> tuple[tuple[str, str], ...]:
     return tuple(sorted(words.items(), key=lambda x: x[0]))
 
 
+_LOOSE = str.maketrans({"ı": "i", "â": "a", "î": "i", "û": "u", "ʿ": None, "ʾ": None, "’": None, "'": None, "-": None})
+_LOOSE_ENDINGS = _TR_INFLECT_SUFFIX.removesuffix("?") + "{1,2}"
+_SOFTENED = {"b": "p", "c": "ç", "d": "t", "ğ": "k"}        # kitabı → kitap, ağacı → ağaç
+
+
+def loose(word: str) -> str:
+    """The word as typed on a keyboard without Turkish letters: çiçek → cicek."""
+    return "".join(c for c in unicodedata.normalize("NFD", norm_lemma(word).translate(_LOOSE)) if not unicodedata.combining(c))
+
+
+def _one_slip(a: str, b: str) -> bool:
+    """True when one letter was added, left out, mistyped or swapped with its neighbour."""
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    i = next((k for k, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    x, y = a[i:], b[i:]
+    return x[1:] == y[1:] or x[1:] == y or x == y[1:] or (x[:2] == y[1::-1] and x[2:] == y[2:])
+
+
+def _known_words(con: sqlite3.Connection) -> dict[str, dict[str, bool]]:
+    """The words with a finding on them by their loose spelling, and whether one of the findings has been upheld."""
+    out: dict[str, dict[str, bool]] = {}
+    for w, held in con.execute(
+            """SELECT lemma, max(status = 'corroborated' OR (status = 'contested' AND contested_from = 'corroborated')) FROM claims
+               WHERE status NOT IN ('quarantined_reverted', 'superseded', 'withdrawn', 'refuted') GROUP BY lemma ORDER BY lemma"""):
+        same = out.setdefault(loose(w), {})
+        same[norm_lemma(w)] = bool(held) or same.get(norm_lemma(w), False)
+    return out
+
+
+@functools.lru_cache(maxsize=1)
+def _vocab_by_loose() -> dict[str, tuple[str, ...]]:
+    out: dict[str, list[str]] = {}
+    for norm, _ in _base_headword_vocab():
+        if re.fullmatch("[a-zçğıöşüâîû]+", norm):           # not the transliterations of old forms
+            out.setdefault(loose(norm), []).append(norm)
+    return {k: tuple(v) for k, v in out.items()}
+
+
+def near_words(con: sqlite3.Connection, query: str, limit: int = 3, *, begins: bool = False, slips: bool = True) -> dict[str, bool]:
+    """Words a reader may have meant, and whether each has an upheld finding: the same word without Turkish letters, the word
+    without its endings, and, if there is neither, researched words one letter away. `begins` adds words that begin with what was typed."""
+    q, typed = loose(query), norm_lemma(query)
+    if len(q) < 2:
+        return {}
+    known = _known_words(con)
+    out = dict(known.get(q) or {})
+    if not out and (listed := _vocab_by_loose().get(q, ())):
+        pages = {r[0] for r in con.execute("SELECT lemma_norm FROM word_origin_briefs WHERE lemma_norm IN (SELECT value FROM json_each(?))", (json.dumps(listed),))}
+        out = dict.fromkeys((w for w in listed if w in pages or not pages), False)
+    if begins:
+        for _, w, held in sorted((len(w), w, held) for k, ws in known.items() if k != q and k.startswith(q) for w, held in ws.items())[:limit]:
+            out[w] = held
+    if not out:
+        for cut in range(len(q) - 1, 2, -1):
+            hard = _SOFTENED.get(typed[cut - 1:cut])
+            head = known.get(q[:cut]) or (known.get(loose(typed[:cut - 1] + hard)) if hard else None)
+            if head and re.fullmatch(_LOOSE_ENDINGS, q[cut:]):
+                out = dict(head)
+                break
+    if not out and slips and len(q) >= 4:       # a letter left out is the commonest slip, and the first letter is mostly right
+        for _, _, w, held in sorted((k[0] != q[0], len(k) != len(q) + 1, w, held)
+                                    for k, ws in known.items() if len(k) >= 4 and _one_slip(q, k) for w, held in ws.items()):
+            out[w] = held
+    out.pop(typed, None)
+    return dict(list(out.items())[:limit])
+
+
 def suggest_lemmas(con: sqlite3.Connection, query: str, limit: int = 12) -> list[dict[str, Any]]:
     q = norm_lemma(query)
     if not q:
@@ -2003,8 +2075,8 @@ def suggest_lemmas(con: sqlite3.Connection, query: str, limit: int = 12) -> list
                   max(CASE WHEN status = 'corroborated' OR (status = 'contested' AND contested_from = 'corroborated') THEN 1 ELSE 0 END) AS has_rev,
                   min(CASE WHEN claim_type = 'attestation'
                             AND (status = 'corroborated' OR (status = 'contested' AND contested_from = 'corroborated')) THEN date_from END) AS earliest_year
-           FROM claims WHERE lower(lemma) LIKE ? GROUP BY lower(lemma) ORDER BY has_rev DESC, length(lemma) ASC LIMIT ?""",
-        (f"{q}%", limit),
+           FROM claims WHERE lower(lemma) LIKE ? GROUP BY lower(lemma) ORDER BY lower(lemma) = ? DESC, has_rev DESC, length(lemma) ASC LIMIT ?""",
+        (f"{q}%", q, limit),
     ):
         claimed[norm_lemma(r["lemma"])] = {
             "lemma": r["lemma"],
@@ -2013,6 +2085,10 @@ def suggest_lemmas(con: sqlite3.Connection, query: str, limit: int = 12) -> list
         }
 
     out = list(claimed.values())
+    for w, held in near_words(con, query, limit - len(out), begins=True, slips=False).items() if len(out) < limit else ():
+        if w not in claimed:
+            claimed[w] = {"lemma": w, "status": "reviewed" if held else "bare", "earliest_year": None}
+            out.append(claimed[w])
     if len(out) < limit:
         for lnorm, orig in _base_headword_vocab():
             if lnorm in claimed:
@@ -2021,4 +2097,7 @@ def suggest_lemmas(con: sqlite3.Connection, query: str, limit: int = 12) -> list
                 out.append({"lemma": orig, "status": "bare", "earliest_year": None})
                 if len(out) >= limit:
                     break
+    if not out:
+        out = [{"lemma": w, "status": "reviewed" if held else "bare", "earliest_year": None} for w, held in near_words(con, query, 3).items()]
+    out.sort(key=lambda x: norm_lemma(x["lemma"]) != q)           # the word as typed stands first
     return out[:limit]

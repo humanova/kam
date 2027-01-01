@@ -66,7 +66,7 @@ _LANG = {
 # the opening: one word for each layer, taken from the pattern that uses it
 SPOTLIGHT = (
     ("old-nasals", "deniz", "Türkçe köken", "Inherited Turkish"), ("final-devoicing", "kitap", "Arapçadan", "From Arabic"),
-    ("greek-s-prothesis", "iskele", "Rumcadan", "From Greek"), ("french-yon", "istasyon", "Fransızcadan", "From French"),
+    ("greek-s-prothesis", "iskele", "Yunancadan", "From Greek"), ("french-yon", "istasyon", "Fransızcadan", "From French"),
     ("failed-coinages", "uçak", "Dil devrimi; ilk önerildiğinde “havaalanı” demekti", "Language reform; first proposed for “airfield”"),
 )
 # patterns about meaning or fate: "old form → new form" would leave out the point, so their cards show the whole chain
@@ -369,7 +369,7 @@ def render_index(base_url: str, *, category: str = "", era: str = "", language: 
     found = (
         f'<div class="found"><p role="status"><span lang="tr"><span data-count>{k}</span> süreç</span><span lang="en"><span data-count>{k}</span> process<span data-s{" hidden" if k == 1 else ""}>es</span></span></p>'
         f'<a href="/language-change" id="clear" data-clear{"" if filtered else " hidden"}>{_both("Filtreleri temizle", "Clear the filters")}</a></div>'
-        f'<div class="none" id="none"{" hidden" if hits else ""}><p>{_both("Bu seçime uyan süreç yok.", "No process fits this choice.")} <a href="/language-change" data-clear>{_both("Filtreleri temizleyin", "Clear the filters")}</a></p>'
+        f'<div class="none" id="none"{" hidden" if hits else ""}><p>{_both("Bu seçime uyan süreç yok.", "No process fits this choice.")} <a href="/language-change" data-clear>{_both("Filtreleri temizle", "Clear the filters")}</a></p>'
         f'<p><a id="toword" href="{_e(share.word_path(q)) if q else "/language-change"}"{"" if q else " hidden"}>{_both("Sözcüğün kendi sayfasına bakın", "See the word’s own page")}</a></p></div>'
     )
     groups = ""
@@ -414,7 +414,7 @@ def _witness(x: dict[str, Any], base: dict[str, Any], works: dict[str, str]) -> 
 
 def _short(quote: str) -> str:
     """The dictionary's abbreviations that a general reader would stop at."""
-    known = (("a.m.", "aynı anlamda", "same meaning"), ("ETk.", "Eski Türkçe", "Old Turkic"), ("BizYun.", "Bizans Rumcası", "Byzantine Greek"), ("EOsm.", "Eski Osmanlıca", "Old Ottoman"))
+    known = (("a.m.", "aynı anlamda", "same meaning"), ("ETk.", "Eski Türkçe", "Old Turkic"), ("BizYun.", "Bizans Yunancası", "Byzantine Greek"), ("EOsm.", "Eski Osmanlıca", "Old Ottoman"))
     used = [k for k in known if k[0] in quote]
     return " " + _both("; ".join(f"{a} = {tr}" for a, tr, _ in used) + ".", "; ".join(f"{a} = {en}" for a, _, en in used) + ".") if used else ""
 
@@ -459,7 +459,7 @@ def _lab(p: dict[str, Any]) -> str:
     rows = [(("Nasıl işler", "How it works"), _e(txt.quotes(p["mechanism"])))]
     if p["search_transforms"]:
         rows.append((("Aranacak eski biçim", "Older form to search"), "<br>".join(f'<code>{_e(t["modern"])}</code> → <code>{_e(t["also_search"])}</code>' for t in p["search_transforms"])))
-    rows.append((("Beklenen en erken tarih", "Earliest date to expect"), _e("any date" if p["date_floor"] == "any" else p["date_floor"])))
+    rows.append((("Beklenen en eski tarih", "Earliest date to expect"), _e("any date" if p["date_floor"] == "any" else p["date_floor"])))
     rows.append((("En sık görüldüğü dönem", "When it is most common"), _e(p["peak_era"])))
     steps = "".join(f'<li><code>{_e(s["do"])}</code><small>{_e(s["why"])}</small></li>' for s in p["kam_lookup_recipe"])
     rows.append((("Kam’da arama adımları", "Search steps in Kam"), f"<ol>{steps}</ol>"))

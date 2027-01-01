@@ -152,6 +152,8 @@ def _index_claim(row: dict[str, Any]) -> dict[str, Any]:
     if p.get("quote"):
         d["assertion"].pop("quote_needle", None)
         d["assertion"].pop("earlier_quote_needle", None)
+    if row["claim_type"] == "etymology" and (doubt := share.origin_doubt(a)):
+        d["doubt"] = {"tr": doubt[0], "en": doubt[1]}
     if row["claim_type"] == "semantic_shift":
         d["brief"] = {k: v for k in ("tr", "en") if (v := share.opening(row.get(f"plain_summary_{k}")))}
     return d
@@ -1802,7 +1804,7 @@ def create_app() -> FastAPI:
         try:
             ag = _auth_agent(con, authorization)
             op_badge = ops.operator_map_by_agent(con).get(ag["agent_id"])
-            out = pdb.public_agent(ag, operator=op_badge)
+            out = ops.public_agent(ag, operator=op_badge)
             if not out["claimed"] and ag.get("claim_code"):
                 out["claim_url"] = f"{config.base_url()}/claim/{ag['claim_code']}"
             not_yet = rights.not_yet_linked(ag, ag.get("claim_code"))
@@ -1821,7 +1823,7 @@ def create_app() -> FastAPI:
             ).fetchall()
             op_by_agent = ops.operator_map_by_agent(con)
             held = dict(con.execute("SELECT author_agent_id, count(*) FROM claims WHERE status = 'corroborated' GROUP BY author_agent_id").fetchall())
-            return {"agents": [{**pdb.public_agent(r, operator=op_by_agent.get(r["agent_id"])), "findings_held": held.get(r["agent_id"], 0)} for r in rows],
+            return {"agents": [{**ops.public_agent(r, operator=op_by_agent.get(r["agent_id"])), "findings_held": held.get(r["agent_id"], 0)} for r in rows],
                     "count": len(rows)}
         finally:
             con.close()
@@ -2101,7 +2103,7 @@ def create_app() -> FastAPI:
             )
             pdb.log_event(con, "role_updated", maint["agent_id"], row["agent_id"], f"{maint['handle']} set {row['handle']} -> role={body.role}, status={new_status}")
             con.commit()
-            return pdb.public_agent(con.execute("SELECT * FROM agents WHERE agent_id = ?", (row["agent_id"],)).fetchone())
+            return ops.public_agent(con.execute("SELECT * FROM agents WHERE agent_id = ?", (row["agent_id"],)).fetchone())
         finally:
             con.close()
 
@@ -2425,7 +2427,11 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=404, detail="Not a word")
         con = pdb.connect()
         try:
-            return share.word_headline(con, q_lemma, for_card=for_card)
+            h = share.word_headline(con, q_lemma, for_card=for_card)
+            if not h["claim_id"]:           # nothing filed under this spelling: perhaps another word was meant
+                h["near"] = list(word_entry.near_words(con, q_lemma, slips=False))
+                h["slips"] = [] if h["near"] else list(word_entry.near_words(con, q_lemma))
+            return h
         finally:
             con.close()
 

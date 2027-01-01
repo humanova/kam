@@ -12,6 +12,7 @@ from kamcorpus.phase2 import ottoman_spelling as spell
 from kamcorpus.phase2 import ottoman_spelling_eval as study
 
 LEXICON = {"saat": ["ساعت"], "sevmek": ["سومک"], "kitap": ["کتاب"], "kulak": ["قولاق"], "tane": ["دانه"]}
+LATIN = {"göz": (90, 1), "güz": (20, 1), "bunların": (300, 0), "bunalarak": (1, 0), "kalem": (40, 1), "kulak": (30, 1)}
 PRINTED = {"ایکندی": ("ikindi", 39, 12, "ایکندی ايكندى"), "دانه": ("dane", 674, 20, "دانه")}
 
 
@@ -26,6 +27,8 @@ def words(tmp_path: Path) -> spell.Words:
     con = sqlite3.connect(path)
     con.execute("CREATE TABLE words(form TEXT PRIMARY KEY, key TEXT, uses INT, works INT, arabic INT, kamus INT, toven INT, redhouse INT, turkish INT, printed TEXT)")
     con.executemany("INSERT INTO words VALUES(?,?,?,?,0,1,1,1,1,?)", [(f, ota.consonant_key(f), n, w, p) for f, (_, n, w, p) in PRINTED.items()])
+    con.execute("CREATE TABLE modern(word TEXT PRIMARY KEY, key TEXT, uses INT, listed INT)")
+    con.executemany("INSERT INTO modern VALUES(?,?,?,?)", [(w, ota.consonant_key(w), *n) for w, n in LATIN.items()])
     con.commit()
     con.close()
     return spell.Words(path)
@@ -124,3 +127,23 @@ def test_locked_words_need_an_explicit_final(capsys: pytest.CaptureFixture[str],
     monkeypatch.setattr("sys.argv", ["eval", "test"])
     assert study.main() == 0
     assert "--final" in capsys.readouterr().out
+
+
+def test_reading_gives_several_words_with_a_confidence(speller: spell.Speller) -> None:
+    found = speller.read("كوز")
+    assert {r.word for r in found} == {"göz", "güz"}
+    assert found[0].word == "göz" and found[0].confidence > found[1].confidence > 0 and not found[0].attested
+
+
+def test_kef_is_also_read_as_the_nasal_n(speller: spell.Speller) -> None:
+    assert speller.read("بونلرك")[0].word == "bunların"
+
+
+def test_reading_knows_the_lexicon_and_says_so(speller: spell.Speller) -> None:
+    assert [(r.word, r.attested) for r in speller.read("قولاق")] == [("kulak", True)]
+    assert [(r.word, r.attested) for r in speller.read("دانه")] == [("tane", True)]                     # not in the Latin list
+
+
+def test_no_reading_where_no_word_fits(speller: spell.Speller, rules: dict, tmp_path: Path) -> None:
+    assert speller.read("شپشپ") == [] and speller.read("") == []
+    assert spell.Speller(rules, {}, spell.Words(tmp_path / "none.sqlite")).read("كوز") == []

@@ -1,10 +1,13 @@
-"""Learn the rules of `ottoman_spelling` from the attested lexicon, and measure them.
+"""Learn the rules of `ottoman_spelling` from the attested lexicon, and measure them in both directions.
 
   python -m kamcorpus.phase2.ottoman_spelling_eval words              # corpus/derived/ottoman_words.sqlite, from the overlay (read only)
   python -m kamcorpus.phase2.ottoman_spelling_eval tune               # five-fold check on the tuning words
   python -m kamcorpus.phase2.ottoman_spelling_eval learn              # write ottoman_spelling_rules.json from the tuning words
   python -m kamcorpus.phase2.ottoman_spelling_eval test --final       # the locked words; meant to be run once
   python -m kamcorpus.phase2.ottoman_spelling_eval treebank           # words of the UD Ottoman treebank that the rules never saw
+  python -m kamcorpus.phase2.ottoman_spelling_eval learn-reading      # only the weights for reading Arabic script; the spelling rules stay
+  python -m kamcorpus.phase2.ottoman_spelling_eval reading            # reading: a check on the tuning words, and the running text of the treebank
+  python -m kamcorpus.phase2.ottoman_spelling_eval reading --final    # reading the spellings of the locked words; meant to be run once
 
 The split is by word family (shared stem, root or spelling), so that kitapçı cannot teach kitap. One family in five is locked: neither the
 rules nor the weights see it. The lexicon was itself filtered by `spelling_fits`, which flatters any program that uses it, so the
@@ -51,6 +54,11 @@ def _read_only(path: Path) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?immutable=1", uri=True)
 
 
+def _of(source: str) -> str:
+    """The records of a source by their ids: source_id has no index, and reading the whole table takes minutes on a busy disk."""
+    return f"record_id > '{source}:' AND record_id < '{source};'"
+
+
 # ---------------------------------------------------------------- the Ottoman words of the corpus
 
 def build_words(out: Path) -> int:
@@ -94,11 +102,30 @@ def build_words(out: Path) -> int:
          " ".join(w for w, _ in printed[f].most_common(4)))
         for f, n in uses.items() if len(f) > 1 and (n >= 3 or f in listed)))
     db.execute("CREATE INDEX words_key ON words(key)")
+    db.execute("CREATE TABLE modern(word TEXT PRIMARY KEY, key TEXT, uses INT, listed INT) WITHOUT ROWID")
+    db.executemany("INSERT INTO modern VALUES(?,?,?,?)", ((w, ota.consonant_key(w), *n) for w, n in modern_words().items()))
+    db.execute("CREATE INDEX modern_key ON modern(key)")
     db.commit()
     (size,) = db.execute("SELECT count(*) FROM words").fetchone()
     db.close()
     part.replace(out)
     return size
+
+
+def modern_words() -> dict[str, tuple[int, int]]:
+    """{word in Latin letters: (uses in the transcribed Ottoman texts, 1 if it heads a dictionary entry)}"""
+    base = sqlite3.connect(f"file:{config.corpus_db()}?mode=ro", uri=True)
+    heads = {spell.plain_latin(w.strip("-")) for (w,) in base.execute(
+        f"SELECT headword FROM records WHERE {_of('kaikki')} AND language = 'Turkish' AND headword IS NOT NULL UNION "
+        f"SELECT headword FROM records WHERE {_of('tietze_tettl')} AND headword IS NOT NULL") if not w[:1].isupper()}
+    printed: Counter[str] = Counter()
+    for (text,) in base.execute(f"SELECT transliteration FROM records WHERE {_of('otc')}"):
+        printed.update(re.findall(r"[^\W\d_]+", text or ""))
+    base.close()
+    uses: Counter[str] = Counter()
+    for w, n in printed.items():
+        uses[spell.plain_latin(w)] += n
+    return {w: (uses[w], int(w in heads)) for w in heads | {w for w, n in uses.items() if n >= ENOUGH} if spell._WORD_RE.fullmatch(w)}
 
 
 # ---------------------------------------------------------------- families, origins and the split
@@ -115,7 +142,7 @@ def etymologies() -> dict[str, str]:
     turkish: dict[str, str] = defaultdict(str)
     ottoman: dict[str, str] = defaultdict(str)
     for lang, word, latin, text in con.execute(
-            "SELECT language, headword, transliteration, etymology FROM records WHERE source_id = 'kaikki' AND language IN ('Turkish', 'Ottoman Turkish') AND etymology IS NOT NULL"):
+            f"SELECT language, headword, transliteration, etymology FROM records WHERE {_of('kaikki')} AND language IN ('Turkish', 'Ottoman Turkish') AND etymology IS NOT NULL"):
         if lang == "Turkish":
             turkish[spell.plain_latin(word)] += " " + text
         else:
@@ -266,7 +293,7 @@ class _Without(dict):
         return default if key == self.word else self.lexicon.get(key, default)
 
 
-def fit_weights(rows: Sequence[Row], fixed: Mapping[str, float] | None = None, rounds: int = 200) -> dict[str, float]:
+def fit_weights(rows: Sequence[Row], fixed: Mapping[str, float] | None = None, rounds: int = 200, names: Sequence[str] = spell.FEATURES) -> dict[str, float]:
     """Weights that give the attested spellings the largest share (a log-linear fit). With `fixed`, only the others are fitted."""
     import numpy as np
 
@@ -277,8 +304,8 @@ def fit_weights(rows: Sequence[Row], fixed: Mapping[str, float] | None = None, r
     start = np.r_[0, np.cumsum(size)[:-1]]
     scale = x.std(0) + 1e-9
     x = x / scale
-    w = np.array([(fixed or {}).get(f, 0.0) for f in spell.FEATURES]) * scale
-    free = np.array([f not in (fixed or {}) for f in spell.FEATURES], float)
+    w = np.array([(fixed or {}).get(f, 0.0) for f in names]) * scale
+    free = np.array([f not in (fixed or {}) for f in names], float)
     m, v = np.zeros_like(w), np.zeros_like(w)
     for t in range(1, rounds + 1):
         s = x @ w
@@ -287,13 +314,13 @@ def fit_weights(rows: Sequence[Row], fixed: Mapping[str, float] | None = None, r
         g = ((e / np.repeat(all_, size) - e * good / np.repeat(right + 1e-300, size)) @ x / len(size) + 1e-4 * w) * free
         m, v = 0.9 * m + 0.1 * g, 0.99 * v + 0.01 * g * g
         w -= 0.1 * (m / (1 - 0.9 ** t)) / (np.sqrt(v / (1 - 0.99 ** t)) + 1e-8)
-    return {f: round(float(k), 3) for f, k in zip(spell.FEATURES, w / scale)}
+    return {f: round(float(k), 3) for f, k in zip(names, w / scale)}
 
 
 # ---------------------------------------------------------------- measuring
 
-def ranked(row: Row, weights: Mapping[str, float]) -> list[str]:
-    w = [weights.get(f, 0.0) for f in spell.FEATURES]
+def ranked(row: Row, weights: Mapping[str, float], names: Sequence[str] = spell.FEATURES) -> list[str]:
+    w = [weights.get(f, 0.0) for f in names]
     score = {form: sum(a * b for a, b in zip(w, x)) for form, x in zip(row[1], row[2])}
     return sorted(score, key=lambda f: (-score[f], f))
 
@@ -359,20 +386,26 @@ def learn(items: Sequence[Item], lexicon: Mapping[str, Sequence[str]], words: Pa
     return learn_rules([i for i in items if i[3] != "locked"], weights)
 
 
+def treebank_tokens() -> list[tuple[str, str, str, str]]:
+    """(part of speech, word, dictionary form, Arabic-script spelling) for the words of the UD Ottoman treebank"""
+    con = sqlite3.connect(f"file:{config.corpus_db()}?mode=ro", uri=True)
+    out = []
+    for (extra,) in con.execute(f"SELECT extra FROM records WHERE {_of('ud_ottoman_turkish_boun')}"):
+        for t in json.loads(extra).get("tokens", []):
+            word, form = spell.plain_latin(t["form"]), spell.fold(re.sub(r"^.*[=|][\d:]*(?=[\u0600-\u06ff])", "", t["misc"]))
+            if spell._WORD_RE.fullmatch(word) and re.fullmatch("[\u0621-\u06cc]{2,}", form):
+                out.append((t["upos"], word, spell.plain_latin(t["lemma"]), form))
+    con.close()
+    return out
+
+
 def treebank_items(lexicon: Mapping[str, Sequence[str]]) -> tuple[list[Item], list[Item]]:
     """(dictionary forms, inflected forms) of the UD Ottoman treebank that the lexicon does not have."""
-    con = sqlite3.connect(f"file:{config.corpus_db()}?mode=ro", uri=True)
     found: dict[str, dict[str, set[str]]] = {"base": defaultdict(set), "inflected": defaultdict(set)}
     have = {spell.plain_latin(w) for w in lexicon}
-    for (extra,) in con.execute("SELECT extra FROM records WHERE source_id = 'ud_ottoman_turkish_boun'"):
-        for t in json.loads(extra).get("tokens", []):
-            word, lemma = spell.plain_latin(t["form"]), spell.plain_latin(t["lemma"])
-            form = spell.fold(re.sub(r"^.*[=|][\d:]*(?=[\u0600-\u06ff])", "", t["misc"]))
-            if t["upos"] in ("PUNCT", "PROPN", "NUM", "X", "SYM", "AUX") or not spell._WORD_RE.fullmatch(word) or len(word) < 3 or not re.fullmatch("[\u0621-\u06cc]{2,}", form):
-                continue
-            if word not in have:
-                found["base" if word in (lemma, lemma + "mak", lemma + "mek") else "inflected"][word].add(form)
-    con.close()
+    for upos, word, lemma, form in treebank_tokens():
+        if upos not in ("PUNCT", "PROPN", "NUM", "X", "SYM", "AUX") and len(word) > 2 and word not in have:
+            found["base" if word in (lemma, lemma + "mak", lemma + "mek") else "inflected"][word].add(form)
     return tuple([(w, sorted(f), "", "treebank") for w, f in sorted(found[k].items())] for k in ("base", "inflected"))      # type: ignore[return-value]
 
 
@@ -385,6 +418,53 @@ def _suggest(job: tuple[Any, ...]) -> list[Row]:
 def rows_for(items: Sequence[Item], rules: Mapping[str, Any], lexicon: Mapping[str, Sequence[str]], among: Mapping[str, Sequence[str]], words: Path) -> list[Row]:
     with Pool(PROCESSES) as pool:
         return [r for rows in pool.map(_suggest, [(rules, items[k::PROCESSES], lexicon, among, words) for k in range(PROCESSES)]) for r in rows]
+
+
+def _read(job: tuple[Any, ...]) -> list[Row]:
+    """The other way round: every attested spelling of the held words, with the modern words it could be."""
+    train, held, lexicon, words = job
+    s = spell.Speller(train if isinstance(train, dict) else learn_rules(train), lexicon, spell.Words(words))
+    out = []
+    for word, forms, origin, split in held:
+        for form in forms:
+            found = s.reading_features(form, unknown=frozenset((word,)))
+            right = [w for w in found if w == word or spell.same_word(w, word)] or [word]
+            out.append(((form, right, origin, split), list(found), list(found.values())))
+    return out
+
+
+def reading_rows(jobs: Sequence[tuple[Any, ...]]) -> list[Row]:
+    with Pool(PROCESSES) as pool:
+        return [r for rows in pool.map(_read, jobs, chunksize=1) for r in rows]
+
+
+def reading_report(title: str, rows: Sequence[Row], weights: Mapping[str, float]) -> None:
+    report(title, [(r[0], ranked(r, weights, spell.READING_FEATURES)) for r in rows])
+    print(f"  the word is in the word list for {100 * sum(bool(set(r[0][1]) & set(r[1])) for r in rows) / max(1, len(rows)):.1f}%; "
+          f"{sum(len(r[1]) for r in rows) / max(1, len(rows)):.1f} words fit a spelling on average")
+
+
+def _read_tokens(job: tuple[Any, ...]) -> list[tuple[bool, int, float]]:
+    rules, tokens, lexicon, words = job
+    s, out = spell.Speller(rules, lexicon, spell.Words(words)), []
+    for word, form in tokens:
+        found = s.read(form, max(KS))
+        right = [r.word == word or spell.same_word(r.word, word) for r in found]
+        known = any(w == word or spell.same_word(w, word) for w in s.owners.get(form, ()))
+        out.append((known, right.index(True) if True in right else 99, found[0].confidence if found else 0.0))
+    return out
+
+
+def running_text_report(rules: Mapping[str, Any], lexicon: Mapping[str, Sequence[str]], words: Path) -> None:
+    """Every word of the treebank but names and numbers, in any inflected form, as an agent meets it in a text."""
+    tokens = [(word, form) for upos, word, _, form in treebank_tokens() if upos not in ("PUNCT", "PROPN", "NUM", "X", "SYM")][::2]
+    with Pool(PROCESSES) as pool:
+        found = [x for xs in pool.map(_read_tokens, [(rules, tokens[k::PROCESSES], lexicon, words) for k in range(PROCESSES)]) for x in xs]
+    print(f"\nRunning text of the treebank, {len(found):,} words: the lexicon has {100 * sum(k for k, _, _ in found) / len(found):.1f}% of them, read right "
+          + ", ".join(f"top {k}: {100 * sum(at < k for _, at, _ in found) / len(found):.1f}%" for k in KS))
+    for low in (0.5, 0.7, 0.9):
+        sure = [at for _, at, c in found if c >= low]
+        print(f"  first reading with confidence {low} or more: {100 * len(sure) / len(found):.0f}% of the words, {100 * sure.count(0) / max(1, len(sure)):.1f}% right")
 
 
 def _gate(job: tuple[Any, ...]) -> list[tuple[bool, bool]]:
@@ -406,7 +486,7 @@ def gate_report(items: Sequence[Item], rules: Mapping[str, Any], lexicon: Mappin
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("words", "tune", "learn", "test", "treebank"))
+    ap.add_argument("step", choices=("words", "tune", "learn", "test", "treebank", "learn-reading", "reading"))
     ap.add_argument("--final", action="store_true", help="open the locked words")
     ap.add_argument("--words", type=Path, default=spell.WORDS_PATH, help="the list of Ottoman words")
     args = ap.parse_args()
@@ -424,9 +504,25 @@ def main() -> int:
         return 0
     items = load_items(lexicon)
     if args.step == "learn":
-        rules = learn(items, lexicon, args.words)
+        rules = learn(items, lexicon, args.words) | {"reading_weights": json.loads(spell.RULES_PATH.read_text(encoding="utf-8")).get("reading_weights", {})}
         spell.RULES_PATH.write_text(json.dumps(rules, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         print(f"{spell.RULES_PATH.name}: {spell.RULES_PATH.stat().st_size / 1e6:.1f} MB", rules["weights"])
+    elif args.step in ("learn-reading", "reading"):
+        rules = json.loads(spell.RULES_PATH.read_text(encoding="utf-8"))
+        if args.final:
+            locked = [i for i in items if i[3] == "locked"]
+            rows = reading_rows([(rules, locked[k::PROCESSES], lexicon, args.words) for k in range(PROCESSES)])
+            reading_report("Reading the spellings of the locked words", rows, rules["reading_weights"])
+            return 0
+        tuning = [i for i in items if i[3] != "locked"]
+        rows = reading_rows([([i for i in tuning if i[3] != f], [i for i in tuning if i[3] == f][::8], lexicon, args.words) for f in map(str, range(FOLDS))])
+        if args.step == "learn-reading":
+            # The held word's own attestation is hidden here, so its weight cannot be fitted: 1 puts a known spelling ahead of an equal guess.
+            rules["reading_weights"] = fit_weights(rows, {"attested": 1.0}, names=spell.READING_FEATURES)
+            spell.RULES_PATH.write_text(json.dumps(rules, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+            print(rules["reading_weights"])
+        reading_report("Reading the spellings of a part of the tuning words", rows, rules["reading_weights"])
+        running_text_report(rules, lexicon, args.words)
     elif args.step == "tune":
         weights = json.loads(spell.RULES_PATH.read_text(encoding="utf-8"))["weights"]
         rows = cross_check(items, lexicon, args.words, every=3)

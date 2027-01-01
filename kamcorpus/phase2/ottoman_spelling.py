@@ -1,4 +1,4 @@
-"""Likely Ottoman (Arabic-script) spellings of a modern Turkish word that the lexicon does not have.
+"""Likely Ottoman (Arabic-script) spellings of a modern Turkish word that the lexicon does not have, and likely readings of an Arabic-script word.
 
 `ottoman_arabic` looks a word up among attested spellings. For the rest this module works one out:
 
@@ -13,8 +13,11 @@
 A result is a search hint, marked `generated`. It is never evidence that the word was written so, or written at all: only a line
 read in its context is. Attested spellings stay in the lexicon, and nothing here is written back to it.
 
-The rules are learned and measured by `python -m kamcorpus.phase2.ottoman_spelling_eval`. The list of Ottoman words (2, 4) is built from the
-corpus by the same script into `corpus/derived/ottoman_words.sqlite`; without it only the rules speak.
+`readings` goes the other way with the same rules: the words of a Latin-script list (modern dictionaries and transcribed Ottoman texts) that
+have the consonants of the form, weighed by the rules and by how common each word is. It always gives several with a confidence.
+
+The rules are learned and measured by `python -m kamcorpus.phase2.ottoman_spelling_eval`. The word lists are built from the
+corpus by the same script into `corpus/derived/ottoman_words.sqlite`; without them only the rules and the lexicon speak.
 """
 from __future__ import annotations
 
@@ -26,6 +29,7 @@ import sqlite3
 import threading
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
+from itertools import product
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -54,6 +58,12 @@ class Spelling(NamedTuple):
     from_relative: str | None       # the lexicon word it was built on
     rule_gap: float                 # how far the rules put it behind the form they like best, per letter (log): 0 is that form itself
     status: str = "generated"
+
+
+class Reading(NamedTuple):
+    word: str
+    confidence: float               # share of the weight among all dictionary words that fit, 0 to 1
+    attested: bool                  # the lexicon has this spelling for the word
 
 
 # A spelling is worth searching only if the texts print it and it will hardly be taken for another word. Measured by reading hits:
@@ -188,6 +198,8 @@ def same_word(a: str, b: str) -> bool:
 FEATURES = ("place", "shape", "run", "run_by_origin", "uses", "works", "in_texts", "in_arabic_texts", "other_word", "dictionary", "turkish_entry",
             "kamus", "toven", "works_if_arabic", "no_fit", "unwritten", "one_letter", "no_fit_in_texts", "hamza", "rare_letter", "relative")
 
+READING_FEATURES = ("place", "shape", "run", "run_by_origin", "unwritten", "uses", "listed", "attested", "letters")
+
 
 class Words:
     """The Ottoman words of the corpus, or an empty list where the file is missing."""
@@ -199,13 +211,13 @@ class Words:
         self.known = self.path.exists()
         self._own = threading.local()                               # one connection for each thread
 
-    def _rows(self, where: str, args: Sequence[str]) -> dict[str, tuple[Any, ...]]:
+    def _rows(self, where: str, args: Sequence[str], columns: str = COLUMNS, table: str = "words") -> dict[str, tuple[Any, ...]]:
         if not self.known:
             return {}
         con = getattr(self._own, "con", None)
         if con is None:
             con = self._own.con = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True)
-        return {r[0]: r[1:] for r in con.execute(f"SELECT {self.COLUMNS} FROM words WHERE {where}", args)}
+        return {r[0]: r[1:] for r in con.execute(f"SELECT {columns} FROM {table} WHERE {where}", args)}
 
     def like(self, word: str) -> dict[str, tuple[Any, ...]]:
         """Every form with the consonants of the word."""
@@ -214,6 +226,14 @@ class Words:
     def rows(self, forms: Iterable[str]) -> dict[str, tuple[Any, ...]]:
         asked = list(dict.fromkeys(forms))
         return self._rows(f"form IN ({','.join('?' * len(asked))})", asked) if asked else {}
+
+    def modern(self, form: str) -> dict[str, tuple[int, int]]:
+        """{word in Latin letters with the consonants of an Arabic-script form: (uses in transcribed Ottoman texts, 1 if a dictionary lists it)}"""
+        # After the first letter kef also writes the nasal n (بونلرک bunların) and a sound that is now y or v (بک bey).
+        first, *rest = re.split("ک", form[1:])
+        ways = product((form[:1] + first,), *(("ک" + r, "ن" + r, r) if i < 3 else ("ک" + r,) for i, r in enumerate(rest)))
+        keys = list(dict.fromkeys(ota.consonant_key("".join(w)) for w in ways))
+        return self._rows(f"key IN ({','.join('?' * len(keys))})", keys, "word, uses, listed", "modern")      # type: ignore[return-value]
 
 
 _NO_ROW = (0, 0, 0, 0, 0, 0, 0, "")
@@ -225,6 +245,7 @@ class Speller:
         self.place, self.shape, self.runs = rules["place"], rules["shape"], rules["runs"]
         self.by_origin, self.origin_letters, self.origin_words = rules["runs_by_origin"], rules["origin_letters"], rules["origin_words"]
         self.weights = [rules["weights"].get(f, 0.0) for f in FEATURES]
+        self.reading_weights = [rules.get("reading_weights", {}).get(f, 0.0) for f in READING_FEATURES]
         self.lexicon, self.words = lexicon, words
         self.owners: dict[str, list[str]] = {}
         for w, forms in lexicon.items():
@@ -288,6 +309,22 @@ class Speller:
             beam = step[:width]
         return [written for _, written, _ in beam]
 
+    def _rules(self, word: str, written: Sequence[str], local: list[dict[str, tuple[float, float]]], origin: Mapping[str, float]) -> list[float]:
+        """How well each kind of rule likes this way of writing the word (log chances): the first four of `FEATURES`."""
+        place = shape = run = 0.0
+        runs, before = [0.0] * len(ORIGINS), " ".join(["^"] * (RUN - 1))
+        for i, (c, o) in enumerate(zip([*word, "$"], [*written, ""])):
+            if c != "$":
+                a, b = local[i].get(o, (-9.0, -9.0))
+                place, shape = place + a, shape + b
+            item = f"{c}={o}" if c != "$" else "$"
+            run += self._run("", before, item)
+            for k, name in enumerate(ORIGINS):
+                runs[k] += self._run(name, before, item)
+            before = f"{before[before.index(' ') + 1:]} {item}"
+        top = max(runs)
+        return [place, shape, run, top + math.log(sum(origin[o] * math.exp(r - top) for o, r in zip(ORIGINS, runs)) + 1e-12)]
+
     def features(self, word: str, *, among: Mapping[str, Sequence[str]] | None = None) -> dict[str, tuple[list[float], str | None, tuple[Any, ...], tuple[str, ...]]]:
         """{candidate: (its features, the relative it is built on, its row in the word list, other words it spells)}"""
         if not _WORD_RE.fullmatch(word) or any(c not in self.letters for c in word):
@@ -312,30 +349,43 @@ class Speller:
         rows |= self.words.rows(f for f in ways if f not in rows)
         origin, vowels, out = self.origin(word), sum(c in VOWELS for c in word), {}
         for form, written in ways.items():
-            place = shape = run = 0.0
-            runs, before = [0.0] * len(ORIGINS), " ".join(["^"] * (RUN - 1))
-            for i, (c, o) in enumerate(zip([*word, "$"], [*written, ""])):
-                if c != "$":
-                    a, b = local[i].get(o, (-9.0, -9.0))
-                    place, shape = place + a, shape + b
-                item = f"{c}={o}" if c != "$" else "$"
-                run += self._run("", before, item)
-                for k, name in enumerate(ORIGINS):
-                    runs[k] += self._run(name, before, item)
-                before = f"{before[before.index(' ') + 1:]} {item}"
-            top = max(runs)
-            by_origin = top + math.log(sum(origin[o] * math.exp(r - top) for o, r in zip(ORIGINS, runs)) + 1e-12)
+            rules = self._rules(word, written, local, origin)
             row = rows.get(form, _NO_ROW)
             uses, works, arabic, kamus, toven, redhouse, turkish, _ = row
             others = tuple(w for w in self.owners.get(form, ()) if not same_word(w, word) and built_on.get(form) != w)
             unwritten = ota.unwritten_vowels(word, form)
             no_fit = unwritten is None
-            out[form] = ([place, shape, run, by_origin, math.log1p(uses), math.log1p(works), float(uses > 0), math.log1p(arabic), float(bool(others)),
+            out[form] = ([*rules, math.log1p(uses), math.log1p(works), float(uses > 0), math.log1p(arabic), float(bool(others)),
                           float(kamus or toven or redhouse), turkish * origin["native"], float(kamus), float(toven), math.log1p(works) * origin["arabic_persian"],
                           float(no_fit), (unwritten or 0) / max(1, vowels), float(len(form) == 1), float(no_fit and uses > 0),
                           float(any(c in "ءئؤ" for c in form)), float(sum(c in "ظثذضژ" for c in form)), float(form in built_on)],
                          built_on.get(form), row, others)
         return out
+
+    def reading_features(self, form: str, *, unknown: frozenset[str] = frozenset()) -> dict[str, list[float]]:
+        """{modern word: the features of reading `form` as it}. `unknown`: words whose attested spellings are not to be used (for measuring)."""
+        owners = {plain_latin(w) for w in self.owners.get(form, ()) if w not in unknown}
+        out = {}
+        for word, (uses, listed) in ({w: (0, 1) for w in owners} | self.words.modern(form)).items():
+            if not _WORD_RE.fullmatch(word) or any(c not in self.letters for c in word):
+                continue
+            unwritten = ota.unwritten_vowels(word, form)
+            if (unwritten is None and word not in owners) or not (written := align(word, form, self.letters)):
+                continue
+            out[word] = [*self._rules(word, written, self._local(word), self.origin(word)), float(unwritten or 0),
+                         math.log1p(uses), float(listed), float(word in owners), float(len(word))]
+        return out
+
+    def read(self, form: str, n: int = 5) -> list[Reading]:
+        """The `n` likeliest modern words behind an Arabic-script word, best first. Short vowels are not written, so there are
+        usually several; an empty list means that no dictionary word fits."""
+        found = self.reading_features(fold(form))
+        if not found:
+            return []
+        scores = {w: sum(a * b for a, b in zip(self.reading_weights, x)) for w, x in found.items()}
+        top = max(scores.values())
+        total = sum(math.exp(s - top) for s in scores.values())
+        return [Reading(w, round(math.exp(scores[w] - top) / total, 3), bool(found[w][READING_FEATURES.index("attested")])) for w in sorted(scores, key=lambda w: (-scores[w], w))[:n]]
 
     def suggest(self, word: str, n: int = 3) -> list[Spelling]:
         """The `n` likeliest Ottoman spellings of a modern word, best first. An empty list: it has letters that no rule knows."""
@@ -371,3 +421,9 @@ def _suggestions(word: str, n: int, stamps: tuple[Any, ...]) -> tuple[Spelling, 
 
 def generated_ottoman_forms(word: str, n: int = 3) -> tuple[Spelling, ...]:
     return _suggestions(plain_latin(word), n, tuple(p.stat().st_mtime if p.exists() else None for p in (RULES_PATH, ota.LEXICON_DEFAULT_PATH, WORDS_PATH)))
+
+
+def readings(form: str, n: int = 5) -> list[Reading]:
+    """What an Ottoman word in Arabic script may be in modern letters, best first: بونلرك bunların. A reading aid, never evidence:
+    the sentence decides. Empty if no listed word fits, which is common for misprints and rare inflected forms."""
+    return speller().read(form, n)

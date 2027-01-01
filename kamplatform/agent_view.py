@@ -181,6 +181,10 @@ def _search_notes(d: dict[str, Any]) -> list[str]:
             names = _that_hit(names, d["hits"])
         if names:
             out.append(f"{label}: {', '.join(map(str, names))}")
+    for searched, label in ((True, "also searched"), (False, "not searched")):
+        if forms := [x for x in d.get("old_form_suggestions") or [] if x["searched"] is searched]:
+            out.append(f"{label}, forms of old dictionaries that sound changes lead to (a lead, not evidence): " + ", ".join(
+                f"{x['form']} '{x['meaning']}' ({'; '.join(x['rules'])}; {x['record_id']})" for x in forms))
     if d.get("shapes_left_out"):
         out.append(f"not searched, since the word is a loan and these follow the sound laws of inherited words: {', '.join(d['shapes_left_out'])}")
     if d.get("ottoman_arabic_hint"):

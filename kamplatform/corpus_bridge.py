@@ -23,7 +23,7 @@ from kamcorpus import manifest as kmf
 from kamcorpus import time_limit
 from kamcorpus.phase2 import date_order
 from kamcorpus.phase2 import dict_index as kdict_index
-from kamcorpus.phase2 import old_forms
+from kamcorpus.phase2 import old_form_finder, old_forms
 from kamcorpus.phase2 import ottoman_arabic as kottoman
 from kamcorpus.phase2 import ottoman_spelling
 from kamcorpus.phase2 import search as ksearch
@@ -668,6 +668,63 @@ def older_shapes(terms: list[str]) -> tuple[list[str], list[str]]:
     return keep, drop
 
 
+def _line_counts(words: set[str]) -> dict[str, int]:
+    """Skeleton -> number of lines of the main corpus that have the word; a few milliseconds each."""
+    (_, con), *others = ksearch.connections()
+    try:
+        con.execute("CREATE VIRTUAL TABLE temp.old_form_words USING fts5vocab('n', 'records_norm', 'row')")
+        return {w: row[0] for w in words if (row := con.execute("SELECT doc FROM temp.old_form_words WHERE term = ?", (w,)).fetchone())}
+    finally:
+        for c in (con, *(c for _, c in others)):
+            c.close()
+
+
+MUCH_RARER = 0.25           # an old form that is also a modern word is searched only below this share of the modern word's lines
+
+
+@functools.lru_cache(maxsize=4096)
+def _old_forms_of(word: str) -> tuple[tuple[old_form_finder.Suggestion, tuple[str, ...]], ...]:
+    lex = old_form_finder.lexicon()
+    found = [old_form_finder.Suggestion(r.old, 0.0, ("irregular, listed by hand",), (r.record_id,), r.gloss, True)
+             for r in old_forms.SEARCH_ONLY if r.modern == word]
+    listed = {ksearch.skeleton(s.form) for s in found}
+    if lex and not is_loan(word):
+        found += [s for s in old_form_finder.suggest(word, lex=lex) if s.named and ksearch.skeleton(s.form) not in listed]
+    if not found:
+        return ()
+    spelled = {s: {t: ksearch.skeleton(t) for t in old_form_finder.written_forms(s.form)} for s in found}
+    own = ksearch.skeleton(word)
+    lines = _line_counts({own, *(k for forms in spelled.values() for k in forms.values())})
+    most = max(lines.get(own, 0), 50)
+
+    def too_common(s: old_form_finder.Suggestion) -> bool:
+        if s.form.endswith("-"):
+            return (word, s.form) in old_forms.LEFT_OUT_PAIRS
+        here = lines.get(ksearch.skeleton(s.form), 0)
+        today = lex is not None and bool(lex.kinds(s.form.replace("ŋ", "n")) - {"name"})       # also a word of modern Turkish: yana, sık
+        return ksearch.skeleton(s.form) in kept_out or here > most * (MUCH_RARER if today else 1)
+
+    kept_out = {ksearch.skeleton(f) for f in old_forms.LEFT_OUT}
+    out = []
+    for s, forms in spelled.items():
+        fit = () if too_common(s) else tuple(t for t, k in forms.items() if k not in kept_out and (
+            0 < lines.get(k, 0) <= most or k not in lines and t == s.form))
+        out.append((s, fit))
+    return tuple(out)
+
+
+def old_forms_found(terms: list[str]) -> list[tuple[old_form_finder.Suggestion, tuple[str, ...]]]:
+    """Older forms that a sound change gives and that an old dictionary has with the meaning of the word, each with the
+    spellings to search. A spelling that stands in more lines than the modern word itself is mostly another word (yeni, yañı:
+    yani), and so is one that is a modern word too (sığ, sık), so these are not searched. The forms widen a search; they are no evidence for an origin."""
+    return [x for t in terms for x in _old_forms_of(t.strip().lower())]
+
+
+def _shown(found: list[tuple[old_form_finder.Suggestion, tuple[str, ...]]], searched: bool = True) -> list[dict[str, Any]]:
+    return [{"form": s.form, "rules": list(s.rules), "record_id": s.records[0], "meaning": s.meaning, "searched": searched and bool(spellings)}
+            for s, spellings in found]
+
+
 def _bones(word: str) -> str:
     return re.sub(r"[aâeıîioöuûü]", "", word.lower().strip("=*")).translate(_SAME_CONSONANT)
 
@@ -772,11 +829,16 @@ def search_corpus(
     expanded_variants = ktimeline.morph_variants(clean_terms)
     arabic_twin_variants = kottoman.expand_arabic_script_terms(clean_terms)
     historical_variants, shapes_left_out = older_shapes(clean_terms) if historical else ([], [])
-    # Allow inflectional suffixes on >=4-char single-word historical stems (e.g. oğul->oğul*, ögünç->ögünçke, hisab->hisabda)
+    # Allow inflectional suffixes on historical stems (e.g. oğul->oğul*, ögünç->ögünçke, hisab->hisabda): from 4 letters if
+    # the form was read in a source, from 5 if a rule made it, since short made-up shapes begin too many other words
+    read = {f for t in clean_terms for f in (*old_forms.search_forms(t.lower()), *ktimeline._HISTORICAL_REFLEXES.get(t.lower(), ()))}
     historical_search_terms = list(historical_variants)
     for hv in historical_variants:
-        if hv and not hv.startswith("=") and not hv.endswith("*") and " " not in hv and len(hv) >= 4 and hv not in old_forms.WHOLE_WORD_ONLY:
+        if (hv and not hv.startswith("=") and not hv.endswith("*") and " " not in hv and len(hv) >= (4 if hv in read else 5)
+                and hv not in old_forms.WHOLE_WORD_ONLY):
             historical_search_terms.append(hv + "*")
+    suggested = old_forms_found(clean_terms) if historical else []
+    historical_search_terms += [t for _, spellings in suggested for t in spellings]
 
     # Check if caller is explicitly targeting an Arabic-script work/source with a Latin Turkish query
     arabic_target_work = False
@@ -1150,6 +1212,11 @@ def search_corpus(
             hint_vars = _that_occur(older_shapes(clean_terms)[0])
             if hint_vars:
                 out["historical_variants_hint"] = hint_vars[:8]
+            # Older forms found by sound change may be another word: named only to a caller that says so to its reader
+            if guessed_spellings and (found := old_forms_found(clean_terms)):
+                out["old_form_suggestions"] = _shown(found, searched=False)
+    if suggested:
+        out["old_form_suggestions"] = _shown(suggested)
     if shapes_left_out:
         out["shapes_left_out"] = shapes_left_out
     if companion_wids:

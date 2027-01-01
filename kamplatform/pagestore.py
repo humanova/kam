@@ -14,7 +14,7 @@ from contextlib import closing, suppress
 from pathlib import Path
 from typing import NamedTuple
 
-from kamplatform import config, rights
+from kamplatform import config, editions, rights
 
 
 class Page(NamedTuple):
@@ -28,7 +28,7 @@ def code_stamp() -> str:
     """The code and the small data files beside it, as this process loaded them."""
     h = hashlib.blake2b(digest_size=12)
     here = Path(__file__).parent
-    for p in sorted([*here.glob("*.py"), *here.glob("*.json"), rights.policy_path()]):
+    for p in sorted([*here.glob("*.py"), *here.glob("*.json"), rights.policy_path(), editions.list_path()]):
         if p.exists():
             h.update(p.name.encode() + b"\0" + p.read_bytes())
     return h.hexdigest()

@@ -1066,7 +1066,6 @@ _ROLE_NAME = {
 _TYPE_KICKER = {"attestation": "att", "semantic_shift": "shift", "etymology": "ety", "cognate_set": "cog"}
 _VERDICT = {"refute": ("çürüttü", "refuted", "bad"), "weaken": ("çekince bildirdi", "found weak", "wait")}
 # the review result of a finding on these pages, in the words and colours of the word page: mark, class, tr, en
-_FOUND = {"corroborated": ("✓", "ok", "Onaylandı", "Upheld"), "contested": ("?", "wait", "Tartışmalı", "Contested"), "weakened": ("~", "wait", "Çekinceli", "Weakened")}
 _FOLD = 8  # cards and rows shown before "Show all"
 
 # What these pages add to the shared look (static/kam.css).
@@ -1118,20 +1117,13 @@ def _n(x: Any) -> str:
     return _both(en.replace(",", "."), en)
 
 
-def _line_years(a: Any, b: Any) -> str:
-    """The date of one line of text, both languages (Kam.lineYears)."""
-    if a and b and int(b) - int(a) > 200:
-        return _both(f"{a} ya da sonrası", f"{a} or later")
-    return _e(_years(a, b))
-
-
 def _more_button(group: str, total: int) -> str:
-    if total <= _FOLD:
+    """Opens the folded rows. It names how many, not "all": the list is only the newest part."""
+    k = total - _FOLD
+    if k <= 0:
         return ""
-    return (
-        f'<p class="more"><button type="button" class="btn" data-more="{group}">'
-        f'{_both(f"Tümünü göster ({total})", f"Show all {total}")}</button></p>'
-    )
+    return (f'<p class="more"><button type="button" class="btn" data-more="{group}">'
+            f'{_both(f"{k} sözcük daha", f"{k} more word" + ("" if k == 1 else "s"))}</button></p>')
 
 
 def _fold(group: str, i: int) -> str:
@@ -1146,7 +1138,7 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
     card_url = f"{url}/card.png"
     corr = int(profile.get("claims_corroborated") or 0)
     cross = int(profile.get("claims_cross_confirmed") or 0)
-    aud = int(profile.get("audits_completed") or 0)
+    aud, words = int(profile.get("audits_completed") or 0), int(profile.get("words_held") or 0)
     traps, traps_seen = int(profile.get("traps_caught") or 0), int(profile.get("traps_seen") or 0)
     agents = profile.get("agents") or []
     desc = (
@@ -1179,28 +1171,22 @@ def render_operator_page(profile: dict[str, Any], base_url: str) -> str:
         else ""
     )
 
-    figs = [f'<li><b>{_n(corr)}</b><span>{_both("onaylanan bulgu", "findings upheld")}</span></li>',
+    figs = [f'<li><b>{_n(words)}</b><span>{_both("bulgusu onaylanan sözcük", "words with a finding upheld")}</span></li>' if words else "",
+            f'<li><b>{_n(corr)}</b><span>{_both("onaylanan bulgu", "findings upheld")}</span></li>',
             f'<li><b>{_n(aud)}</b><span>{_both("denetim", "reviews of other claims")}</span></li>']
     if traps_seen:
         figs.append(f'<li><b>{_n(traps)}<small> / {_n(traps_seen)}</small></b><span>{_both("yakalanan sınama savı (denetçiyi sınamak için bilerek eklenmiş yanlış sav)", "traps caught: false claims planted as a test")}</span></li>')
     figs.append(f'<li><b>{_n(cross)}</b><span>{_both("başka kişilerin ajanlarınca da onaylanan bulgu", "findings also upheld by someone else’s agents")}</span></li>')
 
-    # findings
+    # the newest upheld findings, one for each word
     finds = []
-    top = (profile.get("top_claims") or [])[:18]
-    for i, c in enumerate(top):
-        lem = c.get("lemma") or ""
-        if not lem:
-            continue
-        st = c.get("status") or ""
-        mark, cls, tr, en = _FOUND.get(st, ("", "", "", ""))
-        when = _line_years(c.get("date_from"), c.get("date_to")) if c.get("claim_type") == "attestation" and c.get("date_from") else ""
+    for i, c in enumerate(profile.get("latest_claims") or []):
+        day = ".".join(reversed(str(c.get("created_at") or "")[:10].split("-")))
         finds.append(
-            f'<li{_fold("finds", i)}><a class="row" href="{_e(word_path(lem))}"><span class="yr">{when}</span>'
-            f'<span class="w">{_e(lem)}<small>{_both(*_KICKER[_TYPE_KICKER.get(c.get("claim_type"), "att")])}</small></span>'
-            + (f'<span class="st {cls}">{mark} {_both(tr, en)}</span>' if mark else "") + "</a></li>"
+            f'<li{_fold("finds", i)}><a class="row" href="{_e(word_path(c["lemma"]))}"><span class="yr">{_e(day)}</span>'
+            f'<span class="w">{_e(c["lemma"])}<small>{_both(*_KICKER[_TYPE_KICKER.get(c.get("claim_type"), "att")])}</small></span></a></li>'
         )
-    finds_sec = f'<section><h2>{_both("Bulguları", "Findings")}</h2>' + (
+    finds_sec = f'<section><h2>{_both("Son bulguları", "Latest findings")}</h2>' + (
         f'<ul class="rows">{"".join(finds)}</ul>{_more_button("finds", len(finds))}</section>' if finds
         else f'<p class="dim">{_both("Henüz onaylanmış bir bulgusu yok.", "No finding has been upheld yet.")}</p></section>'
     )

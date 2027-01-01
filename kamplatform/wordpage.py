@@ -15,7 +15,7 @@ from typing import Any
 from urllib.parse import quote as urlquote
 from urllib.parse import urlsplit
 
-from kamplatform import config, corpus_bridge, inscriptions, origin_chain, pdfs, rights, seo, share
+from kamplatform import config, corpus_bridge, editions, inscriptions, origin_chain, pdfs, rights, seo, share
 from kamplatform import db as pdb
 
 _e, _both, _years = share._e, share._both, share._years
@@ -705,7 +705,28 @@ def _reviewed_lines(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any])
         if c["claim_id"] not in seen and rid not in seen and (ln := _found_line(c, h["lemma"])):
             held.append(ln)
     year = lambda ln: ln.get("display_year") or 9999
-    return sorted(held, key=year), sorted(rest, key=year)
+    held = _one_edition(held)
+    return sorted(held, key=year), sorted((ln for ln in _one_edition(rest) if not any(_same_line(ln, x) for x in held)), key=year)
+
+
+def _same_line(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """One line of one text, read in two editions."""
+    x, y = ((ln.get("work") or {}).get("work_id") for ln in (a, b))
+    said = lambda ln: "".join(s.get("t") or "" for s in ln.get("segments") or [])
+    return x != y and editions.text_of(x) == editions.text_of(y) and editions.same_line(said(a), said(b))
+
+
+def _one_edition(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Each line once, from the best edition; the others are kept with it under `also`."""
+    out: list[dict[str, Any]] = []
+    for ln in sorted(lines, key=lambda ln: editions.place((ln.get("work") or {}).get("work_id"))):
+        for i, kept in enumerate(out):
+            if _same_line(ln, kept):
+                out[i] = {**kept, "also": [*kept.get("also", ()), ln], **{k: ln[k] for k in ("sense", "say") if ln.get(k) and not kept.get(k)}}
+                break
+        else:
+            out.append(ln)
+    return out
 
 
 def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict[str, Any], used: set[str]) -> str:
@@ -748,6 +769,14 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
         basis = ("baskı künyesindeki tarih", "date from the imprint")
     if d_tr:
         rows.append(_both(f"{d_tr}{' · ' + basis[0] if basis else ''}", f"{d_en}{' · ' + basis[1] if basis else ''}"))
+    also = ""
+    for k, other in enumerate(ln.get("also") or ()):
+        ow, c = other.get("work") or {}, f["claims"].get(other.get("claim_id") or "")
+        if c:
+            used.add(c["claim_id"])
+        who = ", ".join(str(x) for x in (ow.get("editor"), ow.get("edition_year")) if x)
+        also += (f'<div class="ft"><span>{_both("Aynı satır şu kaynakta da var", "The same line is also in")}: {_work(ow)}{f" ({_e(who)})" if who else ""}</span>'
+                 f'{"".join(_review(f"rv-l{i}-{k}", c)) if c else ""}</div>')
     scan = ln.get("scan") or {}
     img = ""
     if ln.get("can_show_scan") and scan.get("url"):
@@ -769,7 +798,7 @@ def _line(i: int, lemma: str, entry: dict[str, Any], ln: dict[str, Any], f: dict
     return (
         f'<li id="l{i}"><div class="when"><span class="yr">{_e(year or y or "?")}</span><span class="per">{_both(p_tr, p_en)}</span></div>'
         f'<div class="ln">{_quote(ln)}{said}<div class="ft">{more}{chip}{pop}</div>'
-        f'<div class="pan" id="d{i}">{"".join(f"<p>{r}</p>" for r in rows)}{img}<div class="lks">{links}</div></div></div></li>'
+        f'<div class="pan" id="d{i}">{"".join(f"<p>{r}</p>" for r in rows)}{also}{img}<div class="lks">{links}</div></div></div></li>'
     )
 
 
@@ -779,12 +808,6 @@ def _history(h: dict[str, Any], entry: dict[str, Any], f: dict[str, Any], used: 
     dead = [c for c in f["claims"].values() if c["claim_type"] == "attestation" and c["status"] == "refuted"]
     if not (lines or hits or dead or names.get("count")):
         return ""
-    # the same line from a second edition waits with the later ones
-    letters = lambda ln: re.sub(r"\W+", "", "".join(s.get("t") or "" for s in ln.get("segments") or [])).lower()[:24]
-    first = {}
-    for ln in lines:
-        first.setdefault((ln.get("display_year"), letters(ln)), ln)
-    lines.sort(key=lambda ln: first[(ln.get("display_year"), letters(ln))] is not ln)
     drawn = [_line(i, lemma, entry, ln, f, used) for i, ln in enumerate(lines)]
     none = ("Bu sözcüğün henüz onaylanmış bir tanığı yok.", "No line has been upheld for this word yet.")
     if any(c["claim_type"] in ("etymology", "semantic_shift") and c["status"] == "corroborated" for c in f["claims"].values()):      # the texts above name dated works

@@ -19,10 +19,15 @@ def _pages() -> dict:
         return {}
 
 
-def page(work_id: str | None, lang: str = "tr") -> str | None:
-    """Address of the inscription's page in the reader's language; None for any other work."""
+def name(work_id: str | None) -> str | None:
+    """The inscription's name in that list: the same for every edition of it."""
     for pattern, key in ((_BITIG, "oid"), (_CATALOGUE, "tb")):
         if m := pattern.fullmatch(work_id or ""):
-            slug = _pages().get(key, {}).get(m[1])
-            return f"{_pages()['base']}/{'en' if lang == 'en' else 'tr'}/f/{slug}/" if slug else None
+            return _pages().get(key, {}).get(m[1])
     return None
+
+
+def page(work_id: str | None, lang: str = "tr") -> str | None:
+    """Address of the inscription's page in the reader's language; None for any other work."""
+    slug = name(work_id)
+    return f"{_pages()['base']}/{'en' if lang == 'en' else 'tr'}/f/{slug}/" if slug else None

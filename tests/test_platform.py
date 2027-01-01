@@ -828,7 +828,7 @@ def test_word_page_starts_with_the_origin_and_keeps_the_review_behind_a_button(c
     assert f"{up} denetçi onayladı" in body and 'data-tog="rv-origin"' in body
     popup = body.split('id="rv-origin"')[1]
     assert wordpage._who(claim["reviews"][0]) in popup
-    # The same line from a second edition is kept, behind the first ones or after them, never dropped.
+    # Two works that are not known to be one text are two witnesses, even where their words agree.
     assert body.count("<mark>söz</mark>") == 2
     # References are left out of the short text, not of the whole one.
     assert wordpage._uncited("Uşak küçük demekti (Clauson 1972, s. 15) ve değişti.") == "Uşak küçük demekti ve değişti."

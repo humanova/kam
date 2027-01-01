@@ -1,0 +1,103 @@
+{
+  "about": "Texts that the corpus holds in more than one edition, the better one first.",
+  "texts": [
+    {"title": "Kutadgu Bilig", "why": "typed text with every letter; the others are machine readings of scans", "editions": [
+      "ktb_kutadgu:kutadgu_bilig_kacalin",
+      "arat_kb:metin1947",
+      "reocr_ia:vambery_1870",
+      "archiveorg:uigurischesprach00vmuoft"]},
+    {"title": "Fuzûlî, Leylâ ve Mecnûn", "why": "one edition; couplet by couplet before page by page", "editions": [
+      "ktb_ekitap:fuzuli_leyla_ve_mecnun",
+      "open_chronicles:ktb_fuzuli_leyla_mecnun"]},
+    {"title": "Behiştî, Heft Peyker", "why": "one edition; couplet by couplet, with the year and the publication", "editions": [
+      "ktb_ekitap:behisti_heft_peyker",
+      "otc:behişti_heft-peykar_1466.txt"]},
+    {"title": "Lütfullah Halîmî, Lügat", "why": "one edition; the cleaner reading", "editions": [
+      "open_chronicles:lugat_i_halimi",
+      "nis_cited:halimi_uzun2005"]},
+    {"title": "Selânikî, Tarih", "why": "one edition; the later reading", "editions": [
+      "reocr_ia:selaniki_ipsirli",
+      "nis_cited:selaniki_ipsirli"]},
+    {"title": "Sünbülzâde Vehbî, Dîvân", "why": "typed text; the file of the other edition has lost its long vowels", "editions": [
+      "otc:munacat_sunbulzade-vehbi_1790.txt",
+      "open_chronicles:ktb_sunbulzade_vehbi"]},
+    {"title": "Mehmed Tevfik, Kafile-i Şuarâ", "why": "the fuller copy", "editions": [
+      "otc:kafilei-suara_mehmet-tevfik_1843.txt",
+      "otc:kafilei-suara2_mehmet-tevfik_1843.txt"]},
+    {"title": "Fatin, Tezkire", "why": "the copy that holds this work alone, with its year", "editions": [
+      "otc:tezkirei-suara_fatih-efendi_1721.txt",
+      "otc:tezkirei-hatimetul-es-ar_fatin-efendi_UNK.txt"]},
+    {"title": "Avni Hüseyin, Belgrad marşı", "why": "the fuller copy, with its year", "editions": [
+      "otc:UNK_avni-huseyin_1827.txt.txt",
+      "otc:belgradi-isteriz_avni-huseyin_1630.txt"]},
+    {"title": "Anonim Tevârîh-i Âl-i Osmân (to 892/1487)", "why": "the copy with a year and page numbers", "editions": [
+      "open_chronicles:anonim_tevarih_1487",
+      "otc:tevarihi_UNK_1487.txt"]},
+    {"title": "Ahmed Cevdet Paşa, Târîh-i Cevdet", "why": "the whole work before an extract", "editions": [
+      "open_chronicles:tarih_i_cevdet_tobb",
+      "otc:tarihi-cevdet_ahmet-cevdet-pasa_1884.txt"]},
+    {"title": "Âşıkpaşazâde, Tevârîh-i Âl-i Osmân", "why": "the whole work before an extract", "editions": [
+      "open_chronicles:asikpasazade_yavuz2003",
+      "otc:tevarih-i-ali-osman_asikpasazade_1480.txt"]},
+    {"title": "Neşrî, Kitâb-ı Cihânnümâ", "why": "the whole work before an extract", "editions": [
+      "open_chronicles:nesri_cihannuma_v1",
+      "open_chronicles:nesri_cihannuma_v2",
+      "otc:kitabi-cihannuma_mevlana-mehme-nesri_1481.txt"]},
+    {"title": "Kavânîn-i Yeniçeriyân", "why": "line by line from the manuscript before a page reading of the print", "editions": [
+      "oa_theses:kavanin_yeniceriyan",
+      "ia_cleared:akgunduz_9"]},
+    {"title": "Kanunnâmes of Süleyman I", "why": "line by line from the manuscript before a page reading of the print", "editions": [
+      "oa_theses:kanunname_kanuni",
+      "ia_cleared:akgunduz_4"]},
+    {"title": "Türkische Turfan-Texte I", "why": "the cleaner scan", "editions": [
+      "turfan_tt:tt01",
+      "turfan_tt:spaw1929_tt1"]},
+    {"title": "Türkische Turfan-Texte II", "why": "the cleaner scan", "editions": [
+      "turfan_tt:tt02",
+      "turfan_tt:spaw1929_tt2"]},
+    {"title": "Chuastuanift, London", "why": "the manuscript before the compiled text", "editions": [
+      "vatec:Chuastuanift (London)",
+      "vatec_compiled:Chuast 000"]},
+    {"title": "Altun Yaruk, preface", "why": "the manuscript before the compiled text", "editions": [
+      "vatec:Altun Yarok P1.00",
+      "vatec_compiled:AY.00"]},
+    {"title": "Altun Yaruk, book I", "why": "the manuscript before the compiled text", "editions": [
+      "vatec:Altun Yarok P2",
+      "vatec_compiled:AY.01"]},
+    {"title": "Vámbéry, Ćagataische Sprachstudien", "why": "the later reading", "editions": [
+      "reocr_ia:vambery_1867",
+      "pd_turkic:10522453bsb"]},
+    {"title": "Pavet de Courteille, Dictionnaire turk-oriental", "why": "the later reading", "editions": [
+      "reocr_ia:pavet",
+      "pd_turkic:dictionnairetur00courgoog"]}
+  ],
+  "inscriptions": {
+    "about": "Editions of one inscription share their page in inscription_pages.json. The sources, the better one first, and the works that the page list does not name.",
+    "sources": ["turkicacademy", "vatec", "bitig", "ud_turkic", "runiform"],
+    "works": {
+      "vatec:Irk Bitig": "tb-170",
+      "ud_turkic:old_turkish_tonqq": "tb-12",
+      "runiform:Aldy_Bel_I": "tb-498",
+      "runiform:Aldy_Bel_II": "tb-552",
+      "runiform:Baryk_I": "tb-491",
+      "runiform:Baryk_II": "tb-492",
+      "runiform:Baryk_III": "tb-493",
+      "runiform:Baryk_IV": "tb-494",
+      "runiform:Begre": "tb-497",
+      "runiform:Elegest_I": "tb-496",
+      "runiform:Elegest_II": "tb-531",
+      "runiform:Kara_Sug": "tb-495",
+      "runiform:Ottuk_Dash_I": "tb-490",
+      "runiform:Uibat_I": "tb-515",
+      "runiform:Uibat_II": "tb-516",
+      "runiform:Uibat_III": "tb-517",
+      "runiform:Uibat_IV": "tb-591",
+      "runiform:Uibat_V": "tb-593",
+      "runiform:Uibat_VI": "tb-563",
+      "runiform:Uibat_VII": "tb-606",
+      "runiform:Uyuk_Arzhan": "tb-488",
+      "runiform:Uyuk_Tarlak": "tb-487",
+      "runiform:Uyuk_Turan": "tb-489"
+    }
+  }
+}

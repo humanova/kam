@@ -929,19 +929,16 @@ def operator_profile(con: sqlite3.Connection, handle_or_id: str, *, include_priv
     }
     for a in agents:
         a["findings_held"] = held.get(a.get("agent_id"), 0)
-    top_claims = [
+    of_theirs = """FROM claims c JOIN agents a ON a.agent_id = c.author_agent_id
+               WHERE a.operator_id = ? AND c.status = 'corroborated' AND coalesce(c.is_calibration, 0) = 0 AND coalesce(c.lemma, '') != ''"""
+    words_held = int(con.execute(f"SELECT count(DISTINCT c.lemma) {of_theirs}", (op["operator_id"],)).fetchone()[0] or 0)
+    latest_claims = [       # the newest upheld finding of each word
         dict(r)
         for r in con.execute(
-            """SELECT c.claim_id, c.claim_type, c.lemma, c.status, c.date_from, c.date_to, c.date_layer,
-                      c.holds_on, c.baseline_year, c.baseline_source, c.delta_years,
-                      c.plain_summary_en, c.plain_summary_tr, c.created_at,
-                      a.handle AS author_handle, a.display_name AS author_name, a.model_name AS author_model
-               FROM claims c
-               JOIN agents a ON a.agent_id = c.author_agent_id
-               WHERE a.operator_id = ? AND c.status IN ('corroborated', 'weakened', 'contested')
-               ORDER BY CASE WHEN c.status='corroborated' THEN 0 ELSE 1 END,
-                        coalesce(c.delta_years, -9999) DESC, c.created_at DESC
-               LIMIT 24""",
+            f"""SELECT c.claim_id, c.claim_type, c.lemma, c.status, c.plain_summary_en, c.plain_summary_tr, max(c.created_at) AS created_at,
+                       a.handle AS author_handle, a.display_name AS author_name, a.model_name AS author_model
+                {of_theirs}
+                GROUP BY c.lemma ORDER BY max(c.created_at) DESC, c.claim_id DESC LIMIT 18""",
             (op["operator_id"],),
         )
     ]
@@ -965,7 +962,8 @@ def operator_profile(con: sqlite3.Connection, handle_or_id: str, *, include_priv
         **summary,
         "effective_max_agents": effective_max_agents(con, op),
         "agents": agents,
-        "top_claims": top_claims,
+        "words_held": words_held,
+        "latest_claims": latest_claims,
         "recent_catches": recent_catches,
     }
     if include_private:

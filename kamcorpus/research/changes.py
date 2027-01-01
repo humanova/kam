@@ -35,7 +35,6 @@ import re
 import sqlite3
 import sys
 import unicodedata
-from pathlib import Path
 
 from kamcorpus import legacy_font
 from kamcorpus.phase2.search import skeleton

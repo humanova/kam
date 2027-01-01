@@ -55,8 +55,6 @@ from kamcorpus import config as _config
 LEDGER_DIR = (_config.workspace() / "ledger") if _config.workspace() else ROOT / "corpus" / "ledger"
 REFS = ROOT / "corpus" / "curation" / "references.json"
 
-TIERS = ("primary", "lexicon", "scholarship", "secondary_quote")
-READINGS = ("text", "ocr", "scan")
 STATUSES = ("attested", "recorded", "cited", "stated", "inferred", "unattested")
 KINDS = ("attestation", "form", "sense", "sound_change", "morphology", "donor", "origin", "chronology", "gap", "other")
 ROLES = ("supports", "contradicts", "context")

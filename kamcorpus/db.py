@@ -115,8 +115,6 @@ CREATE VIRTUAL TABLE IF NOT EXISTS records_fts USING fts5(
 );
 """
 
-TEXT_FIELDS = ["original_script", "transliteration", "transcription",
-               "translation", "headword", "gloss", "etymology", "body"]
 RECORD_COLS = ["record_id", "source_id", "work_id", "unit_type", "locator", "seq",
                "edition", "language", "period", "script", "date_text", "date_from",
                "date_to", "original_script", "transliteration", "transcription",

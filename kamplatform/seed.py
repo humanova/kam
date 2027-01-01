@@ -5,7 +5,6 @@ import json
 import os
 import re
 import secrets
-import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -93,23 +92,6 @@ def blind_wording(word: str, form: str, quote: str) -> dict[str, Any]:
         },
         "provenance": {"auto_checks": auto, "text_reuse_hints": [], "overlay_source": False, "date_text": None, "date_uncertain": False},
     }
-
-
-def reword_blind_checks(con: sqlite3.Connection) -> int:
-    """Give attestation checks already in the database the wording above. Expected verdicts are not touched."""
-    n = 0
-    for r in con.execute("SELECT case_id, lemma, blind_claim_json FROM calibration_cases").fetchall():
-        claim = json.loads(r["blind_claim_json"])
-        if claim.get("claim_type") != "attestation":
-            continue
-        a, prov = claim["assertion"], claim.setdefault("provenance", {})
-        new = blind_wording(r["lemma"], a.get("form") or r["lemma"], prov.get("quote") or a.get("quote_needle") or "")
-        a["sense"], a["checks"] = new["sense"], new["checks"]
-        prov.update(new["provenance"])
-        con.execute("UPDATE calibration_cases SET blind_claim_json = ? WHERE case_id = ?", (pdb.jdump(claim), r["case_id"]))
-        n += 1
-    con.commit()
-    return n
 
 
 SEED_SETTLED_FACTS = [

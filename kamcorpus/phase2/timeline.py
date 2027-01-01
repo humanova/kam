@@ -732,7 +732,6 @@ _KAB_MODERN_CUE = re.compile(r"\b(?:sözcük\w*|anlam\w*|kullanılır|kullanıla
 _KAB_ONLY_HEAD = re.compile(r"^\W{0,2}[a-zâîûöüğıçşğqŋw'. -]{2,35}\.\s*$")
 _KAB_VERB_FORMS = re.compile(r"^[a-zâîûöüğıçşğqŋw' -]+,\s*[a-zâîûöüğıçşğqŋw' -]+\.?\s*$")
 _KAB_VERSE_INTRO = re.compile(r"Şu\s+(?:dizelerde|dörtlükte|parçada|atasözünde|beyitte)", re.I)
-_KAB_KARAKHANID_MARK = re.compile(r"[qŋwâîû]")
 
 
 _KAB_SENT_END = re.compile(r"[.!?…\"”)\]]\s*$")

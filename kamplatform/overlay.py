@@ -554,83 +554,6 @@ def _build_norm_text(fields: list[Any]) -> str:
     return base
 
 
-def refold_records(changed_by: str, *, batch: int = 400, db_path: Path | None = None) -> int:
-    """Bring the index in line after a change to fold_turkic(): records whose stored text holds one of the characters in
-    `changed_by`. Reads first and writes in short transactions, so other writers and readers are not held up."""
-    con = connect(db_path, create=False)
-    if con is None:
-        return 0
-    try:
-        con.execute("PRAGMA busy_timeout = 30000")
-        like = " OR ".join("norm_text LIKE ?" for _ in changed_by)
-        ids = {r[0] for r in con.execute(f"SELECT record_id FROM records WHERE {like}", [f"%{c}%" for c in changed_by])}
-        rowids = {rid: rowid for rowid, rid in con.execute("SELECT rowid, record_id FROM records_fts") if rid in ids}
-        n = 0
-        todo = sorted(rowids)
-        for i in range(0, len(todo), batch):
-            part = todo[i : i + batch]
-            rows = con.execute(
-                f"""SELECT record_id, headword, transliteration, transcription, original_script, translation, gloss, etymology, body, norm_text
-                    FROM records WHERE record_id IN ({','.join('?' * len(part))})""", part).fetchall()
-            new = [(_build_norm_text([r[c] for c in ("headword", "transliteration", "transcription", "original_script", "translation", "gloss",
-                                                     "etymology", "body")]), r["record_id"], r["norm_text"]) for r in rows]
-            new = [(text, rid) for text, rid, old in new if text != old]
-            con.execute("BEGIN IMMEDIATE")
-            con.executemany("UPDATE records SET norm_text = ? WHERE record_id = ?", new)
-            con.executemany("UPDATE records_fts SET norm_text = ? WHERE rowid = ?", [(text, rowids[rid]) for text, rid in new])
-            con.commit()
-            n += len(new)
-        return n
-    finally:
-        con.close()
-
-
-def rebuild_overlay_fts(db_path: Path | None = None) -> dict[str, int]:
-    """Rebuild norm_text and records_fts across overlay.sqlite (fixes hyphen-broken & izafet-hyphenated lines)."""
-    con = connect(db_path, create=False)
-    if con is None:
-        return {"updated": 0}
-    try:
-        con.execute("DELETE FROM records_fts")
-        cur = con.execute(
-            """SELECT record_id, source_id, work_id, headword, transliteration, transcription,
-                      original_script, translation, gloss, etymology, body
-               FROM records"""
-        )
-        n = 0
-        while True:
-            rows = cur.fetchmany(2000)
-            if not rows:
-                break
-            upd_batch = []
-            fts_batch = []
-            for r in rows:
-                nt = _build_norm_text([
-                    r["headword"], r["transliteration"], r["transcription"],
-                    r["original_script"], r["translation"], r["gloss"],
-                    r["etymology"], r["body"],
-                ])
-                upd_batch.append((nt, r["record_id"]))
-                fts_batch.append((
-                    r["record_id"],
-                    r["source_id"],
-                    r["work_id"],
-                    fold_turkic(r["headword"]),
-                    nt,
-                    fold_turkic(r["gloss"] or r["translation"]),
-                ))
-            con.executemany("UPDATE records SET norm_text = ? WHERE record_id = ?", upd_batch)
-            con.executemany(
-                "INSERT INTO records_fts (record_id, source_id, work_id, headword, norm_text, gloss) VALUES (?,?,?,?,?,?)",
-                fts_batch,
-            )
-            n += len(rows)
-        con.commit()
-        return {"updated": n}
-    finally:
-        con.close()
-
-
 def _ensure_cldf_schema(con: sqlite3.Connection) -> bool:
     """Safely migrate legacy cldf_forms tables (adding family/is_turkic) and create indexes. False: no such table yet."""
     tbl = con.execute(
@@ -697,14 +620,6 @@ def connect(db_path: Path | None = None, *, create: bool = True) -> sqlite3.Conn
     return con
 
 
-def init_overlay_db(db_path: Path | None = None) -> Path:
-    path = db_path or config.overlay_db_path()
-    con = connect(path, create=True)
-    assert con is not None
-    con.close()
-    return path
-
-
 def remove_work(work_id: str, *, db_path: Path | None = None) -> int:
     """Cleanly remove a work and its FTS/CLDF rows from overlay.sqlite (used during quarantine rollback)."""
     con = connect(db_path, create=False)
@@ -736,129 +651,6 @@ def remove_submission(work_id: str, submission_id: str, *, db_path: Path | None 
     except (ValueError, AttributeError):
         owner = None
     return remove_work(work_id, db_path=db_path) if owner and owner == submission_id else 0
-
-
-_QUARANTINE_SQL = SCHEMA_SQL[SCHEMA_SQL.index("CREATE TABLE IF NOT EXISTS quarantined_records"):].split(";", 1)[0]
-
-
-def quarantine_records(
-    items: dict[str, dict[str, Any]],
-    *,
-    db_path: Path | None = None,
-) -> int:
-    """Take records out of `records` and the search index, keeping each full row in `quarantined_records`.
-
-    `items` maps record_id -> {"reason": str, "metrics": {...}}. One transaction; undo with restore_quarantined()."""
-    con = connect(db_path, create=False)
-    if con is None or not items:
-        return 0
-    try:
-        con.execute(_QUARANTINE_SQL)
-        rows = []
-        for rid in items:
-            r = con.execute("SELECT * FROM records WHERE record_id = ?", (rid,)).fetchone()
-            if r:
-                rows.append(dict(r))
-        if not rows:
-            return 0
-        # record_id is not indexed in the FTS table: read its rowids once per work, then delete by rowid.
-        want = {r["record_id"] for r in rows}
-        fts_rowids: list[tuple[int]] = []
-        for wid in sorted({r["work_id"] for r in rows}):
-            fts_rowids += [
-                (x[0],) for x in con.execute("SELECT rowid, record_id FROM records_fts WHERE work_id = ?", (wid,))
-                if x[1] in want
-            ]
-        ts = now_iso()
-        con.executemany(
-            """INSERT OR REPLACE INTO quarantined_records
-               (record_id, work_id, reason, metrics_json, row_json, quarantined_at) VALUES (?,?,?,?,?,?)""",
-            [
-                (
-                    r["record_id"], r["work_id"], str(items[r["record_id"]].get("reason") or "unspecified"),
-                    json.dumps(items[r["record_id"]].get("metrics") or {}, ensure_ascii=False),
-                    json.dumps(r, ensure_ascii=False), ts,
-                )
-                for r in rows
-            ],
-        )
-        con.executemany("DELETE FROM records_fts WHERE rowid = ?", fts_rowids)
-        con.executemany("DELETE FROM records WHERE record_id = ?", [(rid,) for rid in want])
-        con.commit()
-        return len(rows)
-    finally:
-        con.close()
-
-
-def upsert_records(
-    records: list[dict[str, Any]],
-    *,
-    work: dict[str, Any] | None = None,
-    db_path: Path | None = None,
-) -> int:
-    """Add or replace single records, leaving the rest of their works alone (a page re-read, a batch of a long OCR run).
-
-    `work` creates the work (and its source) if it is missing and never changes an existing one. The slow part, finding the old
-    index rows, happens before the write lock is taken, so other writers wait only for the inserts themselves."""
-    con = connect(db_path, create=False)
-    if con is None or not records:
-        return 0
-    try:
-        ids = {str(r["record_id"]) for r in records}
-        old: set[str] = set()
-        for wid in {str(r["work_id"]) for r in records}:
-            old |= {x[0] for x in con.execute("SELECT record_id FROM records WHERE work_id = ?", (wid,))} & ids
-        fts_rowids: list[tuple[int]] = []
-        if old:      # record_id is not indexed in the FTS table: this reads all of it
-            works = {str(r["work_id"]) for r in records if str(r["record_id"]) in old}
-            for wid in works:
-                fts_rowids += [(x[0],) for x in con.execute("SELECT rowid, record_id FROM records_fts WHERE work_id = ?", (wid,)) if x[1] in old]
-        ts = now_iso()
-        con.execute("BEGIN IMMEDIATE")
-        if work:
-            con.execute(
-                """INSERT OR IGNORE INTO sources (source_id, name, url, licence, source_format, rights_mode, notes, created_at)
-                   VALUES (?,?,?,?,?,?,?,?)""",
-                (work["source_id"], work.get("source_name") or work["source_id"], work.get("url"), work.get("licence"), "jsonl_records", "open_full_text", "", ts),
-            )
-            con.execute(
-                """INSERT OR IGNORE INTO works (work_id, source_id, title, language, period, script, date_from, date_to, date_text, url,
-                   metadata_json, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (work["work_id"], work["source_id"], work.get("title") or work["work_id"], work.get("language"), work.get("period"), work.get("script"),
-                 work.get("date_from"), work.get("date_to"), work.get("date_text"), work.get("url"), json.dumps(work.get("metadata") or {}, ensure_ascii=False), ts),
-            )
-        con.executemany("DELETE FROM records_fts WHERE rowid = ?", fts_rowids)
-        for r in records:
-            _insert_record(con, r, replace_fts=False)
-        con.commit()
-        return len(records)
-    finally:
-        con.close()
-
-
-def restore_quarantined(record_ids: list[str], *, db_path: Path | None = None) -> int:
-    """Put quarantined records back into `records` and the search index exactly as they were.
-
-    A record that has been read anew since keeps its new reading, and the old one stays in quarantine."""
-    con = connect(db_path, create=False)
-    if con is None:
-        return 0
-    try:
-        con.execute(_QUARANTINE_SQL)
-        n = 0
-        for rid in record_ids:
-            q = con.execute("SELECT row_json FROM quarantined_records WHERE record_id = ?", (rid,)).fetchone()
-            if not q or con.execute("SELECT 1 FROM records WHERE record_id = ?", (rid,)).fetchone():
-                continue
-            row = json.loads(q["row_json"])
-            row["extra"] = row.pop("extra_json", None)
-            _insert_record(con, row)
-            con.execute("DELETE FROM quarantined_records WHERE record_id = ?", (rid,))
-            n += 1
-        con.commit()
-        return n
-    finally:
-        con.close()
 
 
 def _quarantined_bodies(con: sqlite3.Connection, work_id: str) -> dict[str, str]:
@@ -1698,7 +1490,6 @@ _OVERLAY_SCHOLARSHIP_WORK_SUBSTRS = (
 )
 REPUBLICAN_BUCKET = "Republican Turkish"
 REPUBLICAN_FROM = 1928                          # Latin alphabet law (Nov. 1928); the Ottoman period ends here on word pages
-_OVERLAY_NON_PRIMARY_SOURCES = ("cldf_", "starling_db", "openiti_donors")
 
 
 def classify_overlay_record(
@@ -1755,11 +1546,6 @@ def classify_overlay_record(
     if date_from is not None and date_from < 1500 and sid == "open_chronicles":
         return "primary", "Old Anatolian"
     return "primary", "Ottoman"
-
-
-def _is_primary_overlay_work(source_id: str | None, work_id: str | None, unit_type: str | None = None) -> bool:
-    tier, bucket = classify_overlay_record(source_id, work_id, unit_type)
-    return tier == "primary" and bucket != "other (secondary literature)"
 
 
 def _fts_query(terms: list[str]) -> str:

@@ -2,17 +2,13 @@
 from __future__ import annotations
 
 import json
-import os
-import sqlite3
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from kamplatform import app as kam_app
-from kamplatform import calibration_etymology
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
-from kamplatform import mcp as kam_mcp
 from kamplatform import overlay
 from kamplatform import packs as packs_mod
 from kamplatform import scoring

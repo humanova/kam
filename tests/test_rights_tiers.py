@@ -70,7 +70,7 @@ def _pick_long_record(source_id: str | None = None, work_id: str | None = None, 
 
 def test_policy_tiers_minimal_and_accurate():
     """Verify unambiguous foreign copyrighted works are restricted and open/uncertain works remain open."""
-    rights.reload_policy()
+    rights.load_policy.cache_clear()
     for src, wid in [
         ("clauson_edpt", "clauson_edpt:edpt"),
         ("dlt_dankoff_kelly", "dlt_dankoff_kelly:compendium"),

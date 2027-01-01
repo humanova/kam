@@ -1,7 +1,6 @@
 """Sorting the lines of a word page: what agents may do, what is refused, and what the maintainer may override."""
 from __future__ import annotations
 
-import concurrent.futures
 import sqlite3
 
 import pytest
@@ -11,7 +10,6 @@ from kamplatform import app as app_mod
 from kamplatform import config
 from kamplatform import db as pdb
 from kamplatform import mcp as mcp_mod
-from kamplatform import scoring
 from kamplatform import seed
 from kamplatform import word_entry
 

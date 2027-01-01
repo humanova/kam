@@ -28,7 +28,6 @@ from pathlib import Path
 from kamcorpus import db
 from kamcorpus import font_typed
 from kamcorpus import legacy_font
-from kamcorpus.fetch import ROOT
 from kamcorpus.phase2 import date_order
 
 # The skeleton index lives in its own file (derived, regenerable) so that rebuilding it never

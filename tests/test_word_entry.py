@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 from kamplatform import app as app_mod
 from kamplatform import cards
 from kamplatform import db as pdb
-from kamplatform import scoring
 from kamplatform import seed
 from kamplatform import verifier
 from kamplatform import word_entry

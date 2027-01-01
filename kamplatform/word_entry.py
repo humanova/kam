@@ -13,13 +13,11 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
-import os
 import re
 import secrets
 import sqlite3
 import struct
 import unicodedata
-from pathlib import Path
 from typing import Any
 from urllib.parse import quote as url_quote
 

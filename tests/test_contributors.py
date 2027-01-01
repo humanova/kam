@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from kamplatform import contributors
 from kamplatform import db as pdb
-from kamplatform import operators as ops
 from kamplatform.app import create_app
+from tests.people import create_operator
 from tests.test_hardening import _agent, _claim
 
 
@@ -20,7 +20,7 @@ def client(tmp_path, monkeypatch):
 
 
 def _person(con, handle: str, upheld: int = 0, refuted: int = 0, reviews: int = 0, role: str = "sandbox", **more) -> dict:
-    op = ops.create_operator(con, handle=handle, display_name=f"Name {handle}", **more)
+    op = create_operator(con, handle=handle, display_name=f"Name {handle}", **more)
     agent = _agent(con, f"{handle}-agent", role, op=op["operator_id"])
     for i in range(upheld):
         _claim(con, agent, "corroborated", lemma=f"söz{i}")

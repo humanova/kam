@@ -302,7 +302,6 @@ const layerShort = (c) => { const y = Kam.LAYER[c.date_layer]; return y ? (Kam.l
 /* a dictionary date recorded as "<1402" is an upper bound: "by 1402" */
 const dictBound = (c) => new RegExp("<\\s*" + c.baseline_year).test(c.baseline_source || "");
 const dictYear = (c) => (dictBound(c) ? l("by_year", { y: c.baseline_year }) : String(c.baseline_year));
-const dictYearHtml = (c) => { const y = `<i class="num">${c.baseline_year}</i>`; return dictBound(c) ? l("by_year", { y }) : y; };
 
 const GLYPH = {
   attestation: '<path d="M4 24H60"/><circle cx="13" cy="24" r="5.5" fill="currentColor"/><path d="M48 13V35"/>',

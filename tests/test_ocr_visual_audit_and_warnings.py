@@ -14,7 +14,6 @@ from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
 from kamplatform import mcp as kam_mcp
 from kamplatform import scoring
-from kamplatform import verifier
 
 
 @pytest.fixture()

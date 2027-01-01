@@ -60,7 +60,6 @@ _ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
 _GREEK_RE = re.compile(r"[\u0370-\u03FF\u1F00-\u1FFF]")
 _CYRILLIC_RE = re.compile(r"[\u0400-\u04FF]")
 _ARMENIAN_RE = re.compile(r"[\u0530-\u058F]")
-_LATIN_RE = re.compile(r"[A-Za-zÀ-ɏ]")
 
 
 def detect_script(text: str) -> str:

@@ -537,10 +537,6 @@ def split_chain(chain: str) -> tuple[str, str]:
     return "", ""
 
 
-def lang_tr(name: str) -> str:
-    return _LANGS.get(name, name)
-
-
 def work_tr(title: str) -> str:
     for rx, to in _WORK:
         title = re.sub(rx, to, title)

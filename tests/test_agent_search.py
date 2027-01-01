@@ -3,7 +3,7 @@
 import pytest
 
 from kamcorpus.phase2 import search as ksearch
-from kamplatform import agent_search, agent_view, mcp, origin_chain, security
+from kamplatform import agent_search, agent_view, origin_chain, security
 
 
 def test_a_short_name_finds_the_source_and_says_so():

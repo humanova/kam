@@ -30,7 +30,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("KAM_DISABLE_RATE_LIMIT", "1")
     security.LIMITER.reset()
     seed.seed_all(db_path=db_file, reset=True)
-    overlay.init_overlay_db(ov_file)
+    overlay.connect(ov_file, create=True).close()
     with TestClient(kam_app.create_app()) as client:
         yield {"client": client, "db": db_file, "overlay": ov_file, "backups": bk_dir, "monkeypatch": monkeypatch}
 

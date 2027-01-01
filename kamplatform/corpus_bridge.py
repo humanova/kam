@@ -2067,26 +2067,6 @@ def get_reading_rows(record_ids: list[str]) -> dict[str, dict[str, Any]]:
     return out
 
 
-def get_records_batch(
-    record_ids: list[str],
-    *,
-    context_n: int = 2,
-    pcon: sqlite3.Connection | None = None,
-    public_restricted: bool = True,
-) -> dict[str, Any]:
-    """Fetch up to 15 records in a single call to eliminate multi-witness round-trips."""
-    clean_ids = [str(r).strip() for r in record_ids if r and str(r).strip()][:15]
-    records: list[dict[str, Any]] = []
-    missing: list[str] = []
-    for rid in clean_ids:
-        rec = get_record(rid, context_n=context_n, pcon=pcon, public_restricted=public_restricted)
-        if rec:
-            records.append(rec)
-        else:
-            missing.append(rid)
-    return {"records": records, "count": len(records), "missing": missing}
-
-
 def cut_quote(
     record_id: str,
     needle: str,
@@ -2346,11 +2326,6 @@ _DOWNLOAD_TEXT_FIELDS = (
     "translation", "gloss", "etymology", "body",
 )
 _DOWNLOAD_META_FIELDS = ("record_id", "locator", "seq", "unit_type", "date_from", "date_to", "date_basis")
-
-
-def _download_blocked_sources() -> frozenset[str]:
-    # Unified single source of truth from corpus/curation/rights_tiers.yaml.
-    return rights.restricted_sources()
 
 
 def _first_http_url(*candidates: Any) -> str | None:

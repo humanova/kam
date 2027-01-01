@@ -11,7 +11,6 @@ Runs synchronously on every submitted claim:
 from __future__ import annotations
 
 import functools
-import json
 import re
 import sqlite3
 from pathlib import Path

@@ -70,11 +70,6 @@ def load_policy() -> dict[str, Any]:
     }
 
 
-def reload_policy() -> dict[str, Any]:
-    load_policy.cache_clear()
-    return load_policy()
-
-
 def limits() -> dict[str, int]:
     return load_policy()["limits"]
 

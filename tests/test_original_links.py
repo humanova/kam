@@ -1,5 +1,4 @@
 """Where readers are sent for the original of a work, and the list of works kept out of the downloads."""
-from pathlib import Path
 
 from kamplatform import packs, rights, wordpage
 

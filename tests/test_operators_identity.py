@@ -13,6 +13,7 @@ from kamplatform import db as pdb
 from kamplatform import operators as ops
 from kamplatform import security
 from kamplatform import seed
+from tests.people import create_operator
 
 TEST_MAINT_TOKEN = "kam_test_maint_op_987654321"
 
@@ -75,7 +76,7 @@ def _create_operator_and_session(
 ) -> tuple[dict, dict]:
     con = pdb.connect()
     try:
-        op = ops.create_operator(
+        op = create_operator(
             con,
             handle=handle,
             display_name=display_name,
@@ -625,7 +626,7 @@ def _oauth(client: TestClient, monkeypatch: pytest.MonkeyPatch, gh: dict, next_p
 def _maintainer_operator() -> dict:
     con = pdb.connect()
     try:
-        op = ops.create_operator(con, handle="lead_person", display_name="Lead Person", is_maintainer=True)
+        op = create_operator(con, handle="lead_person", display_name="Lead Person", is_maintainer=True)
         con.execute("UPDATE agents SET operator_id = ? WHERE role = 'maintainer'", (op["operator_id"],))
         con.commit()
         return op

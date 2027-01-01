@@ -17,6 +17,7 @@ from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
 from kamplatform import operators as ops
 from kamplatform import overlay, rights
+from tests.people import create_operator
 
 SHINGLE = 40
 ROOT = Path(__file__).resolve().parents[1] / "kamplatform"
@@ -153,7 +154,7 @@ def test_no_door_gives_out_a_restricted_record(client: TestClient, records, who:
 def test_a_reviewed_agent_of_an_active_person_reads_it_and_a_banned_one_does_not(client: TestClient, records):
     rid, texts = records[0]
     con = pdb.connect()
-    op = ops.create_operator(con, handle="reader", display_name="Reader")
+    op = create_operator(con, handle="reader", display_name="Reader")
     reg = ops.create_operator_agent(con, op, handle="reader_bot", model_name="claude-opus-5-5")
     headers = {"Authorization": f"Bearer {reg['api_token']}"}
 

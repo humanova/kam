@@ -45,7 +45,6 @@ import os
 import re
 import sqlite3
 import subprocess
-import sys
 import time
 import unicodedata
 from concurrent.futures import ProcessPoolExecutor, as_completed

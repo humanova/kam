@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 from kamplatform import app as app_mod
 from kamplatform import corpus_bridge as bridge
 from kamplatform import db as pdb
-from kamplatform import mcp as kam_mcp
 from kamplatform import scoring, security, seed, verifier
 
 
